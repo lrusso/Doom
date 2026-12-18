@@ -20,7 +20,10 @@
 //
 // Usage: node tools/browser.js --wad FILE [options]
 //   --steps FILE   JSON list of steps (default: title, menu, new game, walk, fire)
-//   --query TEXT   added to the address, for doom arguments: "?-warp 1 3"
+//   --args TEXT    options for the game, as on the command line of the C
+//                  program: "-warp 1 3", "-playdemo demo1". The page gives
+//                  the game none, so this only works with the copy: they
+//                  are put in myargv at the end of its Doom.js.
 //   --url URL      open this address instead of Doom.htm from file://
 //                  (for example the page on a local web server), as it is
 //   --wrapped      open Doom.htm of the project as it is, not the copy
@@ -59,14 +62,14 @@ var acorn = require("acorn");
 var doomsource = require("./doomsource.js");
 
 var PROJECT = path.resolve(__dirname, "..");
-var opts = { wads: [], out: path.join(__dirname, "out", "browser"), steps: null, query: "", port: 9334,
+var opts = { wads: [], out: path.join(__dirname, "out", "browser"), steps: null, args: null, port: 9334,
     chrome: process.env.CHROME || null, autoplay: false };
 var argv = process.argv.slice(2);
 for (var i = 0; i < argv.length; i++) {
     if (argv[i] === "--wad") opts.wads.push(path.resolve(argv[++i]));
     else if (argv[i] === "--out") opts.out = path.resolve(argv[++i]);
     else if (argv[i] === "--steps") opts.steps = path.resolve(argv[++i]);
-    else if (argv[i] === "--query") opts.query = argv[++i];
+    else if (argv[i] === "--args") opts.args = argv[++i];
     else if (argv[i] === "--url") opts.url = argv[++i];
     else if (argv[i] === "--chrome") opts.chrome = argv[++i];
     else if (argv[i] === "--autoplay") opts.autoplay = true;
@@ -81,11 +84,12 @@ if (!opts.chrome) {
     opts.chrome = process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" :
         process.platform === "win32" ? "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" : "google-chrome";
 }
-if (opts.query && opts.query.charAt(0) !== "?")
-    opts.query = "?" + opts.query;
-opts.query = opts.query.replace(/ /g, "%20");
 fs.mkdirSync(opts.out, { recursive: true });
 opts.wrapped = opts.wrapped || !!opts.url;
+if (opts.args !== null && opts.wrapped) {
+    console.log("--args only works with the copy of the page, not with --wrapped or --url");
+    process.exit(2);
+}
 
 // The page: a copy with the names of Doom.js as globals, or the project.
 var PAGE = opts.wrapped ? PROJECT : path.join(opts.out, "page");
@@ -94,7 +98,14 @@ if (!opts.wrapped) {
     fs.mkdirSync(PAGE, { recursive: true });
     fs.copyFileSync(path.join(PROJECT, "Doom.htm"), path.join(PAGE, "Doom.htm"));
     doomsource.scripts().forEach(function (src) {
-        fs.writeFileSync(path.join(PAGE, src), doomsource.read(src));
+        var code = doomsource.read(src);
+        // --args: the command line of the game (myargv, m_argv.js), set
+        // after the file has run and before the page calls embedDoom
+        if (opts.args !== null && src === "Doom.js") {
+            var args = ["doom"].concat(opts.args.split(/\s+/).filter(function (a) { return a.length; }));
+            code += "\n// browser.js --args\nmyargv = " + JSON.stringify(args) + ";\nmyargc = myargv.length;\n";
+        }
+        fs.writeFileSync(path.join(PAGE, src), code);
     });
 }
 
@@ -247,7 +258,7 @@ function key(k, type) {
     });
     await send("Page.setInterceptFileChooserDialog", { enabled: true });
     var loaded = new Promise(function (r) { listeners.push(function (m) { if (m.method === "Page.loadEventFired") r(); }); });
-    await send("Page.navigate", { url: (opts.url || "file://" + PAGE + "/Doom.htm") + opts.query });
+    await send("Page.navigate", { url: opts.url || "file://" + PAGE + "/Doom.htm" });
     await loaded;
     console.log("page loaded" + (opts.wrapped ? " (as it is)" : " (copy with the names of the game, " + PAGE + ")"));
 

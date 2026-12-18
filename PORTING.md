@@ -296,6 +296,13 @@ so in a browser its result is limited by the refresh rate.
 The port keeps the original behaviour, with these exceptions (each one is
 also marked with a `// JS:` comment in the code):
 
+* The page gives the game no command line options: `myargv` (`m_argv.js`)
+  only holds the name of the program, as when the C program is run
+  without arguments, and the address of the page is not read. The code of
+  the options is still there, as in C: the tools of `tools/` give options
+  (`headless.js -- -timedemo demo1`, `browser.js --args "-warp 2"`) to
+  play the demos as they are compared with the C code. What this list
+  says about options only happens there.
 * No networking, single machine only (demos with several players still
   play). The network options (`-net`, `-dup`, `-extratic`) are ignored;
   `-port` only prints "using alternate port", as C does without `-net`.
@@ -365,7 +372,8 @@ also marked with a `// JS:` comment in the code):
   * No `STTMINUS` or `WIMINUS`: no minus sign is drawn before a negative
     number (only frags can be negative).
   * No `M_NMARE` (nightmare came with 1.2): the skill menu has four items,
-    as in 1.1. `-skill 5` still starts a game on nightmare.
+    as in 1.1. `-skill 5` (only from the tools) still starts a game on
+    nightmare.
   * No `DSGETPOW`, `DSBDOPN`, `DSBDCLS` or `DSPDIEHI` (sounds that 1.2
     added for things that had a sound before): the power-ups play
     `DSITEMUP`, the fast doors `DSDOROPN` and `DSDORCLS`, and the gory

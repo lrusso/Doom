@@ -117,6 +117,12 @@ effects and OPL music all work. Tested in headless Chrome and Node.
   it was not asked for.
 * Wants the game to start with screen size 10 (`screenblocks`, the view
   as wide as the screen, with the status bar), not the original 9.
+* Does not want the page to give the game options: the address used to
+  be the command line (`Doom.htm?-warp 1 3 -skill 4`), and the user asked
+  to remove that "from Doom.htm, Doom.js, the README and every place"
+  (History 32). The page gives no options and reads no address; the C
+  option code stays, because the tools use it. Do not bring back a way
+  for the page or the player to give options.
 * The original C source is the user's own clone, in `../DOOM/linuxdoom-1.10`
   (sibling folder of this project). Read it, never write to it, nor to
   anything else in `../DOOM`. Ask before changing the C reference build
@@ -134,14 +140,16 @@ effects and OPL music all work. Tested in headless Chrome and Node.
   them, never rename, move or change them. The user calls `DOOM1.WAD` "the
   full version of DOOM 1" and expects it to be played as such (see
   History 28).
-* The folder is not a git repository yet.
+* The folder is `DoomJS`, a git repository with the remote
+  `github.com/lrusso/DoomJS`; the user commits and pushes. Commit or push
+  only when the user asks.
 
 ## Layout
 
 ```
 Doom.htm          the page and its CSS (<style>): picks the IWAD, calls embedDoom; Ctrl+F
 Doom.js           all the code, in one function: 72 sections, ~48,400 lines, one per C file / header
-README.md         for players: how to play, controls, URL args, saved games, embedDoom
+README.md         for players: how to play, controls, saved games, embedDoom
 PORTING.md        how C was translated: rules, numbers, structs, thinkers...
 AGENTS.md         this file
 LICENSE.TXT       GPL v2
@@ -325,14 +333,19 @@ mechanically).
     100%, black) with the canvas `i_canvas`, the start up log `i_logbox`
     (a `<pre>`; `I_Printf` writes to it, `I_InitGraphics` hides it) and
     the message box `i_messagebox` (hidden until `I_ShowMessage`), all with
-    their styles set by the code. It calls `I_ParseArgs` and
+    their styles set by the code. It calls
     `I_StartDoom([{ name: "gamefile.wad", data: config.gamefile }])`.
   * The game starts once per page (`i_embedded`); the Restart button of
     the message box reloads the page. (History 30 made the old page take
     its files once; `embedDoom` refuses a second call.)
   * `I_StartDoom(files)` then calls `D_DoomMain`.
-  * The command line comes from the query string, split on spaces, `+` or
-    `&`: `Doom.htm?-warp 1 3 -skill 4` (with DOOM II, `-warp 15`).
+  * **No command line options** (History 32): `myargv` stays `["doom"]`
+    (`m_argv.js`), as when C runs without arguments, and nothing reads
+    the address of the page (`I_ParseArgs` was removed). Every option this
+    file names (`-warp`, `-record`, `-playdemo`, `-timedemo`, `-config`,
+    `-devparm`...) only comes from the tools: `headless.js -- ARGS` sets
+    `myargv`, and `browser.js --args "ARGS"` adds it at the end of the
+    `Doom.js` of its copy of the page (not with `--wrapped` or `--url`).
   * Options are found as `strcasecmp` finds them (`M_CheckParm` compares
     with `strupr`). `-skill`, `-episode` and `-warp` read the first
     character of their argument as C does: a signed byte of its UTF-8 form
@@ -364,7 +377,8 @@ mechanically).
     * `STTMINUS` (`STlib_init`) and `WIMINUS` (`WI_loadData`): `null`, and
       no minus sign is drawn (only negative frags have one).
     * `M_NMARE`: `M_Init` sets `NewDef.numitems = nightmare` (4 skills, as
-      in 1.1, which had no nightmare); `-skill 5` still works.
+      in 1.1, which had no nightmare); `-skill 5` (from the tools) still
+      works.
     * `DSGETPOW`, `DSBDOPN`, `DSBDCLS`, `DSPDIEHI` (added in 1.2):
       `I_OldSfxName` (`i_sound.js`, table `i_oldsfx`) plays `itemup`,
       `doropn`, `dorcls`, `pldeth` instead of `dspistol`. Both
@@ -452,8 +466,9 @@ mechanically).
   * A demo recorded with `-record NAME` is also downloaded as `NAME.lmp`
     by `G_CheckDemoStatus` (when `q` ends it, the buffer is full, or an
     `I_Error` happens), right before the C `I_Error("Demo %s recorded")`.
-    The page can not play it back (it gives the IWAD alone); the tools can
-    (`headless.js --pwad NAME.lmp -- -playdemo NAME`).
+    Like every option, `-record` only comes from the tools now (History
+    32); they can also play the demo back:
+    `headless.js --pwad NAME.lmp -- -playdemo NAME`.
   * `-maxdemo` 0 or less stops with "G_RecordDemo: -maxdemo must be at
     least 1" (C writes the header past its buffer), and a size the browser
     can not allocate with "Z_Malloc: failed on allocation of N bytes".
@@ -464,9 +479,9 @@ mechanically).
     loop the message is printed and the next page is shown, as C does for
     the version; with `-playdemo` or `-timedemo` it stops with `I_Error`,
     as Chocolate Doom does (C loads no level and crashes on the next tic).
-  * `-config FILE` only names a file in `m_files`: it can only find one
-    written earlier in the same page (when quitting). The page can not
-    give a `.cfg`.
+  * `-config FILE` (from the tools) only names a file in `m_files`: it
+    can only find one written earlier in the same run (when quitting).
+    The page can not give a `.cfg`.
   * The defaults table has every entry of the C build, `sndserver` and
     `mb_used` included (`SNDSERV` is defined in doomdef.h), although
     nothing uses those two.
@@ -874,7 +889,7 @@ node tools/browser.js --wad X.wad --steps tools/steps/save-load-quit.json   # sa
 node tools/savegame.js --wad X.wad --demo demo1 --specials   # save file = linuxdoom i386 layout, field by field
 node tools/browser.js --es5 --wad X.wad --steps tools/steps/music.json   # music in Chrome with the ES5 library only
 node tools/browser.js --wad X.wad --steps tools/steps/focus.json   # pause on blur, resume on focus
-node tools/browser.js --wad X.wad --query "-playdemo demo1" --steps tools/steps/refresh-rate.json   # 120/144/240 Hz in Chrome
+node tools/browser.js --wad X.wad --args "-playdemo demo1" --steps tools/steps/refresh-rate.json   # 120/144/240 Hz in Chrome
 node tools/headless.js --wad X.wad --hz 240 --frames 4800 --quiet -- -playdemo demo1   # simulated 240 Hz monitor
 ```
 
@@ -1119,6 +1134,15 @@ Current results:
     and a call 6 s after the last key ask for nothing (Chrome counts a key
     press as a gesture for about 5 s). Headless Chrome refuses; clean
     console.
+* No options from the page (History 32): the page opened as it is
+  (`--url`) with `?-warp%201%203%20-skill%204%20-nomonsters` in its
+  address starts on the title screen ("startskill 2
+  ... startmap: 1 startepisode: 1"; screenshot), with the two functions
+  only and a clean console. `browser.js --args "-warp 2"` with Freedoom 2
+  starts MAP02 (`doom2-automap.json`); `--args` with `--wrapped` is
+  refused. `refresh-rate.json` with `--args "-playdemo demo1"`: 35.0
+  drawn frames/s and 35.0 tics/s at 60, 120, 144 and 240 Hz. `check.js
+  --load` clean; the DEMO.WAD demos match the C build (10,996 tics).
 * Origin check, tested in Chrome again after History 31: it works from
   `file://` (every `browser.js` run) and from the same origin over HTTP
   (the two functions, one canvas, the game plays). A page of another
@@ -1748,6 +1772,33 @@ What the tools do not cover:
     * Checked: see "Current results" (`embedDoom`, full screen, origin
       check). `../DOOM` untouched and the user's WAD files unchanged
       (MD5).
+    * The project moved to the folder `DoomJS` (a git repository, with
+      the remote `github.com/lrusso/DoomJS`), and the user changed the
+      title and the first lines of `README.md` (the web site
+      `lrusso.github.io/Doom/Doom.htm`). Keep them.
+
+32. **No options from the page, asked by the user** ("el juego parece que
+    hace cosas si le pasás parámetros [`Doom.htm?-warp 1 3 -skill 4`,
+    `-nomonsters -fast`, `-playdemo demo2`, `-timedemo demo1`, `-record
+    mydemo -warp 1 1`] sacale eso tanto del Doom.htm, como del Doom.js,
+    del README y de todos los lugares donde esté eso").
+    * `Doom.js`: `I_ParseArgs` (it read `location.search`) and its call in
+      `embedDoom` removed; comments of `m_argv.js` and `i_main.js`.
+      `myargv` keeps its initial `["doom"]`. The C option code
+      (`M_CheckParm` and the options of `D_DoomMain`, `G_*`...) stays: it
+      is what C does without options, and the tools need it to play the
+      demos as they are compared with C (`-timedemo`, `-playdemo`).
+    * `Doom.htm` had nothing about options; it did not change.
+    * `README.md`: the section "Command line parameters" removed (its
+      paragraph on the 35 tics per second moved to the controls), and the
+      mentions of `-skill 5`, `-record` and `-devparm`.
+    * `PORTING.md`: a first entry in "Changes in behaviour" (no options
+      from the page; the option entries only happen in the tools), and
+      `-skill 5` "only from the tools".
+    * Tools: `browser.js --query` (it added `?...` to the address) became
+      `--args`, which writes `myargv` at the end of the `Doom.js` of the
+      copy; `tools/README.md` and this file updated.
+    * Checked: see "Current results" (no options from the page).
 
 ## Open items / not verified
 

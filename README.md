@@ -12,8 +12,8 @@ The name of the file does not matter: the game tells the shareware, full
 and Ultimate DOOM and DOOM II apart by their levels. The old DOOM 1.1 IWAD
 works too (the original program can not load it): its status bar is put
 together from its two halves, and its skill menu has no Nightmare, as in
-1.1 (`-skill 5` still gives it). Its own demos are not played, because
-they were recorded in an older format.
+1.1. Its own demos are not played, because they were recorded in an older
+format.
 
 When you open `Doom.htm`, pick the IWAD with the file chooser. The page
 takes one file, the IWAD: PWADs (extra levels) can not be added. The file
@@ -42,6 +42,9 @@ game in a page"). Ctrl and F are still game keys: Ctrl+F also fires
 during a level, and in the map it also switches the follow mode.
 If you switch to another window or tab, the game pauses, with its sound,
 and goes on from the same point when you come back.
+The game runs at 35 tics per second, like the original, on any monitor
+(60, 120, 144, 240 Hz...): the screen is drawn at most 35 times per
+second.
 The game starts with screen size 10: the view is as wide as the screen,
 with the status bar below. The `-` and `=` keys make it smaller or larger
 (11 is full screen, without the status bar).
@@ -61,32 +64,6 @@ what it types without Shift. The keypad keys are not game keys, as in the
 original, whether Num Lock is on or not. The exceptions are the keypad
 `-`, and the keypad `=` that some keyboards have (Mac keyboards with a
 keypad): they change the screen size like `-` and `=`.
-
-## Command line parameters
-
-They go in the address of the page, after `?`:
-
-```
-Doom.htm?-warp 1 3 -skill 4
-Doom.htm?-nomonsters -fast
-Doom.htm?-playdemo demo2
-Doom.htm?-timedemo demo1
-Doom.htm?-record mydemo -warp 1 1
-```
-
-With DOOM II, `-warp` takes the map number alone: `Doom.htm?-warp 15`.
-
-`-record NAME` records a demo; press `q` to end it. The game then stops
-with the message "Demo NAME.lmp recorded", and the browser downloads the
-file `NAME.lmp`. The page takes the IWAD alone, so such a file can not be
-played back here; `-playdemo` and `-timedemo` play the demos of the IWAD
-(`demo1`, `demo2`...).
-
-The game runs at 35 tics per second, like the original, on any monitor
-(60, 120, 144, 240 Hz...): the screen is drawn at most 35 times per
-second. The exception is `-timedemo`, which measures the speed by running
-one tic per monitor frame, so its result depends on the refresh rate of
-the monitor.
 
 ## Saved games
 
@@ -108,9 +85,7 @@ refuses the saved games of DOS DOOM 1.9 (they say "version 109", not
 "version 110").
 
 The port does not keep saved games in the browser: if you did not download
-the file, the game is lost when the page is closed or reloaded. Demos
-recorded with `-record` are downloaded too. Screenshots (F1 with
-`-devparm`, as in the original) are downloaded as PCX files.
+the file, the game is lost when the page is closed or reloaded.
 
 ## Putting the game in a page
 

@@ -3280,10 +3280,10 @@ var PU_CACHE = 101;
 // DESCRIPTION:
 //  Command line arguments.
 //
-//  JS: a web page has no command line. i_main.js fills myargv from the
-//  query string of the page address, for example:
-//    Doom.htm?-warp 1 3 -skill 4
-//  ("%20" or "+" may be used instead of the spaces).
+//  JS: a web page has no command line, and the page gives the game no
+//  options: myargv only holds the name of the program, as when the C
+//  program is run without arguments. (The tools of tools/ set myargv
+//  themselves, to play the demos as they are compared with the C code.)
 //
 //-----------------------------------------------------------------------------
 
@@ -48025,10 +48025,8 @@ function D_DoomMain() {
 //  and the keys. The page reads the IWAD itself (Doom.htm lets the user
 //  choose it with a file chooser): nothing is stored, and nothing leaves
 //  this computer. embedDoom and requestEmulatorFullscreenDoom are the only
-//  names this file gives to the page.
-//
-//  The command line comes from the query string of the page address:
-//    Doom.htm?-warp 1 3 -skill 4
+//  names this file gives to the page. The game gets no command line
+//  options (see m_argv.js).
 //
 //-----------------------------------------------------------------------------
 
@@ -48057,34 +48055,6 @@ function I_FindUserFile(name) {
             return i_userfiles[i];
     }
     return null;
-}
-
-
-//
-// I_ParseArgs
-// Builds myargv from the query string of the page address.
-//
-function I_ParseArgs() {
-    var query = "";
-    var words;
-    var i;
-
-    if (typeof location !== "undefined" && location.search)
-        query = location.search.substring(1);
-
-    try {
-        query = decodeURIComponent(query.replace(/\+/g, " "));
-    } catch (e) {
-        // keep the raw text
-    }
-
-    myargv = ["doom"];
-    words = query.split(/[\s&]+/);
-    for (i = 0; i < words.length; i++) {
-        if (words[i].length)
-            myargv.push(words[i]);
-    }
-    myargc = myargv.length;
 }
 
 
@@ -48356,7 +48326,6 @@ function embedDoom(config) {
 
     element.appendChild(wrapper);
 
-    I_ParseArgs();
     I_StartDoom([{ name: GAMEFILENAME, data: config.gamefile }]);
 }
 
