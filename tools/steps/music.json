@@ -1,0 +1,13 @@
+[
+ {"files": true}, {"wait": 2500},
+ {"eval": "'library: Promise ' + typeof Promise + ', [].fill ' + typeof [].fill + ', Math.imul ' + typeof Math.imul + ', AudioWorkletNode ' + typeof AudioWorkletNode"},
+ {"clickOn": "#game canvas"}, {"wait": 1000},
+ {"eval": "window.__m = null; window.__music = function (what) { if (what === 'start') { var c = music_context, up = I_UpdateMusic; __m = { blocks: 0, restarts: 0, minAhead: 1e9, frames: 0, silent: 0, peak: 0, t0: c.currentTime, an: c.createAnalyser(), buf: null }; __m.an.fftSize = 2048; __m.buf = new Float32Array(2048); music_gainnode.disconnect(); music_gainnode.connect(__m.an); __m.an.connect(c.destination); if (!I_UpdateMusic.__wrapped) { I_UpdateMusic = function () { var m = __m, now = music_context ? music_context.currentTime : 0, before = music_nexttime, s = 0, i, r; if (m && music_context && music_nexttime !== 0 && music_nexttime < now) m.restarts++; up(); if (!m || !music_context) return; if (music_nexttime !== before) m.blocks++; if (music_nexttime - music_context.currentTime < m.minAhead) m.minAhead = music_nexttime - music_context.currentTime; m.frames++; m.an.getFloatTimeDomainData(m.buf); for (i = 0; i < m.buf.length; i++) s += m.buf[i] * m.buf[i]; r = Math.sqrt(s / m.buf.length); if (r > m.peak) m.peak = r; if (r < 0.0001) m.silent++; }; I_UpdateMusic.__wrapped = true; } return 'measuring'; } var t = music_context.currentTime - __m.t0; return what + ': ' + t.toFixed(1) + ' s, ' + __m.blocks + ' blocks (' + (__m.blocks / t).toFixed(1) + '/s), restarts ' + __m.restarts + ', least scheduled ahead ' + Math.round(__m.minAhead * 1000) + ' ms, loudest ' + __m.peak.toFixed(3) + ' RMS, silent frames ' + __m.silent + ' of ' + __m.frames; }; __music('start')"},
+ {"wait": 5000},
+ {"eval": "__music('title screen')"},
+ {"press": "Escape"}, {"wait": 400}, {"press": "Enter"}, {"wait": 400}, {"press": "Enter"}, {"wait": 400},
+ {"eval": "__music('start')"},
+ {"press": "Enter"}, {"wait": 6000},
+ {"eval": "__music('new game: wipe, level load, E1M1')"},
+ {"shot": "music"}
+]

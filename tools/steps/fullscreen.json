@@ -1,0 +1,14 @@
+[
+ {"eval": "window.__fs = []; window.__seen = []; var r = Element.prototype.requestFullscreen; Element.prototype.requestFullscreen = function () { __fs.push(this.id || this.tagName); return r.apply(this, arguments); }; window.addEventListener('keydown', function (e) { if (e.code === 'KeyF') __seen.push((e.ctrlKey ? 'Ctrl+' : '') + (e.metaKey ? 'Cmd+' : '') + 'F ' + (e.defaultPrevented ? 'prevented' : 'not prevented')); }, false); 'watching requestFullscreen'"},
+ {"press": "Control+f"}, {"wait": 300},
+ {"eval": "'before the game: asked for ' + JSON.stringify(__fs) + ', ' + JSON.stringify(__seen)"},
+ {"files": true}, {"wait": 6000},
+ {"eval": "__fs = []; __seen = []; requestEmulatorFullscreenDoom(); 'called without a gesture (the last key was 6 s ago): asked for ' + JSON.stringify(__fs)"},
+ {"press": "f"}, {"wait": 300},
+ {"eval": "'F alone: asked for ' + JSON.stringify(__fs) + ', ' + JSON.stringify(__seen)"},
+ {"press": "Control+f"}, {"wait": 500},
+ {"eval": "'Ctrl+F: asked for ' + JSON.stringify(__fs) + ', ' + JSON.stringify(__seen) + ', on the whole screen: ' + (document.fullscreenElement ? document.fullscreenElement.id : 'none')"},
+ {"press": "Meta+f"}, {"wait": 500},
+ {"eval": "'Cmd+F: asked for ' + JSON.stringify(__fs) + ', ' + JSON.stringify(__seen) + ', on the whole screen: ' + (document.fullscreenElement ? document.fullscreenElement.id : 'none')"},
+ {"shot": "fullscreen"}
+]

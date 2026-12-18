@@ -1,0 +1,6 @@
+[
+ {"wait": 4000},
+ {"eval": "'map '+gamemap+' skill '+gameskill+' state '+gamestate+' mode '+gamemode+' song '+(typeof I_QrySongPlaying==='function'?I_QrySongPlaying(mus_playing?mus_playing.handle:0):'?')+' mus '+(mus_playing?mus_playing.name:'none')"},
+ {"down": "ArrowUp"}, {"wait": 1500}, {"up": "ArrowUp"}, {"press": "Control"}, {"wait": 300}, {"press": "Tab"}, {"wait": 400},
+ {"shot": "d2-automap"}, {"press": "Tab"}, {"wait": 300}, {"shot": "d2-game"}
+]

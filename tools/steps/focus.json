@@ -1,0 +1,14 @@
+[
+ {"files": true}, {"wait": 2500},
+ {"clickOn": "#game canvas"}, {"wait": 500},
+ {"press": "Escape"}, {"wait": 300}, {"press": "Enter"}, {"wait": 300}, {"press": "Enter"}, {"wait": 300}, {"press": "Enter"}, {"wait": 2500},
+ {"down": "ArrowUp"}, {"wait": 500},
+ {"eval": "window.__pos = function () { var m = players[consoleplayer].mo; return (m.x >> 16) + ',' + (m.y >> 16); }; window.__ahead = function () { var c = I_GetAudioContext(); return Math.round((music_nexttime - c.currentTime) * 1000) + ' ms of music scheduled'; }; window.dispatchEvent(new Event('blur')); window.__g1 = gametic; window.__p1 = __pos(); window.__a1 = __ahead(); 'window lost the focus at tic ' + __g1 + ', player at ' + __p1 + ', ' + __a1"},
+ {"wait": 2000},
+ {"eval": "'2 s later: ' + (gametic - __g1) + ' tics run, player at ' + __pos() + ', audio ' + I_GetAudioContext().state + ', ' + __ahead()"},
+ {"eval": "window.dispatchEvent(new Event('focus')); window.__g2 = gametic; window.__first = -1; requestAnimationFrame(function () { requestAnimationFrame(function () { __first = gametic - __g2; }); }); 'focus is back at tic ' + __g2"},
+ {"wait": 1000},
+ {"eval": "'1 s later: ' + (gametic - __g2) + ' tics run (' + __first + ' in the first two frames), player at ' + __pos() + ', audio ' + I_GetAudioContext().state + ', ' + __ahead() + ', arrow key still down in the game: ' + !!gamekeydown[KEY_UPARROW]"},
+ {"up": "ArrowUp"},
+ {"shot": "focus"}
+]

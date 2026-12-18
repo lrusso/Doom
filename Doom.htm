@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doom</title>
+<style>
+/*
+ * Page layout for the linuxdoom-1.10 JavaScript port.
+ * The game draws a 320x200 image; it is stretched to fill the element
+ * #game, which fills the whole window, whatever its shape.
+ */
+
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: #000;
+    color: #ccc;
+    font-family: "Courier New", Courier, monospace;
+}
+
+#game {
+    /* the whole window */
+    display: none;
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+body.playing #game {
+    display: block;
+}
+
+body.playing #loader {
+    display: none;
+}
+
+#loader {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+#loader h1 {
+    font-size: 20px;
+    color: #e33;
+}
+
+#loadererror {
+    color: #e33;
+}
+</style>
+</head>
+<body>
+
+<div id="game"></div>
+
+<div id="loader">
+    <h1>linuxdoom-1.10 &mdash; JavaScript port</h1>
+    <p>Choose your IWAD file (doom1.wad, doom.wad, doom2.wad, plutonia.wad, tnt.wad,
+       freedoom1.wad, freedoom2.wad...).</p>
+    <p><input type="file" id="wadfile" accept=".wad,.WAD"></p>
+    <p id="loadererror"></p>
+</div>
+
+<!--
+    All the code is in Doom.js: one section for each file of the C source,
+    in load order. See PORTING.md. It gives the page two functions:
+    embedDoom, which starts the game in an element, and
+    requestEmulatorFullscreenDoom, which shows that element on the whole
+    screen.
+-->
+<script src="Doom.js"></script>
+
+<script>
+// Reads the chosen IWAD file and starts the game in #game. The file is
+// only read into memory: nothing is stored, and nothing leaves this
+// computer. The keys are named by their place on the keyboard
+// (KeyboardEvent.code); these are those of the original.
+(function () {
+    "use strict";
+
+    var input = document.getElementById("wadfile");
+    var started = false;
+
+    function start(file) {
+        var reader;
+
+        if (started || !file)
+            return;
+        started = true;
+
+        reader = new FileReader();
+        reader.onload = function () {
+            document.body.className += " playing";
+            embedDoom({
+                container: "game",
+                soundVolume: 8,
+                musicVolume: 8,
+                gamefile: reader.result,
+
+                // moving, firing, opening (default.cfg)
+                up: "ArrowUp",
+                down: "ArrowDown",
+                left: "ArrowLeft",
+                right: "ArrowRight",
+                strafeleft: "Comma",
+                straferight: "Period",
+                fire: "ControlLeft",
+                open: "Space",
+                strafe: "AltLeft",
+                run: "ShiftLeft",
+
+                // weapons (8 is the chainsaw)
+                weapon1: "Digit1",
+                weapon2: "Digit2",
+                weapon3: "Digit3",
+                weapon4: "Digit4",
+                weapon5: "Digit5",
+                weapon6: "Digit6",
+                weapon7: "Digit7",
+                weapon8: "Digit8",
+
+                // automap
+                map: "Tab",
+                mapfollow: "KeyF",
+                mapgrid: "KeyG",
+                mapmark: "KeyM",
+                mapclear: "KeyC",
+                mapbig: "Digit0",
+
+                // menu and game
+                menu: "Escape",
+                pause: "Pause",
+                help: "F1",
+                save: "F2",
+                load: "F3",
+                volume: "F4",
+                detail: "F5",
+                quicksave: "F6",
+                endgame: "F7",
+                messages: "F8",
+                quickload: "F9",
+                quit: "F10",
+                gamma: "F11",
+                smaller: "Minus",
+                larger: "Equal",
+                spy: "F12"
+            });
+        };
+        reader.onerror = function () {
+            started = false;
+            document.getElementById("loadererror").textContent =
+                "Could not read " + file.name + ".";
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
+    // Ctrl+F (Cmd+F on a Mac): the game on the whole screen. It must be
+    // called from the key press itself: browsers only allow full screen
+    // right after a gesture of the user.
+    document.addEventListener("keydown", function (event) {
+        var KEY_CTRL = event.ctrlKey || event.metaKey;
+        var KEY_F = event.code === "KeyF";
+
+        if (KEY_CTRL && KEY_F) {
+            event.preventDefault();
+            requestEmulatorFullscreenDoom();
+        }
+    }, false);
+
+    input.addEventListener("change", function () {
+        if (input.files && input.files.length)
+            start(input.files[0]);
+    }, false);
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,10 @@
+[
+ {"files": true}, {"wait": 4000},
+ {"eval": "window.__nativeRAF = window.requestAnimationFrame; window.__frames = 0; window.__draws = 0; (function () { var f = I_FinishUpdate; I_FinishUpdate = function () { __draws++; f(); }; })(); window.__measure = function (hz) { var next = performance.now(); window.requestAnimationFrame = hz ? function (cb) { next += 1000 / hz; return setTimeout(function () { __frames++; cb(performance.now()); }, Math.max(0, next - performance.now())); } : function (cb) { return __nativeRAF.call(window, function (t) { __frames++; cb(t); }); }; return new Promise(function (done) { setTimeout(function () { var t0 = performance.now(), f0 = __frames, d0 = __draws, g0 = gametic; setTimeout(function () { var s = (performance.now() - t0) / 1000; done((hz ? hz + ' Hz' : 'native requestAnimationFrame') + ': ' + ((__frames - f0) / s).toFixed(1) + ' loop frames/s, ' + ((__draws - d0) / s).toFixed(1) + ' drawn frames/s, ' + ((gametic - g0) / s).toFixed(2) + ' tics/s'); }, 5000); }, 1000); }); }; 'ready'"},
+ {"eval": "__measure(0)"},
+ {"eval": "__measure(120)"},
+ {"eval": "__measure(144)"},
+ {"eval": "__measure(240)"},
+ {"eval": "__measure(0)"},
+ {"shot": "refresh-rate"}
+]

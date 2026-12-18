@@ -1,0 +1,9 @@
+{
+  "name": "doomjs-tools",
+  "private": true,
+  "description": "Test tools for the doomjs port (not needed to play)",
+  "license": "GPL-2.0",
+  "dependencies": {
+    "acorn": "^8.19.2"
+  }
+}
