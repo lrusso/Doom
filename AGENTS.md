@@ -11,8 +11,9 @@ A translation of id Software's linuxdoom-1.10 C source (GPL v2, repository
 * Playable in a browser. `Doom.htm` is opened straight from disk
   (`file://`): no server, no build step, no modules, no libraries, offline.
   The user picks the IWAD there, and the page starts the game with
-  `embedDoom(config)`. That function and `requestEmulatorFullscreenDoom()`
-  are the only names `Doom.js` gives the page (see "How the browser side
+  `embedDoom(config)`. `Doom.js` gives the page five functions:
+  `embedDoom`, `requestEmulatorFullscreenDoom`, `downloadSavegameDoom`,
+  `uploadSavegameDoom` and `toggleSoundDoom` (see "How the browser side
   works"). Served by a web server with `?demo` in its address (the user's
   web site), the page plays instead `DEMO.wad`, the shareware IWAD of the
   project.
@@ -81,8 +82,10 @@ effects and OPL music all work. Tested in headless Chrome and Node.
   (see "Keys given to `embedDoom`" under "Video").
   `requestEmulatorFullscreenDoom()` shows that element on the whole
   screen; `Doom.htm` calls it on Ctrl+F (Cmd+F on a Mac), as the user
-  asked. These two are the only names given to the page, through
-  `globals.window[...]` (see rule 8).
+  asked. Later the user asked for `cbStarted` (History 34) and for
+  `downloadSavegameDoom`, `uploadSavegameDoom` and `toggleSoundDoom`
+  on Ctrl+1, Ctrl+2 and Ctrl+3 (History 35). These five are the only
+  names given to the page, through `globals.window[...]` (see rule 8).
 * Asked for an origin check at the start of `Doom.js` (see "How the browser
   side works"). Keep it inside the function of all the code, right after
   `var globals`.
@@ -143,6 +146,16 @@ effects and OPL music all work. Tested in headless Chrome and Node.
   the contact link at the bottom right, the spinner, `?demo`. Its script
   keeps the style of that page (2 spaces, no semicolons, its names as
   globals of the page), not the 4 spaces of `Doom.js`, and stays ES5.
+  * The user then "normalized" the script (commit "Normalize code",
+    History 34): most comments, the `file://` test of `?demo` and the
+    fallbacks to the button after a failed read were removed, to make it
+    like their other page. Keep it as they left it; do not add those
+    back, and keep new code there in the same spirit (few comments).
+  * Its keys follow that page: Ctrl (or Cmd) with F, 1, 2 and 3, each
+    with `preventDefault` only. The user had `stopPropagation` removed
+    ("sacale los event.stopPropagation()", History 35): these keys also
+    reach the game (Ctrl fires, 1, 2 and 3 choose weapons, F switches the
+    follow mode of the automap). Do not add it back.
 * `README.md` is now the user's own short text for players (the red
   button, the web site and `?demo`, a link to id's repository); the user
   rewrote it after History 32, and the long version (controls, saved
@@ -171,7 +184,7 @@ effects and OPL music all work. Tested in headless Chrome and Node.
 ## Layout
 
 ```
-Doom.htm          the page and its CSS (<style>): its button picks the IWAD (or plays DEMO.wad with ?demo), calls embedDoom; Ctrl+F
+Doom.htm          the page and its CSS (<style>): its button picks the IWAD (or plays DEMO.wad with ?demo), calls embedDoom; Ctrl+F, Ctrl+1/2/3
 Doom.js           all the code, in one function: 72 sections, ~48,400 lines, one per C file / header
 DEMO.wad          the shareware 1.9 IWAD, committed by the user for Doom.htm?demo
 README.md         the user's short text for players: the red button, the web site, ?demo
@@ -303,8 +316,9 @@ mechanically).
    user forbids it (see "The user"). Downloads (`<a download>` with a
    `blob:` URL) and the file chooser do work from `file://`. The only
    thing that needs a web server is the play button of `?demo` (it reads
-   `DEMO.wad` with XHR); from `file://` the page shows the file button
-   instead, even with `?demo`.
+   `DEMO.wad` with XHR): from `file://` the browser refuses the request
+   (a CORS error in the console) and the spinner stays. The page does not
+   test for it any more (History 34, the user's choice).
 7. **Mark deviations.** Put `// JS:` with the reason in the code. If the
    behaviour changes, add it to "Changes in behaviour" in `PORTING.md`.
    Keep the original comments.
@@ -315,10 +329,11 @@ mechanically).
    * Keep those two lines exactly as they are: `tools/doomsource.js`
      blanks them (the line numbers stay), so that the tools see the names
      inside as globals.
-   * Only `globals.window["embedDoom"]` and
-     `globals.window["requestEmulatorFullscreenDoom"]` (both in
-     `i_main.js`) give the page something. Add another only if the user
-     asks for it.
+   * Only five lines give the page something, all in `i_main.js`:
+     `globals.window["embedDoom"]`, `["requestEmulatorFullscreenDoom"]`,
+     `["downloadSavegameDoom"]`, `["uploadSavegameDoom"]` and
+     `["toggleSoundDoom"]`. Add another only if the user asks for it, and
+     then add it to `EXPORTS` in `tools/check.js`.
    * `check.js` reports anything else in the file ("WRAPPER") and, with
      `--load`, any other name that running the file gives the page
      ("LEAK").
@@ -352,42 +367,59 @@ mechanically).
       is not in a frame (`window.top === window.self`): in an `<iframe>`
       it shows nothing (another page holds the game with `embedDoom`
       itself).
-    * Without `?demo`, and always from `file://`, the button is
-      `#file-selector`: it clicks the hidden file input `#wadfile-input`.
-      A file whose name does not end in `.wad` (any case) is ignored: the
-      input is emptied and the button stays. A `.wad` file is read into
-      memory with `FileReader.readAsArrayBuffer` (nothing is stored),
-      with the buttons hidden, so the spinner shows. A read error empties
-      the input and brings the button back. No drag and drop (removed at
-      the user's request).
-    * With `?demo` in the address (`getUrlParameter("demo")`, any value)
-      of a page that is not `file:`, the button is the play button
-      `#demo-loader`: it hides the buttons and reads `DEMO.wad`, next to
-      the page, with `XMLHttpRequest` (`responseType` `"arraybuffer"`).
-      Status 200 starts the game; anything else brings the button back (a
-      missing file also leaves the browser's own 404 line in the
-      console). From `file://` the browser refuses that request, with an
-      error in the console, so the page shows the file button there.
+    * Without `?demo`, the button is `#file-selector`: it clicks the
+      hidden file input `#wadfile-input`. A file whose name does not end
+      in `.wad` (any case) is ignored: the input is emptied (`value =
+      null`) and the button stays. A `.wad` file is read into memory with
+      `FileReader.readAsArrayBuffer` (nothing is stored), with the
+      buttons hidden, so the spinner shows. A read error is not handled
+      (History 34): the spinner stays. No drag and drop (removed at the
+      user's request).
+    * With `?demo` in the address (`getUrlParameter("demo")`, any value),
+      the button is the play button `#demo-loader`: it hides the buttons
+      and reads `DEMO.wad`, next to the page, with `XMLHttpRequest`
+      (`responseType` `"arraybuffer"`). Status 200 starts the game;
+      anything else leaves the spinner (a missing file also leaves the
+      browser's own 404 line in the console). From `file://` the browser
+      refuses that request (a CORS error in the console), and the spinner
+      stays: `?demo` needs a web server.
     * `startDoom(gamefile)` calls `embedDoom` with `container: "game"`,
-      volume 8 and every key at its place in the original (US places),
-      then hides the spinner (`embedDoom` returns with the game running,
-      or with its error in the message box).
+      volume 8, every key at its place in the original (US places), and
+      `cbStarted`, which hides the spinner (History 34): when the first
+      picture of the game is drawn, or when the game could not start and
+      shows its error.
+    * Its `keydown` listener on `document` (in the `load` listener):
+      Ctrl+1 `downloadSavegameDoom()`, Ctrl+2 `uploadSavegameDoom()`,
+      Ctrl+3 `toggleSoundDoom()`, Ctrl+F `requestEmulatorFullscreenDoom()`
+      (Cmd instead of Ctrl too), each with `preventDefault`. The keys also
+      reach the game (see "The user").
     * The game starts once per page: the buttons stay hidden after a
       file is given, and after an error the Restart button reloads the
       page (with its `?demo`, if it had one).
     * The names of the script (`container`, `demoLoader`, `fileSelector`,
       `wadFileInput`, `pleaseWait`, `decodeUrlParameter`,
       `getUrlParameter`, `startDoom`) are globals of the page, as in the
-      user's other page. `Doom.js` still gives only its two functions.
+      user's other page. `Doom.js` gives only its five functions.
   * `embedDoom(config)` first checks the whole configuration, and throws
     an `Error` ("Error. ...") without starting anything for: no object; a
     second call ("Doom is already running in this page."); a `container`
     that is not a string, or not the id of an element; a `gamefile` that
     is not an ArrayBuffer; a volume that is not a whole number from 0 to
     15 (`I_IsVolume`); a key that is not a `KeyboardEvent.code` the port
-    knows (`I_CodeToKey` gives 0); the same code given to two options; an
-    unknown option.
-  * Then it sets `i_embedded` and `i_container`, gives the volumes and the
+    knows (`I_CodeToKey` gives 0); the same code given to two options; a
+    `cbStarted` that is not a function; an unknown option.
+  * `cbStarted` (optional, History 34) is called once, with no arguments,
+    when the start is over: by `I_FinishUpdate` (`i_video.js`) after the
+    first picture of the game is on the canvas, or by `I_ShowMessage`
+    (`i_system.js`) when the game could not start and its error shows
+    (otherwise the page's spinner would cover the message box). Both
+    call `I_GameStarted` (`i_system.js`), which calls it with
+    `setTimeout(..., 0)`: after `embedDoom` has returned and outside the
+    game loop, so an error in the page's function shows in the console as
+    the page's and does not stop the game (an exception inside the loop
+    would end in `I_HandleException`, "Internal error").
+  * After the checks it sets `i_embedded`, `i_container` and
+    `i_startedcallback`, gives the volumes and the
     keys to the defaults table (see "Keys given to `embedDoom`" under
     "Video"), and makes inside the element a `<div>` (relative, 100% x
     100%, black) with the canvas `i_canvas`, the start up log `i_logbox`
@@ -735,13 +767,38 @@ mechanically).
     with `preventDefault`, so the browser's own Ctrl+F does not open. A
     key press counts as a gesture. Ctrl and F still go to the game too
     (fire; follow mode in the map).
+* **Save, load and sound keys of the page** (History 35, `i_main.js`).
+  * `downloadSavegameDoom()` and `uploadSavegameDoom()` do what the
+    quicksave and quickload keys do: they run `M_QuickSave` (save,
+    download `Doom.dsg`, sound `sfx_swtchx`; "oof" with no game; nothing
+    outside a level) and `M_QuickLoad` (the file chooser; `QLOADNET` in a
+    netgame).
+  * They do not post the F6/F9 keys: `I_PageCall` queues the function
+    (`I_QueuePageCall`, `i_video.js`) and `I_StartTic` runs the queue
+    after posting the keys (`I_RunPageCalls`), in the game loop and its
+    `try`. So they also work with the menu open (F6 and F9 do not): on the
+    title screen the Ctrl of Ctrl+2 reaches the game first and opens the
+    menu, as any key does during the demos, and a posted F9 then did
+    nothing. Without the sound of the key itself (`sfx_swtchn`).
+  * The file chooser opens a few ms after the key, like F3 and F9 (the
+    user activation lasts about 5 s).
+  * `toggleSoundDoom()` calls `I_ToggleSound` (`i_sound.js`): the sound
+    effects and the music go through one GainNode, `audio_output` (made
+    by `audio_create`, connected to the destination), whose gain is 0
+    (`audio_muted`) or 1. The menu volumes are not touched, the music
+    goes on silent (it comes back at the place it has reached), and the
+    state is kept if the AudioContext does not exist yet.
+  * None of them does anything before `embedDoom`; the save and load
+    ones also nothing before the graphics or once the loop has stopped
+    (an error, or the end of the game).
 * **Network.** Only the single-node path. Packets go to node 0 through the
   "rebound" packet of `d_net.js`. `netgame` is set by demos with a second
   player, as in C. `-net`, `-dup` and `-extratic` are ignored; `-port`
   only prints "using alternate port N", as C does without `-net`.
 * **Sound effects** (`i_sound.js`). Each effect is an
   AudioBufferSourceNode with left and right gains (linuxdoom's stereo
-  separation).
+  separation), merged and connected to `audio_output`, the GainNode that
+  `toggleSoundDoom` turns off and on (the music goes there too).
   * The volumes given to `embedDoom` (`soundVolume`, `musicVolume`) are
     the defaults of `sfx_volume` and `music_volume`.
   * The AudioContext is created in `I_InitSound` only if
@@ -785,7 +842,8 @@ mechanically).
     * When less than 0.1 s (`MUSIC_LOWWATER`) is scheduled, it renders one
       block up to 0.25 s (`MUSIC_HIGHWATER`) into an AudioBuffer, and
       starts an AudioBufferSourceNode exactly where the previous block ends
-      (`start(music_nexttime)`), through the music GainNode.
+      (`start(music_nexttime)`), through the music GainNode
+      (`music_gainnode`, then `audio_output` of `i_sound.js`).
     * When nothing is left scheduled (at the start, or after the page was
       in the background, where the browser stops the frames and so the
       music and the game), it starts again `MUSIC_RESTART` (0.05 s) ahead.
@@ -889,20 +947,27 @@ These were agreed between the modules. Keep them consistent.
   `embedDoom` changes `defaultvalue` (found with `I_FindDefault(name)`).
   Before History 31 the table named globals, read and written through
   `GLOBAL` (`this`), which the function of all the code does not give.
-* **Page:** `embedDoom(config)` and `requestEmulatorFullscreenDoom()`
-  (JS only, `i_main.js`) are the only names the page gets (rule 8).
+* **Page:** `embedDoom(config)`, `requestEmulatorFullscreenDoom()`,
+  `downloadSavegameDoom()`, `uploadSavegameDoom()` and
+  `toggleSoundDoom()` (JS only, `i_main.js`) are the only names the page
+  gets (rule 8).
   * `globals` (top of `Doom.js`): `browser` (a page or not), `node`
     (Node's `global`, or `{}` in a page), `process`, `window` (`window`,
     or `global` in Node), `document`.
   * `i_main.js`: `GAMEFILENAME` (`"gamefile.wad"`), `i_embedkeys` (option,
     then the name of a setting or a fixed Doom key), `i_embedded`,
     `i_container`, `I_FindDefault(name)`, `I_IsVolume(v)`,
-    `I_FullscreenRefused`.
+    `I_FullscreenRefused`, `I_PageCall(func)`.
   * `i_video.js`: `I_CodeToKey(code)` (0 for a code the port does not
-    know) and `i_keybindings` (code to Doom key).
+    know), `i_keybindings` (code to Doom key), `i_pagecalls`,
+    `I_QueuePageCall(func)` and `I_RunPageCalls()` (called by
+    `I_StartTic`).
   * `i_system.js`: `i_logbox` and `i_messagebox` (`null` in the tools:
     `I_Printf` then only writes to the console, and `I_ShowMessage` shows
-    nothing).
+    nothing); `i_startedcallback` and `I_GameStarted()` (`cbStarted`).
+  * `i_sound.js`: `audio_output` and `audio_muted`,
+    `I_GetAudioOutput()` (used by `music_startOutput`) and
+    `I_ToggleSound()`.
 * **Sound:**
   * `S_AdjustSoundParams` fills an object `{vol, sep, pitch}`.
   * Sound volumes reach `i_*` on the 0..15 scale of the menu.
@@ -946,9 +1011,10 @@ node tools/demotest.js --wad freedoom1.wad
 node tools/demotest.js --wad freedoom2.wad
 node tools/headless.js --wad X.wad --every 350 -- -timedemo demo1   # PNG screenshots, look at them
 node tools/browser.js --wad X.wad           # real Chrome from file:// (a copy of the page with the names as globals); console must be clean
-node tools/browser.js --wrapped --wad X.wad # the page as it is: Doom.js gives only embedDoom and requestEmulatorFullscreenDoom
+node tools/browser.js --wrapped --wad X.wad # the page as it is: Doom.js gives only its five functions
 node tools/browser.js --url "http://127.0.0.1:8001/Doom.htm?demo" --wad X.wad --steps tools/steps/demo-button.json   # the play button of ?demo (serve the project first, see "Origin check" below)
 node tools/browser.js --wrapped --wad X.wad --steps tools/steps/fullscreen.json   # Ctrl+F / Cmd+F ask for full screen
+node tools/browser.js --wad X.wad --steps tools/steps/page-keys.json   # Ctrl+1 save, Ctrl+2 load, Ctrl+3 sound off/on
 node tools/browser.js --wad X.wad --steps tools/steps/save-load-quit.json   # save (download), load (file chooser), quit (with its sound)
 node tools/savegame.js --wad X.wad --demo demo1 --specials   # save file = linuxdoom i386 layout, field by field
 node tools/browser.js --es5 --wad X.wad --steps tools/steps/music.json   # music in Chrome with the ES5 library only
@@ -1219,9 +1285,11 @@ Current results:
   `node tools/browser.js --url http://127.0.0.1:8001/Doom.htm ...`. For the
   other origin, serve on another port a copy of `Doom.htm` whose script
   points to `:8001`.
-* The page of History 33 (Chrome, DEMO.WAD; screenshots looked at):
-  * `check.js --load`: no problems; `Doom.js` gives the page only its two
-    functions. `browser.js --wrapped` prints them apart from the eight
+* The page of History 33 (Chrome, DEMO.WAD; screenshots looked at; the
+  failed reads and `?demo` from `file://` behave otherwise since the
+  user's "Normalize code", see History 34):
+  * `check.js --load`: no problems; `Doom.js` gave the page only its two
+    functions of then. `browser.js --wrapped` prints them apart from the eight
     names of the script of the page.
   * Start (`file://`): the file button, the contact link, no play button,
     no canvas, the icon in the tab. Choosing the IWAD: one canvas in
@@ -1241,6 +1309,51 @@ Current results:
     script of the page), `save-load-quit.json` (after the reload the file
     button shows again); `fullscreen.json --wrapped` as before. Clean
     console.
+* `cbStarted` (History 34; Chrome, DEMO.WAD, scratch steps):
+  * When `embedDoom` returns, the spinner still shows and the callback is
+    pending; it is hidden at gametic 1, with the whole title screen drawn
+    (64,000 lit pixels) and the start up log hidden.
+  * `cbStarted` 5, `"x"` or `null`: "Error. 'cbStarted' must be a
+    function.", nothing starts.
+  * A callback that throws: the page's error in the console (as an
+    uncaught exception), the game goes on at 35 tics/s.
+  * A `.wad` of random bytes: the spinner hidden, the error box shown.
+  * `?demo` over HTTP (`demo-button.json`), the default steps (as is and
+    with `--es5`), `save-load-quit.json`: as before. The DEMO.WAD demos
+    match the C build (10,996 tics).
+  * `?demo` from `file://` with the page of History 34: the play button
+    shows, a click gives the CORS error of Chrome
+    ("... has been blocked by CORS policy ...", "net::ERR_FAILED"), no
+    canvas, the spinner stays.
+* Save, load and sound keys (History 35; `page-keys.json`, Chrome as is
+  and with `--es5`, DEMO.WAD; clean console):
+  * Title screen, Ctrl held then Ctrl+1: the Ctrl opens the menu (any key
+    in the demos), then "oof", nothing downloaded.
+  * In E1M1, Ctrl+1: `Doom.dsg` downloaded (25,718 bytes), `swtchx`. The
+    `1` reaches the game: it chose the fist in one run; in another (with
+    `--es5`) the 60 ms press of the test fell between two tics and the
+    weapon stayed, and the Ctrl fired the pistol. (With the
+    `stopPropagation` of a first version the weapon never changed; the
+    user had it removed.)
+  * Ctrl+2 with `Doom.dsg` given to the chooser: the player back at the
+    saved position and angle, menu closed.
+  * Ctrl+3: `audio_output` gain 0, menu volumes unchanged (sfx 8, music
+    gain 0.533), music still scheduled; again: gain 1. An analyser on
+    the output measured RMS 0.0229, then 0.0000 off, then 0.0083 on
+    again (scratch).
+  * Menu open, Ctrl+1: downloaded, `swtchx`, the menu stays open. After
+    End Game (F7, y), Ctrl held then Ctrl+2 on the title screen: the save
+    loads (E1M1, saved position), menu closed. (With F9 posted as a key,
+    a first version, this did nothing: the Ctrl had opened the menu.)
+  * `check.js --load`: `Doom.js` gives the page only its five functions;
+    `browser.js --wrapped` prints the same five. `fullscreen.json`
+    (listening before the page, as is and with `--es5`): Ctrl+F and Cmd+F
+    ask for `game`, are prevented, and reach the game; F alone too.
+    `save-load-quit.json`, `music.json --es5` (6.0 and 6.1 blocks/s, 0
+    restarts) and `focus.json --es5` as before (run before the save and
+    load functions were moved from posting F6/F9 to `I_PageCall`, which
+    does not touch the sound or the loop timing). The DEMO.WAD demos match
+    the C build (10,996 tics).
 
 What the tools do not cover:
 
@@ -1311,6 +1424,14 @@ What the tools do not cover:
 * `?demo` was only tried on a local Python web server, not on the user's
   web site (GitHub Pages). The page asks for `DEMO.wad`, the name of the
   file in git; a server that tells case apart needs that exact name.
+* Ctrl+1, Ctrl+2 and Ctrl+3 switch tabs in browsers. Headless Chrome has
+  no tabs, so whether a real browser lets the page prevent that was not
+  seen.
+* `browser.js` gives Chrome a new profile each time, and Chrome then
+  downloads one of its own components in the background, into the
+  downloads folder of the run (`downloads.html.crdownload`, a CRX file,
+  "Cr24"). It is not the game's; the `downloaded` step looks for its own
+  name only.
 * Full screen: headless Chrome always refuses it, so only the request is
   checked (asked for `#game`, silent refusal), never a page really on the
   whole screen. Not tried in a real window, nor in Firefox or Safari (the
@@ -1927,6 +2048,59 @@ What the tools do not cover:
       WAD files unchanged (MD5), and the user's copy of the other page
       untouched.
 
+34. **The page normalized by the user, and `cbStarted`.**
+    * The user committed "Normalize code" (`Doom.htm` only), to make the
+      script like their other page: most comments removed; `?demo` no
+      longer tests for `file://` (from disk the play button shows, and its
+      request fails with a CORS error, the spinner staying); a read that
+      fails (XHR status other than 200, `FileReader` error) no longer
+      brings the button back; a file that is not `.wad` empties the input
+      with `value = null`. Keep it so (see "The user").
+    * Then the user asked: "embedDoom debe tener un callback como al final
+      (como sucede en [their other page]) cuando el juego está cargado, y
+      recién ahí en ese callback escondés el pleasewait". `embedDoom` got
+      the option `cbStarted`, the name that page uses (see "Startup"):
+      `i_startedcallback` and `I_GameStarted` (`i_system.js`), called by
+      `I_FinishUpdate` and `I_ShowMessage`. Calling it also when the game
+      could not start was a choice of this port (the spinner would cover
+      the error), told to the user. `Doom.htm` hides `.pleasewait` there,
+      no longer right after `embedDoom`.
+    * Docs: `PORTING.md` (`cbStarted`; the page as normalized),
+      `tools/README.md` (the demo button test), the header of `i_main.js`.
+    * Checked: see "Current results" (`cbStarted`).
+
+35. **Save, load and sound keys of the page, asked by the user**
+    ("agregale a Doom.htm (en la parte de keydown) los 3 eventos de
+    downloadSavegameDoom, uploadSavegameDoom, y ToogleSoundDoom. Fijate
+    en [their other page] como se hizo. Tenés que crear y exportar esas 3
+    funciones en Doom.js").
+    * The sound function is `toggleSoundDoom`, like the others and like
+      that page's `toggleSound...`, not `ToogleSoundDoom` as typed; the
+      user was told and did not object.
+    * `Doom.js`: the three functions in `i_main.js` (exported, see rule
+      8), `I_PageCall`, the page calls of `i_video.js`, `audio_output`
+      and `I_ToggleSound` in `i_sound.js` (the music connects to it too).
+      See "Save, load and sound keys of the page".
+    * A first version posted the F6/F9 keys; on the title screen the Ctrl
+      of Ctrl+2 opened the menu first and the F9 then did nothing, so they
+      call `M_QuickSave`/`M_QuickLoad` in the loop instead.
+    * `Doom.htm`: Ctrl+1/2/3 in its `keydown` listener, as that page does.
+      A first version also called `stopPropagation` there (and for
+      Ctrl+F), so that the digits would not choose weapons. The user asked
+      "es necesario el stoppropagation?"; shown that without it Ctrl+3
+      chose the shotgun and Ctrl+1 the fist, the user had it removed
+      anyway ("sacale los event.stopPropagation()").
+    * Tools: `check.js` (`EXPORTS`: the five names), `browser.js` (digits
+      send `Digit1`..., not `Key1`; F7 in its key table; the five names
+      in its comments), `doomsource.js` (comment), `steps/page-keys.json`
+      (new), `steps/fullscreen.json` (listens in the capture phase and
+      reads the event after it, so it sees what the page did and whether
+      the key reached the game).
+    * Docs: `PORTING.md` (the five functions, the keys of the page),
+      `tools/README.md` ("The keys of the page", full screen), the header
+      of `Doom.js` and of `i_main.js`.
+    * Checked: see "Current results" (save, load and sound keys).
+
 ## Open items / not verified
 
 * **DOOM 1.1 IWAD:** only the user's registered 1.1 IWAD was tried (not
@@ -1948,6 +2122,10 @@ What the tools do not cover:
   `file://` and from a local web server; not on the user's web site, not
   on a phone (the buttons are 20% of the width of the window), not in a
   frame (it shows nothing there, on purpose).
+* **The keys of the page reach the game too** (Ctrl fires, the digits of
+  Ctrl+1/2/3 choose weapons, the F of Ctrl+F switches the follow mode of
+  the automap): the user's choice (History 35). Whether a real browser
+  lets the page keep Ctrl+1/2/3 from switching tabs was not seen.
 * **Full screen** (`requestEmulatorFullscreenDoom`, Ctrl+F in `Doom.htm`)
   was never really shown: headless Chrome refuses it. Only the request
   and the silent refusal were checked.

@@ -106,8 +106,9 @@ key F6), Ctrl+2 (`uploadSavegameDoom`, F9) and Ctrl+3
 as any key during the demos), Ctrl+1 must play "oof" and download
 nothing. In a game it must download `Doom.dsg` with the sound of the
 quicksave (`swtchx`). The keys also reach the game: the Ctrl key held
-down fires one shot, and the `1` chooses the fist (it prints the
-weapon). Ctrl+2, with
+down may fire one shot, and the `1` may choose the fist (it prints the
+weapon and the bullets; the short presses of the test can fall between
+two tics). Ctrl+2, with
 `Doom.dsg` given to the chooser, must bring the player back where the
 game was saved. Ctrl+3 must set the gain of the output to 0 and then back
 to 1, with the volumes of the menu as they were and the music still
