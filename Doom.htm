@@ -129,67 +129,6 @@
         return null
       }
 
-      function startDoom(gamefile) {
-        embedDoom({
-          container: "game",
-          soundVolume: 8,
-          musicVolume: 8,
-          gamefile: gamefile,
-
-          // moving, firing, opening
-          up: "ArrowUp",
-          down: "ArrowDown",
-          left: "ArrowLeft",
-          right: "ArrowRight",
-          strafeleft: "Comma",
-          straferight: "Period",
-          fire: "ControlLeft",
-          open: "Space",
-          strafe: "AltLeft",
-          run: "ShiftLeft",
-
-          // weapons (8 is the chainsaw)
-          weapon1: "Digit1",
-          weapon2: "Digit2",
-          weapon3: "Digit3",
-          weapon4: "Digit4",
-          weapon5: "Digit5",
-          weapon6: "Digit6",
-          weapon7: "Digit7",
-          weapon8: "Digit8",
-
-          // automap
-          map: "Tab",
-          mapfollow: "KeyF",
-          mapgrid: "KeyG",
-          mapmark: "KeyM",
-          mapclear: "KeyC",
-          mapbig: "Digit0",
-
-          // menu and game
-          menu: "Escape",
-          pause: "Pause",
-          help: "F1",
-          save: "F2",
-          load: "F3",
-          volume: "F4",
-          detail: "F5",
-          quicksave: "F6",
-          endgame: "F7",
-          messages: "F8",
-          quickload: "F9",
-          quit: "F10",
-          gamma: "F11",
-          smaller: "Minus",
-          larger: "Equal",
-          spy: "F12",
-
-          cbStarted: function cbStarted() {
-            pleaseWait.style.display = "none"
-          }
-        })
-      }
-
       window.addEventListener("load", function () {
         if (window.top === window.self) {
           container.style.display = "block"
@@ -217,7 +156,64 @@
             xhr.responseType = "arraybuffer"
             xhr.addEventListener("readystatechange", function () {
               if (xhr.readyState === 4 && xhr.status === 200) {
-                startDoom(xhr.response)
+                embedDoom({
+                  container: "game",
+                  soundVolume: 8,
+                  musicVolume: 8,
+                  gamefile: xhr.response,
+
+                  // moving, firing, opening
+                  up: "ArrowUp",
+                  down: "ArrowDown",
+                  left: "ArrowLeft",
+                  right: "ArrowRight",
+                  strafeleft: "Comma",
+                  straferight: "Period",
+                  fire: "ControlLeft",
+                  open: "Space",
+                  strafe: "AltLeft",
+                  run: "ShiftLeft",
+
+                  // weapons (8 is the chainsaw)
+                  weapon1: "Digit1",
+                  weapon2: "Digit2",
+                  weapon3: "Digit3",
+                  weapon4: "Digit4",
+                  weapon5: "Digit5",
+                  weapon6: "Digit6",
+                  weapon7: "Digit7",
+                  weapon8: "Digit8",
+
+                  // automap
+                  map: "Tab",
+                  mapfollow: "KeyF",
+                  mapgrid: "KeyG",
+                  mapmark: "KeyM",
+                  mapclear: "KeyC",
+                  mapbig: "Digit0",
+
+                  // menu and game
+                  menu: "Escape",
+                  pause: "Pause",
+                  help: "F1",
+                  save: "F2",
+                  load: "F3",
+                  volume: "F4",
+                  detail: "F5",
+                  quicksave: "F6",
+                  endgame: "F7",
+                  messages: "F8",
+                  quickload: "F9",
+                  quit: "F10",
+                  gamma: "F11",
+                  smaller: "Minus",
+                  larger: "Equal",
+                  spy: "F12",
+
+                  cbStarted: function cbStarted() {
+                    pleaseWait.style.display = "none"
+                  }
+                })
               }
             })
 
@@ -260,7 +256,64 @@
 
             var filereader = new FileReader()
             filereader.addEventListener("load", function () {
-              startDoom(filereader.result)
+              embedDoom({
+                container: "game",
+                soundVolume: 8,
+                musicVolume: 8,
+                gamefile: filereader.result,
+
+                // moving, firing, opening
+                up: "ArrowUp",
+                down: "ArrowDown",
+                left: "ArrowLeft",
+                right: "ArrowRight",
+                strafeleft: "Comma",
+                straferight: "Period",
+                fire: "ControlLeft",
+                open: "Space",
+                strafe: "AltLeft",
+                run: "ShiftLeft",
+
+                // weapons (8 is the chainsaw)
+                weapon1: "Digit1",
+                weapon2: "Digit2",
+                weapon3: "Digit3",
+                weapon4: "Digit4",
+                weapon5: "Digit5",
+                weapon6: "Digit6",
+                weapon7: "Digit7",
+                weapon8: "Digit8",
+
+                // automap
+                map: "Tab",
+                mapfollow: "KeyF",
+                mapgrid: "KeyG",
+                mapmark: "KeyM",
+                mapclear: "KeyC",
+                mapbig: "Digit0",
+
+                // menu and game
+                menu: "Escape",
+                pause: "Pause",
+                help: "F1",
+                save: "F2",
+                load: "F3",
+                volume: "F4",
+                detail: "F5",
+                quicksave: "F6",
+                endgame: "F7",
+                messages: "F8",
+                quickload: "F9",
+                quit: "F10",
+                gamma: "F11",
+                smaller: "Minus",
+                larger: "Equal",
+                spy: "F12",
+
+                cbStarted: function cbStarted() {
+                  pleaseWait.style.display = "none"
+                }
+              })
             })
 
             filereader.readAsArrayBuffer(file)

@@ -156,6 +156,12 @@ effects and OPL music all work. Tested in headless Chrome and Node.
     ("sacale los event.stopPropagation()", History 35): these keys also
     reach the game (Ctrl fires, 1, 2 and 3 choose weapons, F switches the
     follow mode of the automap). Do not add it back.
+  * The call to `embedDoom` is written out twice, in the `load` of the
+    `FileReader` and in the `readystatechange` of the `?demo` request
+    (History 36): the user had the function `startDoom` removed and its
+    code copied into both places ("aunque suene raro", the reason to be
+    explained later). Do not bring back a shared function; a change to
+    the options (keys, volumes, `cbStarted`) goes to both copies.
 * `README.md` is now the user's own short text for players (the red
   button, the web site and `?demo`, a link to id's repository); the user
   rewrote it after History 32, and the long version (controls, saved
@@ -293,7 +299,7 @@ mechanically).
    `node tools/browser.js` checks for clashes in real Chrome (in its copy
    of the page): a global whose name a new, empty window already has, or
    one the page can not set, or a name that the script of `Doom.htm`
-   (`container`, `startDoom`...) also declares.
+   (`container`, `getUrlParameter`...) also declares.
 4. **C integer semantics.**
    * `|0` for int overflow; `>>> 0` for unsigned angles (`angle_t` in
      `[0, 0xffffffff]`).
@@ -383,11 +389,12 @@ mechanically).
       browser's own 404 line in the console). From `file://` the browser
       refuses that request (a CORS error in the console), and the spinner
       stays: `?demo` needs a web server.
-    * `startDoom(gamefile)` calls `embedDoom` with `container: "game"`,
-      volume 8, every key at its place in the original (US places), and
-      `cbStarted`, which hides the spinner (History 34): when the first
-      picture of the game is drawn, or when the game could not start and
-      shows its error.
+    * Both start the game with the same call to `embedDoom`, written out
+      in each place (History 36; `gamefile: filereader.result` or
+      `gamefile: xhr.response`): `container: "game"`, volume 8, every key
+      at its place in the original (US places), and `cbStarted`, which
+      hides the spinner (History 34): when the first picture of the game
+      is drawn, or when the game could not start and shows its error.
     * Its `keydown` listener on `document` (in the `load` listener):
       Ctrl+1 `downloadSavegameDoom()`, Ctrl+2 `uploadSavegameDoom()`,
       Ctrl+3 `toggleSoundDoom()`, Ctrl+F `requestEmulatorFullscreenDoom()`
@@ -398,8 +405,8 @@ mechanically).
       page (with its `?demo`, if it had one).
     * The names of the script (`container`, `demoLoader`, `fileSelector`,
       `wadFileInput`, `pleaseWait`, `decodeUrlParameter`,
-      `getUrlParameter`, `startDoom`) are globals of the page, as in the
-      user's other page. `Doom.js` gives only its five functions.
+      `getUrlParameter`) are globals of the page, as in the user's other
+      page. `Doom.js` gives only its five functions.
   * `embedDoom(config)` first checks the whole configuration, and throws
     an `Error` ("Error. ...") without starting anything for: no object; a
     second call ("Doom is already running in this page."); a `container`
@@ -2022,12 +2029,12 @@ What the tools do not cover:
       white and red), the spinner, `#container`, the frame check, the
       `load` listener, `getUrlParameter`, `?demo` and the check of the
       file extension. The previous version is in git (before this entry).
-    * Adapted: the IWAD goes to `embedDoom` (`startDoom`, with every key
-      and volume 8, as before), not to that page's emulator; `?demo` reads
-      `DEMO.wad`, and only when the page is not `file://` (there the XHR
-      fails with a console error); the accepted extension is `.wad`; the
-      icon is a red skull drawn for the project, with `type="image/png"`
-      (that page says `rom/png`); Ctrl+F is kept.
+    * Adapted: the IWAD goes to `embedDoom` (`startDoom`, removed in 36,
+      with every key and volume 8, as before), not to that page's
+      emulator; `?demo` reads `DEMO.wad`, and only when the page is not
+      `file://` (there the XHR fails with a console error); the accepted
+      extension is `.wad`; the icon is a red skull drawn for the project,
+      with `type="image/png"` (that page says `rom/png`); Ctrl+F is kept.
     * Left out: that page's Ctrl+1/2/3/R keys (`Doom.js` has nothing to
       save or load a state, to turn the sound off or to reset; Ctrl+R
       reloads the page anyway) and its test for mobile devices (the game
@@ -2100,6 +2107,21 @@ What the tools do not cover:
       `tools/README.md` ("The keys of the page", full screen), the header
       of `Doom.js` and of `i_main.js`.
     * Checked: see "Current results" (save, load and sound keys).
+
+36. **`startDoom` removed from the page, asked by the user** ("sacá la
+    función startDoom, y (aunque suene raro) copia y pegá el código de la
+    función en vez de usar startDoom (después te explico el motivo)").
+    * `Doom.htm`: the call to `embedDoom` that `startDoom` made is now
+      written out in the `load` listener of the `FileReader` and in the
+      `readystatechange` listener of the `?demo` request, the same but
+      for `gamefile`. Nothing else changed. The reason was not given yet.
+    * Docs: only this file named `startDoom`.
+    * Checked: `check.js --load` clean; `browser.js --wrapped` (the file
+      chooser: one canvas in `#game`, buttons and spinner hidden; the
+      names of the page's script without `startDoom`); `demo-button.json`
+      over HTTP (`DEMO.wad` read, the game starts); `page-keys.json` on
+      the copy (Ctrl+1 saves, Ctrl+2 loads, also from the title screen).
+      Clean console.
 
 ## Open items / not verified
 
