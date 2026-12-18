@@ -4,7 +4,8 @@ A Doom port designed for running in pure JavaScript pre-ECMAScript 2015 (no WebA
 
 ## Website:
 
-https://lrusso.github.io/Doom/Doom.htm
+- [Doom](https://lrusso.github.io/Doom/Doom.htm)
+- [Doom online demo](https://lrusso.github.io/Doom/Doom.htm?demo)
 
 ## Layout
 
