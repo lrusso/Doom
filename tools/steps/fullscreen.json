@@ -1,5 +1,5 @@
 [
- {"eval": "window.__fs = []; window.__seen = []; var r = Element.prototype.requestFullscreen; Element.prototype.requestFullscreen = function () { __fs.push(this.id || this.tagName); return r.apply(this, arguments); }; window.addEventListener('keydown', function (e) { if (e.code === 'KeyF') __seen.push((e.ctrlKey ? 'Ctrl+' : '') + (e.metaKey ? 'Cmd+' : '') + 'F ' + (e.defaultPrevented ? 'prevented' : 'not prevented')); }, false); 'watching requestFullscreen'"},
+ {"eval": "window.__fs = []; window.__seen = []; var r = Element.prototype.requestFullscreen; Element.prototype.requestFullscreen = function () { __fs.push(this.id || this.tagName); return r.apply(this, arguments); }; window.addEventListener('keydown', function (e) { if (e.code !== 'KeyF') return; e.__game = false; setTimeout(function () { __seen.push((e.ctrlKey ? 'Ctrl+' : '') + (e.metaKey ? 'Cmd+' : '') + 'F ' + (e.defaultPrevented ? 'prevented' : 'not prevented') + (e.__game ? ', reached the game' : ', kept from the game')); }, 0); }, true); window.addEventListener('keydown', function (e) { if (e.code === 'KeyF') e.__game = true; }, false); 'watching requestFullscreen'"},
  {"press": "Control+f"}, {"wait": 300},
  {"eval": "'before the game: asked for ' + JSON.stringify(__fs) + ', ' + JSON.stringify(__seen)"},
  {"files": true}, {"wait": 6000},

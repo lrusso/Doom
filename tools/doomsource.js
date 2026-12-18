@@ -1,8 +1,8 @@
 // Reads the scripts of Doom.htm for the other tools.
 //
 // Doom.js keeps all its code inside one function (see the top of the
-// file), so that a page only gets embedDoom and
-// requestEmulatorFullscreenDoom from it. The tools need the names inside
+// file), so that a page only gets its five functions from it (embedDoom,
+// requestEmulatorFullscreenDoom...). The tools need the names inside
 // (D_DoomMain, gametic, players...): unwrap() blanks the two lines of that
 // function, ";(function () {" near the top and the last "})();". Run as a
 // script, the code then declares its names as globals of the context, as

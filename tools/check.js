@@ -37,8 +37,10 @@
 //     had one) is parsed as ES5 and checked as in 7.
 //  9. With --load: runs the scripts inside a vm context, to catch errors in
 //     the code that runs at load time; then runs Doom.js as it is (with
-//     its function), which must give the page embedDoom and
-//     requestEmulatorFullscreenDoom and nothing else ("LEAK").
+//     its function), which must give the page the five functions of
+//     i_main.js (EXPORTS: embedDoom, requestEmulatorFullscreenDoom,
+//     downloadSavegameDoom, uploadSavegameDoom, toggleSoundDoom) and
+//     nothing else ("LEAK").
 //
 // Doom.js is made of sections, one per file of the C source, each starting
 // with a line "//### name.js ###...". Problems are reported with the
@@ -68,7 +70,8 @@ for (var i = 0; i < args.length; i++) {
 var html = fs.readFileSync(path.join(project, "Doom.htm"), "utf8");
 var order = doomsource.scripts(project);
 // what Doom.js gives to the page (i_main.js)
-var EXPORTS = ["embedDoom", "requestEmulatorFullscreenDoom"];
+var EXPORTS = ["embedDoom", "requestEmulatorFullscreenDoom", "downloadSavegameDoom",
+    "uploadSavegameDoom", "toggleSoundDoom"];
 
 var BUILTINS = ("undefined NaN Infinity Object Function Array String Number Boolean Math Date RegExp Error " +
     "TypeError RangeError ReferenceError SyntaxError EvalError URIError JSON parseInt parseFloat isNaN isFinite " +
@@ -500,10 +503,10 @@ if (doLoad) {
         var missing = EXPORTS.filter(function (n) { return typeof wctx[n] !== "function"; });
         if (leak.length || missing.length) {
             console.log("LEAK " + f.src + ": gives the page " + JSON.stringify(added) +
-                " (it must give only " + EXPORTS.join(" and ") + ")");
+                " (it must give only " + EXPORTS.join(", ") + ")");
             problems++;
         } else {
-            console.log("load: " + f.src + " as it is gives the page only " + added.join(" and "));
+            console.log("load: " + f.src + " as it is gives the page only " + added.join(", "));
         }
     });
 }

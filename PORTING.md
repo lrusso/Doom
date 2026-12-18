@@ -7,8 +7,10 @@ It is meant for anyone reading the JS code side by side with the C original.
 
 * Plain ES5 JavaScript. No build step, no modules, no libraries.
 * Runs from `Doom.htm` opened straight from disk (`file://`), offline.
-  The page starts it with `embedDoom` (see "Platform layer"), the only
-  name, with `requestEmulatorFullscreenDoom`, that `Doom.js` gives it.
+  The page starts it with `embedDoom` (see "Platform layer"). `Doom.js`
+  gives the page five functions: `embedDoom`,
+  `requestEmulatorFullscreenDoom`, `downloadSavegameDoom`,
+  `uploadSavegameDoom` and `toggleSoundDoom`.
 * All the code is in one file, `Doom.js`, with one section per C file,
   named after it (`p_mobj.js` is the section of p_mobj.c and p_mobj.h):
   same names, same functions, same variables, same order, original comments
@@ -58,9 +60,10 @@ It is meant for anyone reading the JS code side by side with the C original.
   (called "top level" and "globals" in this document) are shared by all
   sections, like the C globals, but they are not globals of the page, so
   they can not clash with the properties of `window` (`name`, `status`,
-  `open`...). The page only gets `embedDoom` and
-  `requestEmulatorFullscreenDoom`, which `i_main.js` puts in `window`
-  (`globals.window`, set at the top). The tools of `tools/` blank those two
+  `open`...). The page only gets the five functions that `i_main.js`
+  puts in `window` (`globals.window`, set at the top): `embedDoom`,
+  `requestEmulatorFullscreenDoom`, `downloadSavegameDoom`,
+  `uploadSavegameDoom` and `toggleSoundDoom`. The tools of `tools/` blank those two
   lines to reach the names inside (`tools/doomsource.js`): keep them as
   they are.
 * A global is declared (`var x = ...;`) only in the section that matches
@@ -216,6 +219,24 @@ disk counts as the origin `file://` (Firefox says "null" for it).
   user gesture it is not asked at all (Chrome would write a warning).
   `Doom.htm` calls it on Ctrl+F (Cmd+F on a Mac), from a `keydown`
   listener of its own: the game does not know that key.
+* `downloadSavegameDoom()` and `uploadSavegameDoom()` do for the page
+  what the quicksave and quickload keys do (F6 and F9: `M_QuickSave` and
+  `M_QuickLoad`): the first saves the game and the browser downloads it
+  (`Doom.dsg`), with the sound of the quicksave, or plays "oof" with no
+  game to save; the second opens the file chooser to load one. They run
+  in the game loop, at its next tic (`I_PageCall`, `I_RunPageCalls` in
+  `I_StartTic`), and, unlike the keys, also with the menu open: on the
+  title screen the Ctrl of Ctrl+2 opens the menu first, as any key does
+  during the demos. Like the keys, the chooser only opens right after a
+  gesture of the user. `toggleSoundDoom()` turns all the sound off and back on: the
+  sound effects and the music go through one GainNode (`audio_output`,
+  `I_ToggleSound` in `i_sound.js`), whose gain is 0 or 1. The volumes of
+  the menu do not change, and the music goes on silent, so it comes back
+  at the place it has reached.
+* `Doom.htm` calls them on Ctrl+1, Ctrl+2 and Ctrl+3 (Cmd on a Mac). Like
+  Ctrl+F, these keys also reach the game, which has its own listener: the
+  Ctrl key fires, 1, 2 and 3 choose weapons, and F switches the follow
+  mode of the automap.
 * `Doom.htm` only gets the IWAD and starts the game. Its button opens the
   file chooser; a chosen file whose name does not end in `.wad` is
   ignored, and a `.wad` file is read into memory (`FileReader`) and given

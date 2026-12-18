@@ -13,11 +13,11 @@ The results (screenshots, WAV files) go to `tools/out/`.
 
 | Script | What it is for |
 |---|---|
-| `check.js` | Checks that `Doom.js` is ES5, that there are no duplicate globals or undeclared names, and that the code that runs while the file loads only uses what the sections before it define. It also rejects what the standard library added after ES5 (`Math.imul`, `Object.assign`, `.fill`, `.includes`, the `.then` of a Promise outside `I_WhenDone`...), even inside code kept in strings and in the script of `Doom.htm`, and the APIs that store data in the browser (`localStorage`, `sessionStorage`, IndexedDB, cookies): the port must remember nothing. It checks that `Doom.js` is `"use strict";` and its function, nothing else. Each problem is reported with its section and line of `Doom.js`. With `--load` it also runs `Doom.js`, and then runs it as it is, which must give the page `embedDoom` and `requestEmulatorFullscreenDoom` and nothing else. |
+| `check.js` | Checks that `Doom.js` is ES5, that there are no duplicate globals or undeclared names, and that the code that runs while the file loads only uses what the sections before it define. It also rejects what the standard library added after ES5 (`Math.imul`, `Object.assign`, `.fill`, `.includes`, the `.then` of a Promise outside `I_WhenDone`...), even inside code kept in strings and in the script of `Doom.htm`, and the APIs that store data in the browser (`localStorage`, `sessionStorage`, IndexedDB, cookies): the port must remember nothing. It checks that `Doom.js` is `"use strict";` and its function, nothing else. Each problem is reported with its section and line of `Doom.js`. With `--load` it also runs `Doom.js`, and then runs it as it is, which must give the page its five functions (`embedDoom`, `requestEmulatorFullscreenDoom`, `downloadSavegameDoom`, `uploadSavegameDoom`, `toggleSoundDoom`) and nothing else. |
 | `headless.js` | Runs the game in Node, without a browser, with an exact clock (one tic per frame) and with the ES5 library only: before loading `Doom.js` it deletes everything later (`Map`, `Promise`, `Math.imul`, the newer typed array methods...), so if the game used any of it, it would fail as in an ES5 engine. It takes PNG screenshots, sends keys, runs code in the game and writes the per-tic trace. With `--hz N` it simulates an N Hz monitor (240, for example) and reports tics and drawn frames per second at the end. |
-| `browser.js` | Opens `Doom.htm` from `file://` (or the address given with `--url`) in headless Chrome, picks the IWAD in the file input of the page (`#wadfile-input`; the page then calls `embedDoom`; a step `{"files": false}` keeps it from picking one), presses keys (also with Ctrl, Cmd, Alt or Shift held: `"Control+f"`), takes screenshots and shows the console errors. By default it opens a copy of the page (in `out/browser/page`) whose `Doom.js` has its names as globals (see `doomsource.js`), so that the steps can read and change the game (`gametic`, `players`...); for that copy it also checks that no global clashes with a property of `window` (a name that every new window has, like `open`, or one the page could not set) or with a name of the page's own script. With `--wrapped` it opens the page of the project as it is, and prints the names that `Doom.js` gives the page (only `embedDoom` and `requestEmulatorFullscreenDoom`), apart from those of the page's own script. The game's downloads (the saved games) go to `tools/out/downloads`, and when the game opens the file chooser, it gives it the file of the `nextFile` step (or closes it without a file). With `--es5` it deletes from the page everything later than ES5 before `Doom.js` loads, to play as in a browser that only has ES5. The page gives the game no command line options; for the tests, `--args "-warp 2"` puts them in `myargv` of the copy (not with `--wrapped`). |
+| `browser.js` | Opens `Doom.htm` from `file://` (or the address given with `--url`) in headless Chrome, picks the IWAD in the file input of the page (`#wadfile-input`; the page then calls `embedDoom`; a step `{"files": false}` keeps it from picking one), presses keys (also with Ctrl, Cmd, Alt or Shift held: `"Control+f"`), takes screenshots and shows the console errors. By default it opens a copy of the page (in `out/browser/page`) whose `Doom.js` has its names as globals (see `doomsource.js`), so that the steps can read and change the game (`gametic`, `players`...); for that copy it also checks that no global clashes with a property of `window` (a name that every new window has, like `open`, or one the page could not set) or with a name of the page's own script. With `--wrapped` it opens the page of the project as it is, and prints the names that `Doom.js` gives the page (only its five functions), apart from those of the page's own script. The game's downloads (the saved games) go to `tools/out/downloads`, and when the game opens the file chooser, it gives it the file of the `nextFile` step (or closes it without a file). With `--es5` it deletes from the page everything later than ES5 before `Doom.js` loads, to play as in a browser that only has ES5. The page gives the game no command line options; for the tests, `--args "-warp 2"` puts them in `myargv` of the copy (not with `--wrapped`). |
 | `savegame.js` | Checks the save game format: plays a demo, saves at some tics, and reads every field of the file at the offset the C struct has in linuxdoom compiled for a 32-bit PC, comparing it with the game. Then it loads the save and saves again: the bytes must be the same. |
-| `doomsource.js` | Reads `Doom.js` for the other tools. Its code is inside one function, so that a page only gets `embedDoom` and `requestEmulatorFullscreenDoom`; this blanks the two lines of that function, so that the names inside are globals for the tools (the line numbers do not change). It also gives the code of the page's own script (the inline `<script>` of `Doom.htm`). |
+| `doomsource.js` | Reads `Doom.js` for the other tools. Its code is inside one function, so that a page only gets its five functions (`embedDoom`, `requestEmulatorFullscreenDoom`, `downloadSavegameDoom`, `uploadSavegameDoom`, `toggleSoundDoom`); this blanks the two lines of that function, so that the names inside are globals for the tools (the line numbers do not change). It also gives the code of the page's own script (the inline `<script>` of `Doom.htm`). |
 | `es5only.js` | The list of what ES5 has. `headless.js` and `browser.js --es5` use it to delete everything else. |
 | `demotest.js` | Plays every demo of an IWAD with the original C engine and with the port, and compares the trace of each tic. |
 | `cmptrace.js` | Compares two traces and shows the first tic that differs. |
@@ -43,6 +43,7 @@ node tools/savegame.js --wad doom1.wad --demo demo1 --specials
 node tools/browser.js --es5 --wad doom1.wad --steps tools/steps/music.json
 node tools/browser.js --wad doom1.wad --steps tools/steps/focus.json
 node tools/browser.js --wrapped --wad doom1.wad --steps tools/steps/fullscreen.json
+node tools/browser.js --wad doom1.wad --steps tools/steps/page-keys.json
 node tools/browser.js --url "http://127.0.0.1:8001/Doom.htm?demo" --wad doom1.wad --steps tools/steps/demo-button.json
 node tools/browser.js --wad doom1.wad --args "-playdemo demo1" --steps tools/steps/refresh-rate.json
 node tools/headless.js --wad doom1.wad --hz 240 --frames 4800 --quiet -- -playdemo demo1
@@ -96,15 +97,34 @@ of the page, at the first picture of the game), and a new game must
 start. From `file://` the browser refuses to read `DEMO.wad` (an error in
 the console), so this test only works with a web server.
 
+### The keys of the page
+
+`steps/page-keys.json` presses the keys that `Doom.htm` gives to the
+functions of `Doom.js`: Ctrl+1 (`downloadSavegameDoom`, the quicksave
+key F6), Ctrl+2 (`uploadSavegameDoom`, F9) and Ctrl+3
+(`toggleSoundDoom`). On the title screen (where the Ctrl opens the menu,
+as any key during the demos), Ctrl+1 must play "oof" and download
+nothing. In a game it must download `Doom.dsg` with the sound of the
+quicksave (`swtchx`). The keys also reach the game: the Ctrl key held
+down fires one shot, and the `1` chooses the fist (it prints the
+weapon). Ctrl+2, with
+`Doom.dsg` given to the chooser, must bring the player back where the
+game was saved. Ctrl+3 must set the gain of the output to 0 and then back
+to 1, with the volumes of the menu as they were and the music still
+scheduled. With the menu open, Ctrl+1 must still save. At the end it ends
+the game (F7, y) and loads `Doom.dsg` with Ctrl+2 from the title screen:
+the game must be back where it was saved, with the menu closed.
+
 ### Full screen
 
 `steps/fullscreen.json` runs on the page as it is (`--wrapped`): it
 watches `requestFullscreen` and presses Ctrl+F before the game, then F
 alone, Ctrl+F and Cmd+F (`"press": "Control+f"`, `"Meta+f"`) in the game,
 and calls `requestEmulatorFullscreenDoom()` with no key pressed for 6 s.
-Ctrl+F and Cmd+F must ask for the element `game` (and keep the browser
-from doing its own Ctrl+F); F alone, Ctrl+F before the game and the call
-without a gesture must ask for nothing. Headless Chrome always refuses
+Ctrl+F and Cmd+F must ask for the element `game` and keep the browser
+from doing its own Ctrl+F (prevented); F alone, Ctrl+F before the game
+and the call without a gesture must ask for nothing. It also prints
+whether each key reached the game (the F does). Headless Chrome always refuses
 full screen, so the page never really goes to the whole screen: the test
 only shows that it is asked for, and that the refusal leaves the console
 clean. (Chrome counts a key press as a gesture for about 5 s, hence the

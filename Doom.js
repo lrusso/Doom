@@ -25,10 +25,12 @@
 //  "function" declarations at the top level of that function are shared by
 //  all the sections, like the C globals. Code that runs while the file
 //  loads (outside of any other function) may only use what the sections
-//  before it define. The page only gets two functions, made in the section
-//  i_main.js: embedDoom, which starts the game in an element of the page,
-//  and requestEmulatorFullscreenDoom, which shows that element on the
-//  whole screen.
+//  before it define. The page only gets five functions, made in the
+//  section i_main.js: embedDoom, which starts the game in an element of
+//  the page, requestEmulatorFullscreenDoom, which shows that element on
+//  the whole screen, downloadSavegameDoom and uploadSavegameDoom, which
+//  save the game to a file and load one, and toggleSoundDoom, which turns
+//  the sound off and on.
 //
 // CONTENTS:
 //
@@ -6341,6 +6343,25 @@ function I_GetEvent() {
 }
 
 
+// JS only: what the page asked the game to do (downloadSavegameDoom and
+// uploadSavegameDoom, i_main.js). It runs in the game loop, with the keys
+// (I_StartTic), like the code a key runs, and not in the page's own event.
+var i_pagecalls = [];
+
+function I_QueuePageCall(func) {
+    i_pagecalls.push(func);
+}
+
+function I_RunPageCalls() {
+    var calls = i_pagecalls;
+    var i;
+
+    i_pagecalls = [];
+    for (i = 0; i < calls.length; i++)
+        calls[i]();
+}
+
+
 //
 // I_StartTic
 //
@@ -6349,6 +6370,7 @@ function I_StartTic() {
         return;
 
     I_GetEvent();
+    I_RunPageCalls();   // JS
 }
 
 
@@ -6561,6 +6583,11 @@ var SFX_MAXVOLUME = 15;
 // The Web Audio context, shared with i_music.js (see I_GetAudioContext).
 var audio_context = null;
 
+// JS only: where the sound effects and the music go, a GainNode that
+// turns all the sound off and on (I_ToggleSound), and the sound is off.
+var audio_output = null;
+var audio_muted = false;
+
 // I_PauseAudio suspended the context; I_ContinueAudio is resuming it.
 var audio_paused = false;
 var audio_resuming = false;
@@ -6583,6 +6610,31 @@ var audio_nexthandle = 1;
 //
 function I_GetAudioContext() {
     return audio_context;
+}
+
+
+//
+// I_GetAudioOutput
+// JS only: the node the sound effects and the music are connected to
+// (see audio_create), or null while there is no AudioContext.
+//
+function I_GetAudioOutput() {
+    return audio_output;
+}
+
+
+//
+// I_ToggleSound
+// JS only: turns all the sound off, or back on (toggleSoundDoom,
+// i_main.js). The sound effects and the music keep playing, silent: when
+// it comes back, they are where they would be. Before the AudioContext
+// exists, it is only remembered.
+//
+function I_ToggleSound() {
+    audio_muted = !audio_muted;
+
+    if (audio_output)
+        audio_output.gain.value = audio_muted ? 0 : 1;
 }
 
 
@@ -6610,9 +6662,15 @@ function audio_create() {
 
     try {
         audio_context = new AudioContextClass();
+
+        // JS: everything goes through one node, to turn it all off
+        audio_output = audio_context.createGain();
+        audio_output.gain.value = audio_muted ? 0 : 1;
+        audio_output.connect(audio_context.destination);
     } catch (e) {
         audio_unavailable = true;
         audio_context = null;
+        audio_output = null;
     }
 }
 
@@ -7009,6 +7067,7 @@ function I_StartSound(id, vol, sep, pitch, priority) {
 
     // source -> left gain  -> merger input 0 (left)  -> output
     //        -> right gain -> merger input 1 (right)
+    // (the output: audio_output, see I_ToggleSound)
     source = context.createBufferSource();
     source.buffer = buffer;
 
@@ -7024,7 +7083,7 @@ function I_StartSound(id, vol, sep, pitch, priority) {
     source.connect(right);
     left.connect(merger, 0, 0);
     right.connect(merger, 0, 1);
-    merger.connect(context.destination);
+    merger.connect(audio_output);
 
     audio_voices[handle] = {
         source: source,
@@ -9151,7 +9210,7 @@ function music_startOutput() {
 
     music_gainnode = context.createGain();
     music_gainnode.gain.value = music_volumeGain();
-    music_gainnode.connect(context.destination);
+    music_gainnode.connect(I_GetAudioOutput());
 
     music_context = context;
     music_nexttime = 0;
@@ -48055,9 +48114,10 @@ function D_DoomMain() {
 //  the keys and a function to call when the game is on the screen. The
 //  page reads the IWAD itself (Doom.htm lets the user choose it with a
 //  file chooser, or reads DEMO.wad, next to it, with ?demo): nothing is
-//  stored, and nothing leaves this computer. embedDoom and requestEmulatorFullscreenDoom are the only
-//  names this file gives to the page. The game gets no command line
-//  options (see m_argv.js).
+//  stored, and nothing leaves this computer. embedDoom,
+//  requestEmulatorFullscreenDoom, downloadSavegameDoom, uploadSavegameDoom
+//  and toggleSoundDoom are the only names this file gives to the page. The
+//  game gets no command line options (see m_argv.js).
 //
 //-----------------------------------------------------------------------------
 
@@ -48437,6 +48497,60 @@ function I_FullscreenRefused() {
 }
 
 globals.window["requestEmulatorFullscreenDoom"] = requestEmulatorFullscreenDoom;
+
+
+//
+// downloadSavegameDoom, uploadSavegameDoom
+// JS only: what the quicksave and quickload keys of the game do (F6 and
+// F9: M_QuickSave and M_QuickLoad, m_menu.js), for the page. The first
+// saves the game in progress, and the browser downloads it (Doom.dsg),
+// with the sound of the quicksave; with no game to save, the "oof" sound.
+// The second opens the file chooser, and loads the save game the user
+// picks. Unlike the keys, they also work while the menu is open: on the
+// title screen, the Ctrl of Ctrl+2 (Doom.htm) opens the menu first, as
+// any key does during the demos. Like the keys, the file chooser only
+// opens right after a key press or click of the user.
+//
+function downloadSavegameDoom() {
+    I_PageCall(M_QuickSave);
+}
+
+globals.window["downloadSavegameDoom"] = downloadSavegameDoom;
+
+
+function uploadSavegameDoom() {
+    I_PageCall(M_QuickLoad);
+}
+
+globals.window["uploadSavegameDoom"] = uploadSavegameDoom;
+
+
+// JS only: runs func in the game loop (I_QueuePageCall, i_video.js), at
+// its next tic, while the game runs: not before embedDoom, nor after an
+// error or the end of the game.
+function I_PageCall(func) {
+    if (!i_embedded || !i_graphicsready || !i_looprunning)
+        return;
+
+    I_QueuePageCall(func);
+}
+
+
+//
+// toggleSoundDoom
+// JS only: turns all the sound of the game off, or back on: the sound
+// effects and the music (I_ToggleSound, i_sound.js). The volumes of the
+// menu do not change. The music goes on while the sound is off, so it
+// comes back at the place it has reached.
+//
+function toggleSoundDoom() {
+    if (!i_embedded)
+        return;
+
+    I_ToggleSound();
+}
+
+globals.window["toggleSoundDoom"] = toggleSoundDoom;
 
 
 // JS: the end of the function that holds all the code (see the top).

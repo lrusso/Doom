@@ -5,20 +5,22 @@
 // screenshots, JavaScript). At the end it prints the console output of the
 // page and any error.
 //
-// Doom.js keeps its code inside one function, so a page only sees
-// embedDoom and requestEmulatorFullscreenDoom. For the "eval" steps to
-// reach the names of the game (gametic, players...), the page opened by
-// default is a copy in the folder "page" of --out: Doom.htm, and Doom.js
-// without that function (see doomsource.js). For that copy it also checks
-// that no global name of the scripts clashes with a property of the
-// browser's window object (like "name", "status", "top" or "open"): a name
-// that a new, empty window has, or one the page could not set; nor with a
-// name of the page's own script (its inline <script>).
+// Doom.js keeps its code inside one function, so a page only sees its
+// five functions (embedDoom, requestEmulatorFullscreenDoom...). For the
+// "eval" steps to reach the names of the game (gametic, players...), the
+// page opened by default is a copy in the folder "page" of --out:
+// Doom.htm, and Doom.js without that function (see doomsource.js). For
+// that copy it also checks that no global name of the scripts clashes
+// with a property of the browser's window object (like "name", "status",
+// "top" or "open"): a name that a new, empty window has, or one the page
+// could not set; nor with a name of the page's own script (its inline
+// <script>).
 //
 // With --wrapped (or --url) the page is opened as it is: the steps can not
 // see the names of the game, and it prints instead the names that Doom.js
-// gives the page (embedDoom and requestEmulatorFullscreenDoom, and nothing
-// else), apart from those of the page's own script.
+// gives the page (embedDoom, requestEmulatorFullscreenDoom,
+// downloadSavegameDoom, uploadSavegameDoom and toggleSoundDoom, and
+// nothing else), apart from those of the page's own script.
 //
 // Usage: node tools/browser.js --wad FILE [options]
 //   --steps FILE   JSON list of steps (default: title, menu, new game, walk, fire)
@@ -56,8 +58,9 @@
 //                      without a nextFile is closed without a file. Each
 //                      chooser that opens is printed.
 // Key names are those of KeyboardEvent.key ("Escape", "Enter", "ArrowUp",
-// "Control", " ", "F2", "y"...). A "press" can hold modifiers:
-// "Control+f", "Meta+f" (event.ctrlKey, event.metaKey). See tools/steps/
+// "Control", " ", "F2", "y", "1"...). A "press" can hold modifiers:
+// "Control+f", "Meta+1" (event.ctrlKey, event.metaKey); the modifier key
+// itself is not pressed (use "down" and "up" for that). See tools/steps/
 // for examples.
 "use strict";
 var fs = require("fs"), path = require("path"), os = require("os"), cp = require("child_process"), http = require("http");
@@ -215,7 +218,7 @@ var KEYS = {
     Escape: { code: "Escape", vk: 27 }, Enter: { code: "Enter", vk: 13 }, ArrowUp: { code: "ArrowUp", vk: 38 },
     ArrowDown: { code: "ArrowDown", vk: 40 }, ArrowLeft: { code: "ArrowLeft", vk: 37 }, ArrowRight: { code: "ArrowRight", vk: 39 },
     Control: { code: "ControlLeft", vk: 17 }, Shift: { code: "ShiftLeft", vk: 16 }, Tab: { code: "Tab", vk: 9 },
-    " ": { code: "Space", vk: 32 }, F2: { code: "F2", vk: 113 }, F3: { code: "F3", vk: 114 }, F9: { code: "F9", vk: 120 }, F10: { code: "F10", vk: 121 }, y: { code: "KeyY", vk: 89 }
+    " ": { code: "Space", vk: 32 }, F2: { code: "F2", vk: 113 }, F3: { code: "F3", vk: 114 }, F7: { code: "F7", vk: 118 }, F9: { code: "F9", vk: 120 }, F10: { code: "F10", vk: 121 }, y: { code: "KeyY", vk: 89 }
 };
 // "Control+f", "Meta+f", "Shift+Alt+x"...: the key with those modifiers
 // held (event.ctrlKey, metaKey... are true). The bits are Chrome's.
@@ -226,7 +229,7 @@ function key(k, type) {
         mods |= MODIFIERS[m[1]];
         k = m[2];
     }
-    var d = KEYS[k] || { code: "Key" + k.toUpperCase(), vk: k.toUpperCase().charCodeAt(0) };
+    var d = KEYS[k] || { code: (/^[0-9]$/.test(k) ? "Digit" : "Key") + k.toUpperCase(), vk: k.toUpperCase().charCodeAt(0) };
     var p = { type: type, key: k, code: d.code, windowsVirtualKeyCode: d.vk, nativeVirtualKeyCode: d.vk, modifiers: mods };
     if (type === "keyDown" && k.length === 1 && !(mods & (MODIFIERS.Control | MODIFIERS.Meta))) p.text = k;
     return send("Input.dispatchKeyEvent", p);
