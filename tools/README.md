@@ -85,16 +85,16 @@ tics at once, and the key that was held down is released.
 ### The play button of the demo
 
 `steps/demo-button.json` checks the button that plays `DEMO.wad` (the
-page shows it only when it is served by a web server, with `?demo` in its
-address). Serve the project from its folder with
+page shows it with `?demo` in its address). Serve the project from its folder with
 `python3 -m http.server 8001 --bind 127.0.0.1` and run it with
 `--url "http://127.0.0.1:8001/Doom.htm?demo"` (the `--wad` it still needs
 is not chosen: the step `{"files": false}`). The play button must show
 and the file button not; after a click on it, the page must read
 `DEMO.wad` and start the game (one canvas in `#game`, the button and the
-spinner hidden), and a new game must start. Opened from `file://`, the
-page shows the file button instead, so the click of this test fails
-there.
+spinner hidden: the spinner goes when `embedDoom` calls the `cbStarted`
+of the page, at the first picture of the game), and a new game must
+start. From `file://` the browser refuses to read `DEMO.wad` (an error in
+the console), so this test only works with a web server.
 
 ### Full screen
 

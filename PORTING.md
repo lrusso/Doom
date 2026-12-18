@@ -194,8 +194,15 @@ disk counts as the origin `file://` (Firefox says "null" for it).
 
 * `embedDoom(config)` (`i_main.js`) starts the game. `config.container`
   is the id of an element of the page, `config.gamefile` the IWAD as an
-  `ArrayBuffer`; `soundVolume` and `musicVolume` (0 to 15) and the keys are
-  optional. It checks everything first and throws an `Error` that says
+  `ArrayBuffer`; `soundVolume` and `musicVolume` (0 to 15), the keys and
+  `cbStarted` are optional. `cbStarted` is a function that is called once
+  when the start is over: when the first picture of the game is on the
+  canvas (`I_FinishUpdate`), or when the game could not start and shows
+  its error (`I_ShowMessage`), so that the page can take away what it
+  shows while the game loads. It is called with `setTimeout` (after
+  `embedDoom` has returned, apart from the game loop), so an error in it is
+  the page's and does not stop the game (`I_GameStarted`, `i_system.js`).
+  It checks everything first and throws an `Error` that says
   what is wrong, so that nothing starts on bad input; it can be called
   once. Then it puts in the element a `<div>` with
   the canvas (stretched to the whole element), the start up log (a
@@ -213,16 +220,15 @@ disk counts as the origin `file://` (Firefox says "null" for it).
   file chooser; a chosen file whose name does not end in `.wad` is
   ignored, and a `.wad` file is read into memory (`FileReader`) and given
   to `embedDoom`, with volume 8 and every key at its place in the
-  original. A spinner shows until `embedDoom` returns, and a file that can
-  not be read brings the button back. When the page is served by a web
-  server with `?demo` in its address (`Doom.htm?demo`), the button plays
-  instead `DEMO.wad`, the shareware IWAD next to the page, read with
-  `XMLHttpRequest` (`fetch` is not ES5). Opened from disk, the page shows
-  the file chooser even with `?demo`: browsers refuse that request to a
-  `file://` page, with an error in the console. `?demo` only chooses the
-  button: the game gets no options (see "Changes in behaviour"). Inside a
-  frame (`<iframe>`) the page shows nothing; another page can hold the
-  game with `embedDoom` itself.
+  original. A spinner shows from then on, until `embedDoom` calls its
+  `cbStarted`. With `?demo` in its address (`Doom.htm?demo`), the button
+  plays instead `DEMO.wad`, the shareware IWAD next to the page, read with
+  `XMLHttpRequest` (`fetch` is not ES5). That needs a web server: browsers
+  refuse the request to a page opened from disk (`file://`), with an error
+  in the console, and the spinner stays. `?demo` only chooses the button:
+  the game gets no options (see "Changes in behaviour"). Inside a frame
+  (`<iframe>`) the page shows nothing; another page can hold the game with
+  `embedDoom` itself.
 
 * `I_Error(format, ...)` shows the message and throws. Like `printf`, it
   takes a format and its arguments (the `sprintf` of doomtype.js): a name

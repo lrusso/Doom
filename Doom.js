@@ -5618,6 +5618,33 @@ function I_ShowMessage(title, text, isError) {
     };
 
     box.style.display = "block";
+
+    // the game could not start: the start is over all the same
+    I_GameStarted();
+}
+
+
+//
+// JS only: the function the page gave embedDoom as cbStarted (i_main.js),
+// or null. I_GameStarted calls it once, when the start is over: when the
+// first picture of the game is on the screen (I_FinishUpdate, i_video.js),
+// or when the game could not start and its message shows
+// (I_ShowMessage). The page can then take its loading screen away.
+//
+var i_startedcallback = null;
+
+function I_GameStarted() {
+    var callback = i_startedcallback;
+
+    if (!callback)
+        return;
+    i_startedcallback = null;
+
+    // Called after this frame, apart from the game: an error in the code
+    // of the page is the page's, and does not stop the game.
+    setTimeout(function () {
+        callback();
+    }, 0);
 }
 
 
@@ -6367,6 +6394,9 @@ function I_FinishUpdate() {
         pixels[i] = palette[screen[i]];
 
     i_context.putImageData(i_imagedata, 0, 0);
+
+    // JS: the first picture of the game is on the screen (i_system.js)
+    I_GameStarted();
 }
 
 
@@ -48021,10 +48051,11 @@ function D_DoomMain() {
 //  Main program, simply calls D_DoomMain high level loop.
 //
 //  JS: a page starts the game with embedDoom (below), giving it an element
-//  of the page, the game data (the IWAD, as an ArrayBuffer), the volumes
-//  and the keys. The page reads the IWAD itself (Doom.htm lets the user
-//  choose it with a file chooser): nothing is stored, and nothing leaves
-//  this computer. embedDoom and requestEmulatorFullscreenDoom are the only
+//  of the page, the game data (the IWAD, as an ArrayBuffer), the volumes,
+//  the keys and a function to call when the game is on the screen. The
+//  page reads the IWAD itself (Doom.htm lets the user choose it with a
+//  file chooser, or reads DEMO.wad, next to it, with ?demo): nothing is
+//  stored, and nothing leaves this computer. embedDoom and requestEmulatorFullscreenDoom are the only
 //  names this file gives to the page. The game gets no command line
 //  options (see m_argv.js).
 //
@@ -48165,6 +48196,12 @@ function I_FindDefault(name) {
 //   gamefile     the IWAD, an ArrayBuffer (FileReader.readAsArrayBuffer)
 //   soundVolume  optional, 0 to 15 (the menu's scale; 8 if not given)
 //   musicVolume  optional, 0 to 15 (8 if not given)
+//   cbStarted    optional, a function called once, with no arguments,
+//                when the game is on the screen (its first picture is
+//                drawn), or when it could not start and shows its error:
+//                the page can then hide what it shows while it loads.
+//                It is called after embedDoom has returned, apart from
+//                the game (an error in it does not stop the game).
 //   and, optional, the keys of i_embedkeys: up: "ArrowUp", fire:
 //   "ControlLeft"... A key that is not given stays as in the original.
 //
@@ -48187,7 +48224,7 @@ function embedDoom(config) {
     var settings = [];
     var bindings = {};
     var known = { container: true, gamefile: true, soundVolume: true,
-                  musicVolume: true };
+                  musicVolume: true, cbStarted: true };
     var name;
     var code;
     var def;
@@ -48223,6 +48260,11 @@ function embedDoom(config) {
         !I_IsVolume(config.musicVolume))
         throw new Error("Error. 'musicVolume' must be a whole number " +
                         "from 0 to 15.");
+
+    // Validate the callback (optional)
+    if (config.cbStarted !== undefined &&
+        typeof config.cbStarted !== "function")
+        throw new Error("Error. 'cbStarted' must be a function.");
 
     // Validate the keys (optional)
     for (i = 0; i < i_embedkeys.length; i++) {
@@ -48262,6 +48304,8 @@ function embedDoom(config) {
     // The configuration is right: start.
     i_embedded = true;
     i_container = config.container;
+    if (config.cbStarted !== undefined)
+        i_startedcallback = config.cbStarted;
 
     // The defaults of the settings (M_LoadDefaults gives them to the game).
     if (config.soundVolume !== undefined)

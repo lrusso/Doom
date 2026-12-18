@@ -182,11 +182,12 @@
           gamma: "F11",
           smaller: "Minus",
           larger: "Equal",
-          spy: "F12"
-        })
+          spy: "F12",
 
-        // embedDoom returns when the game is running (or shows its error)
-        pleaseWait.style.display = "none"
+          cbStarted: function cbStarted() {
+            pleaseWait.style.display = "none"
+          }
+        })
       }
 
       window.addEventListener("load", function () {
