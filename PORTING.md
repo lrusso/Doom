@@ -70,8 +70,8 @@ It is meant for anyone reading the JS code side by side with the C original.
   the C file that _defines_ it (not the files that declare it `extern`).
 - C `static` (file private) variables and functions are also top level
   declarations. When the same name is used by `static` items in two C files,
-  the JS one gets a prefix with the module name, e.g. `static int
-lastlevel` in two files: `wi_lastlevel`. Leave a comment
+  the JS one gets a prefix with the module name, e.g.
+  `static int lastlevel` in two files: `wi_lastlevel`. Leave a comment
   `// was "static int lastlevel" in C`.
 - C headers without a .c file (doomdef.h, d_player.h, r_defs.h...) have
   their own section. The contents of a header that has a .c file (for
@@ -90,9 +90,9 @@ lastlevel` in two files: `wi_lastlevel`. Leave a comment
 JS numbers are doubles. The bitwise operators work on 32 bit integers.
 
 | C                                 | JS                                                                      |
-| --------------------------------- | ----------------------------------------------------------------------- | --- |
-| `int` that may overflow           | `(expr)                                                                 | 0`  |
-| `a / b` (ints)                    | `idiv(a, b)` or `(a / b)                                                | 0`  |
+| --------------------------------- | ----------------------------------------------------------------------- |
+| `int` that may overflow           | `(expr) \| 0`                                                           |
+| `a / b` (ints)                    | `idiv(a, b)` or `(a / b) \| 0`                                          |
 | `a * b` (ints, may overflow 2^53) | `imul32(a, b)`                                                          |
 | `(short)x`, `(signed char)x`      | `int16(x)`, `int8(x)`                                                   |
 | `(byte)x`, `(unsigned short)x`    | `uint8(x)` or `x & 0xff`, `uint16(x)`                                   |
@@ -101,7 +101,7 @@ JS numbers are doubles. The bitwise operators work on 32 bit integers.
 | `x >> n` on `unsigned`            | `x >>> n`                                                               |
 | `fixed_t`                         | int32, always use `FixedMul` / `FixedDiv`                               |
 | `angle_t` (unsigned)              | number in `[0, 0xffffffff]`; normalize with `>>> 0` after `+`, `-`, `*` |
-| `(int)angle`                      | `angle                                                                  | 0`  |
+| `(int)angle`                      | `angle \| 0`                                                            |
 | `angle >> ANGLETOFINESHIFT`       | `angle >>> ANGLETOFINESHIFT`                                            |
 | `boolean`                         | `true` / `false`                                                        |
 
@@ -283,10 +283,11 @@ disk counts as the origin `file://` (Firefox says "null" for it).
   A demo recorded with `-record NAME` is also downloaded as `NAME.lmp` when
   the recording ends (`G_CheckDemoStatus`), since the page has to be
   reloaded after the "Demo NAME.lmp recorded" message.
-- Save games are files of the user's computer. `I_DownloadFile(name,
-bytes)` (`i_system.js`) makes the browser download some bytes as a file
-  (a temporary `<a download>` clicked from the code). `I_ChooseFile(
-extension, callback)` adds a hidden `<input type="file">`, clicks it from
+- Save games are files of the user's computer.
+  `I_DownloadFile(name, bytes)` (`i_system.js`) makes the browser download
+  some bytes as a file (a temporary `<a download>` clicked from the code).
+  `I_ChooseFile(extension, callback)` adds a hidden `<input type="file">`,
+  clicks it from
   the code, and gives the callback the bytes of the chosen file. Browsers
   only open the chooser right after a key press or click of the user, so
   it is only called while the menu handles a key. A save game is laid out
@@ -369,7 +370,8 @@ also marked with a `// JS:` comment in the code):
   `SAVEGAMESIZE` (180,224 bytes), and some levels need more (E3M9 of
   Freedoom 1 and MAP23 of Freedoom 2, for example).
 - The BLOCKMAP is read as unsigned numbers. A blockmap within the limits
-  of C reads the same; in a bigger one (offsets or line numbers above 32767) C reads outside the lump and the line array, and here it works.
+  of C reads the same; in a bigger one (offsets or line numbers above 32767)
+  C reads outside the lump and the line array, and here it works.
 - Two low detail bugs of linuxdoom are fixed (`R_DrawColumnLow` changed the
   global `dc_x`, `R_DrawSpanLow` drew spans twice too long), as Chocolate
   Doom does. `R_DrawMaskedColumn` also stops at the end of the column data.
@@ -409,6 +411,7 @@ also marked with a `// JS:` comment in the code):
   "W_GetNumForName: STBAR not found!" before the title screen, because
   these IWADs lack some lumps that later versions added.
   The port puts in their place what the old IWAD has:
+
   - No `STBAR`: the status bar is made of its two halves, `STMBARL` and
     `STMBARR`, which side by side are the `STBAR` of 1.9 pixel for pixel
     (`ST_JoinPatches`).
@@ -426,16 +429,18 @@ also marked with a `// JS:` comment in the code):
     and the title screen goes on with the next page instead. With
     `-playdemo` or `-timedemo` the game stops with that message (see the
     demo versions above).
-    The game logic is still that of 1.10. Checked with the registered DOOM
-    1.1 IWAD: all 27 levels load, the intermissions of the three episodes and
-    the three finales run.
+
+  The game logic is still that of 1.10. Checked with the registered DOOM
+  1.1 IWAD: all 27 levels load, the intermissions of the three episodes and
+  the three finales run.
+
 - PWADs and demo files can not be given: the page gives the IWAD alone.
   `-file NAME`, and `-playdemo NAME` of a demo that is not a lump of the
   IWAD, print " couldn't open NAME", as C does for a missing file. When
   the tools give more files, every other file is added as if it was given
   with `-file` (so, as in C, the shareware IWAD stops with "You cannot
-  -file with the shareware version"), except `NAME.lmp` of `-playdemo
-NAME` or `-timedemo NAME`, which is added the way C adds it, without
+  -file with the shareware version"), except `NAME.lmp` of
+  `-playdemo NAME` or `-timedemo NAME`, which is added the way C adds it, without
   counting as `-file`. The "modified" banner is printed without "press
   enter to continue": C waits for Enter there, a page can not.
 - File names longer than eight characters are cut, instead of stopping with
@@ -642,8 +647,8 @@ NAME` or `-timedemo NAME`, which is added the way C adds it, without
     several patches, or color 0 if no such column comes before it (C draws
     from the lump and offset that its memory held). As in C, the columns
     after it that have several patches show only the last one;
-  - the character "`" in the finale texts and in `M_DrawText`is drawn as
-a space (C reads past the end of`hu_font[]`);
+  - the character "`` ` ``" in the finale texts and in `M_DrawText` is drawn as
+    a space (C reads past the end of `hu_font[]`);
   - when the splat of a finished level does not fit on the intermission
     map, `WI_drawOnLnode` prints "Could not place patch" (C tries the
     memory after `splat` as a second patch);

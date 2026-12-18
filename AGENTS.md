@@ -368,38 +368,45 @@ mechanically).
     `#container`, hidden until the page has loaded) and a spinner
     (`.pleasewait`) under the button. `#game` fills the window. Its icon
     is a small red skull drawn for the project (a PNG in a `data:` URL),
-    no art of the game. - Everything is set up in a `load` listener, and only when the page
-    is not in a frame (`window.top === window.self`): in an `<iframe>`
-    it shows nothing (another page holds the game with `embedDoom`
-    itself). - Without `?demo`, the button is `#file-selector`: it clicks the
-    hidden file input `#wadfile-input`. A file whose name does not end
-    in `.wad` (any case) is ignored: the input is emptied (`value =
-null`) and the button stays. A `.wad` file is read into memory with
-    `FileReader.readAsArrayBuffer` (nothing is stored), with the
-    buttons hidden, so the spinner shows. A read error is not handled
-    (History 34): the spinner stays. No drag and drop (removed at the
-    user's request). - With `?demo` in the address (`getUrlParameter("demo")`, any value),
-    the button is the play button `#demo-loader`: it hides the buttons
-    and reads `DEMO.wad`, next to the page, with `XMLHttpRequest`
-    (`responseType` `"arraybuffer"`). Status 200 starts the game;
-    anything else leaves the spinner (a missing file also leaves the
-    browser's own 404 line in the console). From `file://` the browser
-    refuses that request (a CORS error in the console), and the spinner
-    stays: `?demo` needs a web server. - Both start the game with the same call to `embedDoom`, written out
-    in each place (History 36; `gamefile: filereader.result` or
-    `gamefile: xhr.response`): `container: "game"`, volume 8, every key
-    at its place in the original (US places), and `cbStarted`, which
-    hides the spinner (History 34): when the first picture of the game
-    is drawn, or when the game could not start and shows its error. - Its `keydown` listener on `document` (in the `load` listener):
-    Ctrl+1 `downloadSavegameDoom()`, Ctrl+2 `uploadSavegameDoom()`,
-    Ctrl+3 `toggleSoundDoom()`, Ctrl+F `requestEmulatorFullscreenDoom()`
-    (Cmd instead of Ctrl too), each with `preventDefault`. The keys also
-    reach the game (see "The user"). - The game starts once per page: the buttons stay hidden after a
-    file is given, and after an error the Restart button reloads the
-    page (with its `?demo`, if it had one). - The names of the script (`container`, `demoLoader`, `fileSelector`,
-    `wadFileInput`, `pleaseWait`, `decodeUrlParameter`,
-    `getUrlParameter`) are globals of the page, as in the user's other
-    page. `Doom.js` gives only its five functions.
+    no art of the game.
+    - Everything is set up in a `load` listener, and only when the page
+      is not in a frame (`window.top === window.self`): in an `<iframe>`
+      it shows nothing (another page holds the game with `embedDoom`
+      itself).
+    - Without `?demo`, the button is `#file-selector`: it clicks the
+      hidden file input `#wadfile-input`. A file whose name does not end
+      in `.wad` (any case) is ignored: the input is emptied
+      (`value = null`) and the button stays. A `.wad` file is read into
+      memory with `FileReader.readAsArrayBuffer` (nothing is stored), with
+      the buttons hidden, so the spinner shows. A read error is not handled
+      (History 34): the spinner stays. No drag and drop (removed at the
+      user's request).
+    - With `?demo` in the address (`getUrlParameter("demo")`, any value),
+      the button is the play button `#demo-loader`: it hides the buttons
+      and reads `DEMO.wad`, next to the page, with `XMLHttpRequest`
+      (`responseType` `"arraybuffer"`). Status 200 starts the game;
+      anything else leaves the spinner (a missing file also leaves the
+      browser's own 404 line in the console). From `file://` the browser
+      refuses that request (a CORS error in the console), and the spinner
+      stays: `?demo` needs a web server.
+    - Both start the game with the same call to `embedDoom`, written out
+      in each place (History 36; `gamefile: filereader.result` or
+      `gamefile: xhr.response`): `container: "game"`, volume 8, every key
+      at its place in the original (US places), and `cbStarted`, which
+      hides the spinner (History 34): when the first picture of the game
+      is drawn, or when the game could not start and shows its error.
+    - Its `keydown` listener on `document` (in the `load` listener):
+      Ctrl+1 `downloadSavegameDoom()`, Ctrl+2 `uploadSavegameDoom()`,
+      Ctrl+3 `toggleSoundDoom()`, Ctrl+F `requestEmulatorFullscreenDoom()`
+      (Cmd instead of Ctrl too), each with `preventDefault`. The keys also
+      reach the game (see "The user").
+    - The game starts once per page: the buttons stay hidden after a
+      file is given, and after an error the Restart button reloads the
+      page (with its `?demo`, if it had one).
+    - The names of the script (`container`, `demoLoader`, `fileSelector`,
+      `wadFileInput`, `pleaseWait`, `decodeUrlParameter`,
+      `getUrlParameter`) are globals of the page, as in the user's other
+      page. `Doom.js` gives only its five functions.
   - `embedDoom(config)` first checks the whole configuration, and throws
     an `Error` ("Error. ...") without starting anything for: no object; a
     second call ("Doom is already running in this page."); a `container`
@@ -482,9 +489,10 @@ null`) and the button stays. A `.wad` file is read into memory with
       crashes on the next tic, with no level loaded (see "Files" below).
     - The game logic stays that of 1.10.
   - `embedDoom` gives the game the IWAD alone: in the page no PWAD,
-    `.lmp` or `.cfg` can be given. The tools can (`headless.js --pwad
-FILE`). Other files given are added like `-file` (`modifiedgame`, so the
-    shareware IWAD refuses them, as in C), except `NAME.lmp` of
+    `.lmp` or `.cfg` can be given. The tools can
+    (`headless.js --pwad FILE`). Other files given are added like `-file`
+    (`modifiedgame`, so the shareware IWAD refuses them, as in C), except
+    `NAME.lmp` of
     `-playdemo NAME` / `-timedemo NAME`, which the `-playdemo` block adds
     as in C. `D_AddFile` adds a file named twice twice, as in C. A file the
     user did not choose is added without data (`{ name, data: null }`), and
@@ -692,8 +700,8 @@ FILE`). Other files given are added like `-file` (`modifiedgame`, so the
     indices converted through `i_palette` (Uint32 RGBA). `I_InitGraphics`
     only sets it up and adds the listeners when there is one (the tools
     run without).
-  - `embedDoom` stretches the canvas over its element (`width: 100%;
-height: 100%`, `image-rendering: pixelated`), and the CSS of
+  - `embedDoom` stretches the canvas over its element
+    (`width: 100%; height: 100%`, `image-rendering: pixelated`), and the CSS of
     `Doom.htm` makes `#game` the whole window (`position: fixed`, its four
     sides at 0), on purpose (see "The user"). No JS depends on the displayed
     size: the mouse uses `movementX`/`movementY`.
@@ -978,8 +986,9 @@ These were agreed between the modules. Keep them consistent.
     writing a slot file. `G_LoadGame`/`G_DoLoadGame` read it from
     `m_files`, where `M_LoadFile` put the chosen file.
   - `G_CheckSaveGame(data)` (JS only, `g_game.js`) tells whether some bytes
-    are a save game this game can load; it calls `P_CheckSaveGame(data, p,
-ingame, lumpnum)` (JS only, `p_saveg.js`) for the part after the
+    are a save game this game can load; it calls
+    `P_CheckSaveGame(data, p, ingame, lumpnum)` (JS only, `p_saveg.js`) for
+    the part after the
     header. A change to the save format must change `P_CheckSaveGame`
     too. `I_ChooseFile(extension, callback)`
     (JS only, `i_system.js`) gives the callback the bytes of the chosen
@@ -1202,8 +1211,8 @@ Current results:
     has a bad header!" with `-playdemo`. `-maxdemo -5` and `0` stop with
     "-maxdemo must be at least 1", `99999999999` with the `Z_Malloc`
     message; `-maxdemo 1` records.
-  - MAP33 (Freedoom 2 + a PWAD with a MAP33 made by the script): `-warp
-33` and `idclev33` give the automap title ""; the intermission shows
+  - MAP33 (Freedoom 2 + a PWAD with a MAP33 made by the script):
+    `-warp 33` and `idclev33` give the automap title ""; the intermission shows
     "Finished!" only (screenshot checked).
   - Damaged patches (a column past the lump, no 0xff end, a narrow PFUB1):
     `V_DrawPatch`, `V_DrawPatchFlipped`, `F_DrawPatchCol` and
@@ -1212,9 +1221,9 @@ Current results:
     "W_CacheLumpNum: NaN >= numlumps". A texture with a negative width
     stops with "R_InitTextures: bad size of texture AASTINKY", one with a
     patch number past PNAMES with "Missing patch in texture AASTINKY".
-  - A donut whose first line is one sided prints the warning and returns
-    1. A sound lump at 1 Hz is silent; at 2,000 Hz it is resampled, at
-       11,025 Hz played as before.
+  - A donut whose first line is one sided prints the warning and returns 1.
+    A sound lump at 1 Hz is silent; at 2,000 Hz it is resampled, at
+    11,025 Hz played as before.
   - " couldn't open NAME" is printed at the place of the file in the
     list, as in C.
   - Chrome: after an `I_Error` during the start, a new choice of files
@@ -1271,8 +1280,8 @@ Current results:
   only and a clean console. `browser.js --args "-warp 2"` with Freedoom 2
   starts MAP02 (`doom2-automap.json`); `--args` with `--wrapped` is
   refused. `refresh-rate.json` with `--args "-playdemo demo1"`: 35.0
-  drawn frames/s and 35.0 tics/s at 60, 120, 144 and 240 Hz. `check.js
---load` clean; the DEMO.WAD demos match the C build (10,996 tics).
+  drawn frames/s and 35.0 tics/s at 60, 120, 144 and 240 Hz.
+  `check.js --load` clean; the DEMO.WAD demos match the C build (10,996 tics).
 - Origin check, tested in Chrome again after History 31: it works from
   `file://` (every `browser.js` run) and from the same origin over HTTP
   (the two functions, one canvas, the game plays). A page of another
@@ -1358,8 +1367,8 @@ Current results:
 What the tools do not cover:
 
 - `-timedemo` uses `singletics`, so it does not go through `TryRunTics`,
-  `NetUpdate` or the packet code. To test that path, use `headless.js
---dtrace out.txt -- -playdemo demoN -nodraw`, then `cmptrace.js`
+  `NetUpdate` or the packet code. To test that path, use
+  `headless.js --dtrace out.txt -- -playdemo demoN -nodraw`, then `cmptrace.js`
   against the reference trace (`demotest.js --keep DIR` writes it). Both
   traces have the same number of lines (`I_Quit` stops the tic, like
   `exit`).
@@ -1374,8 +1383,8 @@ What the tools do not cover:
   as in C: no crash, but the level would be wrong. The save tests used
   DEMO.WAD and Freedoom; the user's `DOOM1.WAD` (1.1) and `DOOM2.WAD`
   (1.9) were not in them (see History 28 for the 1.1 cases).
-- A `-timedemo` run always ends with `I_Error: timed N gametics in M
-realtics`. That is normal.
+- A `-timedemo` run always ends with
+  `I_Error: timed N gametics in M realtics`. That is normal.
 - ES5 library: `headless.js` keeps `Date`, `RegExp` and properties with
   Symbol keys (the engine needs them), so a later method there is only
   found by `check.js`. The browser-only code (`i_video`, `i_sound`, the
@@ -1447,68 +1456,68 @@ realtics`. That is normal.
 
 ## History (what was done, 2026-12-18)
 
-1.  **Shared base, written first.** Types and helpers (`doomtype.js`),
-    tables generated from C, structs (`r_defs`, `d_player`, `doomdata`...),
-    WAD loading, video, wipe and the platform layer.
-2.  **Modules ported in parallel** by separate agents:
-    - the play code in two halves (enemies, weapons, items and player;
-      map objects, map utilities, collision, sight and level setup);
-    - the specials and save games;
-    - the game flow and misc;
-    - the menu, HUD and finale;
-    - the status bar, intermission, automap and cheats;
-    - the renderer;
-    - the sound with the OPL music;
-    - a headless C reference build with a trace hook.
-3.  **Integration bugs found by the tests, all fixed:**
-    - `d_net.js`: `starttic`, `numtics` and `retransmitfrom` of
-      `doomdata_t` are `byte` in C. Stored untruncated, `ExpandTics` went
-      wrong once `maketic` passed 512, and the game froze after about 15 s
-      of play. Demos didn't catch it: `-timedemo` skips that code.
-    - `w_wad.js` `ExtractFileBase`: C aborts on names longer than 8
-      characters (`freedoom1.wad`). It now cuts the name.
-    - `wi_stuff.js`: linuxdoom tested the constant `commercial` (always
-      true), so the DOOM 1 intermission animations were never drawn. Fixed
-      to `gamemode === commercial`.
-    - `r_draw.js`: the low-detail bugs of linuxdoom are fixed (as in
-      Chocolate Doom).
-    - `i_system.js` `I_Printf`: handles `\x08` (the `R_InitTextures`
-      progress bar).
-4.  **The `tools/` folder** was made from the test scripts (paths relative
-    to the project).
-5.  **Audio fixes after user feedback:**
-    - The AudioContext was created or resumed by global listeners installed
-      at page load: Chrome warned "The AudioContext was not allowed to
-      start". The listeners now go in `I_InitSound` and only act on real
-      gestures.
-    - The ScriptProcessorNode (deprecated) was replaced by an AudioWorklet
-      loaded from a `data:` URL. A `blob:` URL is refused on `file://`.
-      (The worklet was removed later, see 17.)
-6.  **Page changes asked by the user:**
-    - The CSS moved from `css/doom.css` into a `<style>` block in
-      `Doom.htm`, and the `css/` folder was removed.
-    - The canvas now fills the whole window (it was a 4:3 box, as large as
-      the window allowed, with black bars).
-    - `index.html` was renamed to `Doom.htm`. The tools, the docs and the
-      comments were updated to match.
-7.  **`AGENTS.md`** (this file) was written, and kept up to date with the
-    changes above.
-8.  **One file, asked by the user.** The 72 files of `src/` were merged into
-    `Doom.js`:
-    - Same order, one section per file, with a `//### name.js ###` line and
-      group boxes taken from the old `<script>` comments of `Doom.htm`.
-    - One `"use strict";` at the top, and a header with CONTENTS.
-    - `src/` was removed. Every section was checked to be identical to its
-      file (only the `"use strict";` line removed), and all demos still
-      match the C build.
-    - Tools changed to match:
-      - `check.js` reports problems by section, and has a static load-order
-        check (in one script, a later global is `undefined`, not an error).
-      - `render-music.js` loads `Doom.js` and the game's own WAD code.
-      - `browser.js` got `--url`.
-9.  **Origin check, asked by the user.** It was added at the start of
-    `Doom.js`. The user's snippet compared `location.origin` directly; it
-    was adapted so that `file://` pages work in Firefox too.
+1. **Shared base, written first.** Types and helpers (`doomtype.js`),
+   tables generated from C, structs (`r_defs`, `d_player`, `doomdata`...),
+   WAD loading, video, wipe and the platform layer.
+2. **Modules ported in parallel** by separate agents:
+   - the play code in two halves (enemies, weapons, items and player;
+     map objects, map utilities, collision, sight and level setup);
+   - the specials and save games;
+   - the game flow and misc;
+   - the menu, HUD and finale;
+   - the status bar, intermission, automap and cheats;
+   - the renderer;
+   - the sound with the OPL music;
+   - a headless C reference build with a trace hook.
+3. **Integration bugs found by the tests, all fixed:**
+   - `d_net.js`: `starttic`, `numtics` and `retransmitfrom` of
+     `doomdata_t` are `byte` in C. Stored untruncated, `ExpandTics` went
+     wrong once `maketic` passed 512, and the game froze after about 15 s
+     of play. Demos didn't catch it: `-timedemo` skips that code.
+   - `w_wad.js` `ExtractFileBase`: C aborts on names longer than 8
+     characters (`freedoom1.wad`). It now cuts the name.
+   - `wi_stuff.js`: linuxdoom tested the constant `commercial` (always
+     true), so the DOOM 1 intermission animations were never drawn. Fixed
+     to `gamemode === commercial`.
+   - `r_draw.js`: the low-detail bugs of linuxdoom are fixed (as in
+     Chocolate Doom).
+   - `i_system.js` `I_Printf`: handles `\x08` (the `R_InitTextures`
+     progress bar).
+4. **The `tools/` folder** was made from the test scripts (paths relative
+   to the project).
+5. **Audio fixes after user feedback:**
+   - The AudioContext was created or resumed by global listeners installed
+     at page load: Chrome warned "The AudioContext was not allowed to
+     start". The listeners now go in `I_InitSound` and only act on real
+     gestures.
+   - The ScriptProcessorNode (deprecated) was replaced by an AudioWorklet
+     loaded from a `data:` URL. A `blob:` URL is refused on `file://`.
+     (The worklet was removed later, see 17.)
+6. **Page changes asked by the user:**
+   - The CSS moved from `css/doom.css` into a `<style>` block in
+     `Doom.htm`, and the `css/` folder was removed.
+   - The canvas now fills the whole window (it was a 4:3 box, as large as
+     the window allowed, with black bars).
+   - `index.html` was renamed to `Doom.htm`. The tools, the docs and the
+     comments were updated to match.
+7. **`AGENTS.md`** (this file) was written, and kept up to date with the
+   changes above.
+8. **One file, asked by the user.** The 72 files of `src/` were merged into
+   `Doom.js`:
+   - Same order, one section per file, with a `//### name.js ###` line and
+     group boxes taken from the old `<script>` comments of `Doom.htm`.
+   - One `"use strict";` at the top, and a header with CONTENTS.
+   - `src/` was removed. Every section was checked to be identical to its
+     file (only the `"use strict";` line removed), and all demos still
+     match the C build.
+   - Tools changed to match:
+     - `check.js` reports problems by section, and has a static load-order
+       check (in one script, a later global is `undefined`, not an error).
+     - `render-music.js` loads `Doom.js` and the game's own WAD code.
+     - `browser.js` got `--url`.
+9. **Origin check, asked by the user.** It was added at the start of
+   `Doom.js`. The user's snippet compared `location.origin` directly; it
+   was adapted so that `file://` pages work in Firefox too.
 10. **Remember nothing, asked by the user.** The port used to keep the WAD
     files in IndexedDB (with "Play with ..." and "Forget these files"
     buttons) and the config, saves and demos in `localStorage`. Now:
@@ -1798,22 +1807,21 @@ realtics`. That is normal.
     (setting 'specialdata') at P_UnArchiveSpecials". The user had been told
     that a bad file shows a message, and called it a critical bug.
 
-        - Cause: `G_CheckSaveGame` only checked the header and that the level
-          exists. A DOOM save of E1M3 names map 3, so DOOM II loaded MAP03 and
-          read into it the data of E1M3, until a sector number of E1M3 was past
-          the sectors of MAP03. C does the same, without a check (it writes
-          outside its arrays).
-        - Fix: `P_CheckSaveGame` (`p_saveg.js`), called by `G_CheckSaveGame`,
-          which also checks that `G_InitNew` keeps the episode and map (see
-          "Save games"). Nothing else changed: a file that passes loads as
-          before, through `G_DoLoadGame`.
-        - PORTING.md ("Save games are files") and `README.md` ("Saved games")
-          say that save games of other WAD files are refused.
-        - Checked: `check.js`; the results in "Current results" (195 save
-          games of the 11 demos accepted by their game, 390 of 390 refused by
-          the other two, the user's case in Chrome); `save-load-quit.json
-
-    --es5` in Chrome as before, clean console.
+    - Cause: `G_CheckSaveGame` only checked the header and that the level
+      exists. A DOOM save of E1M3 names map 3, so DOOM II loaded MAP03 and
+      read into it the data of E1M3, until a sector number of E1M3 was past
+      the sectors of MAP03. C does the same, without a check (it writes
+      outside its arrays).
+    - Fix: `P_CheckSaveGame` (`p_saveg.js`), called by `G_CheckSaveGame`,
+      which also checks that `G_InitNew` keeps the episode and map (see
+      "Save games"). Nothing else changed: a file that passes loads as
+      before, through `G_DoLoadGame`.
+    - PORTING.md ("Save games are files") and `README.md` ("Saved games")
+      say that save games of other WAD files are refused.
+    - Checked: `check.js`; the results in "Current results" (195 save
+      games of the 11 demos accepted by their game, 390 of 390 refused by
+      the other two, the user's case in Chrome);
+      `save-load-quit.json --es5` in Chrome as before, clean console.
 
 28. **DOOM 1.1 IWAD, reported by the user** ("quiero cargar la versión
     completa de doom1 (doom1.wad) y ... me tira ... W_GetNumForName: STBAR
@@ -1937,68 +1945,69 @@ realtics`. That is normal.
     ("actualizá doom.js e implementá esto": a snippet with
     `;(function () { var globals = {...} ... })()`, `embedDoom` and
     `requestEmulatorFullscreenDoom` put in `globals.window`, and
-    `Doom.htm` calling `embedDoom({ container: "game", soundVolume: 5,
-musicVolume: 5, gamefile: filereader.result, up: "ArrowUp", ... })`;
+    `Doom.htm` calling `embedDoom` with `container: "game"`,
+    `soundVolume: 5`, `musicVolume: 5`, `gamefile: filereader.result`,
+    `up: "ArrowUp"`...;
     "agregá todas las teclas del juego!").
 
-        - `Doom.js`: the function and `globals`, with the origin check inside.
-          `GLOBAL` (`this`) removed: HUD widgets get `on()` functions, and
-          `default_t` gets `get`/`set` functions (41 entries). `check.js`
-          takes function expressions given to `new` as not run at load time.
-        - `i_main.js` rewritten: `embedDoom`, `i_embedkeys`, `I_FindDefault`,
-          `I_IsVolume`, `requestEmulatorFullscreenDoom`,
-          `I_FullscreenRefused`; `I_ReadFiles`, `I_Main` and the load listener
-          removed. The snippet's placeholders: `IS_DOOM_RUNING` became "return
-          if `!i_embedded`" (nothing before `embedDoom`), `DOOM_CONTAINER` the
-          `container` given (`i_container`). Its full screen test read
-          `fullscreenElement` from the element; it is read from `document`. The
-          gesture check and `I_WhenDone` keep the console clean.
-        - `i_video.js`: `I_CodeToKey`, `i_keybindings`, used by `I_OnKeyDown`;
-          `I_InitGraphics` uses the canvas of `embedDoom`. `i_system.js`:
-          `i_logbox` and `i_messagebox` instead of the elements of the old
-          page. `d_main.js`: comments only.
-        - `Doom.htm` rewritten: `#game`, `#loader` with `#wadfile`, the
-          `FileReader`, and `embedDoom` with every key at its original place
-          and volume 8 (the DOOM default; the user's example had 5).
-        - Then the user asked for Ctrl+F in `Doom.htm` ("agregale a Doom.htm
-          algo así", a `keydown` listener for Ctrl or Cmd + `KeyF` inside a
-          `load` listener). It went into the script of the page, which runs
-          after `Doom.js`, so no `load` listener is needed.
-        - Then the user asked to remove the drag and drop of `Doom.htm`
-          ("sacá esto del drag and drop"): the IWAD is only chosen with the
-          file input, and the page no longer says "or drop it on the page".
-          A file dropped on the page is now opened by the browser, as on any
-          page.
-        - Tools: `doomsource.js` (new); `headless.js`, `savegame.js`,
-          `render-stress.js` and `render-music.js` load `Doom.js` through it.
-          `check.js` checks the function ("WRAPPER"), what it gives the page
-          ("LEAK") and the script of `Doom.htm`. `browser.js` opens a copy with
-          the names as globals by default and the page as it is with
-          `--wrapped`, chooses `#wadfile`, prints the names given to the page,
-          and its `press` step takes modifiers (`"Control+f"`). The step files
-          use `#game canvas` and `i_messagebox`; `steps/fullscreen.json` added.
-        - Lost in the page (told to the user, who may want an optional
-          `files` option for them): PWADs, playing back a demo recorded with
-          `-record`, a `.cfg`, and the French `doom2f.wad` (told by its name
-          only). Changed: the game keys go by place, no longer by layout.
-        - Docs: `README.md` ("Putting the game in a page", the key table,
-          Ctrl+F, keys by place, one file only), `PORTING.md` (the function,
-          pointers to variables as functions, `embedDoom`, the full screen,
-          the IWAD name, what the page can not give, keys by place),
-          `tools/README.md` (`doomsource.js`, `check.js`, `browser.js`,
-          `fullscreen.json`).
-        - Checked: see "Current results" (`embedDoom`, full screen, origin
-          check). `../DOOM` untouched and the user's WAD files unchanged
-          (MD5).
-        - The project moved to the folder `DoomJS` (a git repository, with
-          the remote `github.com/lrusso/DoomJS`), and the user changed the
-          title and the first lines of `README.md` (the web site
-          `lrusso.github.io/Doom/Doom.htm`). Keep them.
+    - `Doom.js`: the function and `globals`, with the origin check inside.
+      `GLOBAL` (`this`) removed: HUD widgets get `on()` functions, and
+      `default_t` gets `get`/`set` functions (41 entries). `check.js`
+      takes function expressions given to `new` as not run at load time.
+    - `i_main.js` rewritten: `embedDoom`, `i_embedkeys`, `I_FindDefault`,
+      `I_IsVolume`, `requestEmulatorFullscreenDoom`,
+      `I_FullscreenRefused`; `I_ReadFiles`, `I_Main` and the load listener
+      removed. The snippet's placeholders: `IS_DOOM_RUNING` became "return
+      if `!i_embedded`" (nothing before `embedDoom`), `DOOM_CONTAINER` the
+      `container` given (`i_container`). Its full screen test read
+      `fullscreenElement` from the element; it is read from `document`. The
+      gesture check and `I_WhenDone` keep the console clean.
+    - `i_video.js`: `I_CodeToKey`, `i_keybindings`, used by `I_OnKeyDown`;
+      `I_InitGraphics` uses the canvas of `embedDoom`. `i_system.js`:
+      `i_logbox` and `i_messagebox` instead of the elements of the old
+      page. `d_main.js`: comments only.
+    - `Doom.htm` rewritten: `#game`, `#loader` with `#wadfile`, the
+      `FileReader`, and `embedDoom` with every key at its original place
+      and volume 8 (the DOOM default; the user's example had 5).
+    - Then the user asked for Ctrl+F in `Doom.htm` ("agregale a Doom.htm
+      algo así", a `keydown` listener for Ctrl or Cmd + `KeyF` inside a
+      `load` listener). It went into the script of the page, which runs
+      after `Doom.js`, so no `load` listener is needed.
+    - Then the user asked to remove the drag and drop of `Doom.htm`
+      ("sacá esto del drag and drop"): the IWAD is only chosen with the
+      file input, and the page no longer says "or drop it on the page".
+      A file dropped on the page is now opened by the browser, as on any
+      page.
+    - Tools: `doomsource.js` (new); `headless.js`, `savegame.js`,
+      `render-stress.js` and `render-music.js` load `Doom.js` through it.
+      `check.js` checks the function ("WRAPPER"), what it gives the page
+      ("LEAK") and the script of `Doom.htm`. `browser.js` opens a copy with
+      the names as globals by default and the page as it is with
+      `--wrapped`, chooses `#wadfile`, prints the names given to the page,
+      and its `press` step takes modifiers (`"Control+f"`). The step files
+      use `#game canvas` and `i_messagebox`; `steps/fullscreen.json` added.
+    - Lost in the page (told to the user, who may want an optional
+      `files` option for them): PWADs, playing back a demo recorded with
+      `-record`, a `.cfg`, and the French `doom2f.wad` (told by its name
+      only). Changed: the game keys go by place, no longer by layout.
+    - Docs: `README.md` ("Putting the game in a page", the key table,
+      Ctrl+F, keys by place, one file only), `PORTING.md` (the function,
+      pointers to variables as functions, `embedDoom`, the full screen,
+      the IWAD name, what the page can not give, keys by place),
+      `tools/README.md` (`doomsource.js`, `check.js`, `browser.js`,
+      `fullscreen.json`).
+    - Checked: see "Current results" (`embedDoom`, full screen, origin
+      check). `../DOOM` untouched and the user's WAD files unchanged
+      (MD5).
+    - The project moved to the folder `DoomJS` (a git repository, with
+      the remote `github.com/lrusso/DoomJS`), and the user changed the
+      title and the first lines of `README.md` (the web site
+      `lrusso.github.io/Doom/Doom.htm`). Keep them.
 
 32. **No options from the page, asked by the user** ("el juego parece que
     hace cosas si le pasás parámetros [`Doom.htm?-warp 1 3 -skill 4`,
-    `-nomonsters -fast`, `-playdemo demo2`, `-timedemo demo1`, `-record
-    mydemo -warp 1 1`] sacale eso tanto del Doom.htm, como del Doom.js,
+    `-nomonsters -fast`, `-playdemo demo2`, `-timedemo demo1`,
+    `-record mydemo -warp 1 1`] sacale eso tanto del Doom.htm, como del Doom.js,
     del README y de todos los lugares donde esté eso").
 
     - `Doom.js`: `I_ParseArgs` (it read `location.search`) and its call in
