@@ -12,11 +12,13 @@
 // without that function (see doomsource.js). For that copy it also checks
 // that no global name of the scripts clashes with a property of the
 // browser's window object (like "name", "status", "top" or "open"): a name
-// that a new, empty window has, or one the page could not set.
+// that a new, empty window has, or one the page could not set; nor with a
+// name of the page's own script (its inline <script>).
 //
 // With --wrapped (or --url) the page is opened as it is: the steps can not
-// see the names of the game, and it checks instead that Doom.js gives the
-// page embedDoom and requestEmulatorFullscreenDoom and nothing else.
+// see the names of the game, and it prints instead the names that Doom.js
+// gives the page (embedDoom and requestEmulatorFullscreenDoom, and nothing
+// else), apart from those of the page's own script.
 //
 // Usage: node tools/browser.js --wad FILE [options]
 //   --steps FILE   JSON list of steps (default: title, menu, new game, walk, fire)
@@ -43,7 +45,8 @@
 //   { "eval": "JavaScript run in the page, its value is printed" },
 //   { "reload": true },
 //   { "files": true }  choose the IWAD at this point (by default it is
-//                      chosen before the first step)
+//                      chosen before the first step; { "files": false }
+//                      anywhere: it is never chosen)
 //   { "downloaded": "Doom.dsg" }  wait (up to 5 s) for the page to download
 //                      that file, and print its size. Downloads go to the
 //                      folder "downloads" of --out, emptied at the start.
@@ -109,17 +112,29 @@ if (!opts.wrapped) {
     });
 }
 
-// The top level names (var and function) of all the scripts of Doom.htm
-// (of Doom.js: those inside its function).
-function globalNames() {
+// The top level names (var and function) of some code.
+function topNames(code) {
     var names = [];
-    doomsource.scripts().forEach(function (src) {
-        var ast = acorn.parse(doomsource.read(src), { ecmaVersion: 5 });
-        ast.body.forEach(function (n) {
-            if (n.type === "FunctionDeclaration") names.push(n.id.name);
-            if (n.type === "VariableDeclaration") n.declarations.forEach(function (d) { names.push(d.id.name); });
-        });
+    acorn.parse(code, { ecmaVersion: 5 }).body.forEach(function (n) {
+        if (n.type === "FunctionDeclaration") names.push(n.id.name);
+        if (n.type === "VariableDeclaration") n.declarations.forEach(function (d) { names.push(d.id.name); });
     });
+    return names;
+}
+
+// The top level names of the scripts of Doom.htm with a src (of Doom.js:
+// those inside its function).
+function gameNames() {
+    var names = [];
+    doomsource.scripts().forEach(function (src) { names = names.concat(topNames(doomsource.read(src))); });
+    return names;
+}
+
+// The top level names of the script of the page itself (the inline
+// <script> of Doom.htm, which calls embedDoom). They are always globals.
+function pageNames() {
+    var names = [];
+    doomsource.inline().forEach(function (code) { names = names.concat(topNames(code)); });
     return names;
 }
 
@@ -264,7 +279,8 @@ function key(k, type) {
 
     if (!opts.wrapped) {
         // globals that clash with window properties
-        var names = JSON.stringify(globalNames());
+        var game = gameNames(), own = pageNames();
+        var names = JSON.stringify(game.concat(own));
         // (a name that a new, empty window already has is a clash even if the
         // page could change it, like "open": the game replaced window.open)
         var clash = await evaluate("(function(names){var out=[];var f=document.createElement('iframe');document.body.appendChild(f);" +
@@ -272,6 +288,11 @@ function key(k, type) {
             "var d=Object.getOwnPropertyDescriptor(window,n);" +
             "if(!d){out.push(n+': MISSING');return;} if(d.get||d.set) out.push(n+': accessor'); else if(!d.writable) out.push(n+': read-only');});" +
             "document.body.removeChild(f);return out;})(" + names + ")");
+        // and a name of the page's own script that the game has too (in
+        // this copy the page would replace it)
+        own.forEach(function (n) {
+            if (game.indexOf(n) >= 0) clash.push(n + ": a name of the game and of the page's own script");
+        });
         console.log("global clashes: " + JSON.stringify(clash));
     } else {
         // what the scripts gave to the window: a property that a new, empty
@@ -279,12 +300,15 @@ function key(k, type) {
         var added = await evaluate("(function(){var f=document.createElement('iframe');document.body.appendChild(f);" +
             "var w=f.contentWindow;var out=Object.getOwnPropertyNames(window).filter(function(n){return !(n in w)&&!/^[0-9]+$/.test(n);});" +
             "document.body.removeChild(f);return out;})()");
-        console.log("globals given to the page: " + JSON.stringify(added));
+        // the names of the page's own script are not Doom.js's
+        var pageOwn = pageNames();
+        console.log("globals given to the page by Doom.js: " + JSON.stringify(added.filter(function (n) { return pageOwn.indexOf(n) < 0; })) +
+            " (and the page's own script: " + JSON.stringify(added.filter(function (n) { return pageOwn.indexOf(n) >= 0; })) + ")");
     }
 
     async function chooseFiles() {
         var doc = await send("DOM.getDocument", {});
-        var q = await send("DOM.querySelector", { nodeId: doc.root.nodeId, selector: "#wadfile" });
+        var q = await send("DOM.querySelector", { nodeId: doc.root.nodeId, selector: "#wadfile-input" });
         await send("DOM.setFileInputFiles", { nodeId: q.nodeId, files: opts.wads });
         console.log("file set");
     }
@@ -292,7 +316,7 @@ function key(k, type) {
     var steps = opts.steps ? JSON.parse(fs.readFileSync(opts.steps, "utf8")) : opts.wrapped ? [
         // the names of the game can not be seen here
         { wait: 4000 }, { shot: "01-title" },
-        { eval: "document.querySelectorAll('#game canvas').length + ' canvas in #game, ' + (document.body.className.indexOf('playing') >= 0 ? 'playing' : 'not playing')" },
+        { eval: "document.querySelectorAll('#game canvas').length + ' canvas in #game, buttons ' + (document.getElementById('container').style.display === 'none' ? 'hidden' : 'shown') + ', spinner ' + (document.querySelector('.pleasewait').style.display === 'none' ? 'hidden' : 'shown')" },
         { press: "Escape" }, { wait: 500 }, { shot: "02-menu" }, { press: "Enter" }, { wait: 300 }, { press: "Enter" },
         { wait: 300 }, { press: "Enter" }, { wait: 1500 }, { shot: "03-game" },
         { down: "ArrowUp" }, { wait: 1000 }, { up: "ArrowUp" }, { press: "Control" }, { wait: 500 }, { shot: "04-moved" }
@@ -304,7 +328,7 @@ function key(k, type) {
         { eval: "window.__tic0 = gametic; 'counting tics'" }, { wait: 2000 },
         { eval: "'tics in 2s: '+(gametic-__tic0)+' audio '+(typeof I_GetAudioContext==='function' && I_GetAudioContext() ? I_GetAudioContext().state : 'none')" }
     ];
-    if (!steps.some(function (st) { return st.files; }))
+    if (!steps.some(function (st) { return "files" in st; }))
         await chooseFiles();
     for (var s = 0; s < steps.length; s++) {
         var st = steps[s];

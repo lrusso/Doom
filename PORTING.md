@@ -209,6 +209,20 @@ disk counts as the origin `file://` (Firefox says "null" for it).
   user gesture it is not asked at all (Chrome would write a warning).
   `Doom.htm` calls it on Ctrl+F (Cmd+F on a Mac), from a `keydown`
   listener of its own: the game does not know that key.
+* `Doom.htm` only gets the IWAD and starts the game. Its button opens the
+  file chooser; a chosen file whose name does not end in `.wad` is
+  ignored, and a `.wad` file is read into memory (`FileReader`) and given
+  to `embedDoom`, with volume 8 and every key at its place in the
+  original. A spinner shows until `embedDoom` returns, and a file that can
+  not be read brings the button back. When the page is served by a web
+  server with `?demo` in its address (`Doom.htm?demo`), the button plays
+  instead `DEMO.wad`, the shareware IWAD next to the page, read with
+  `XMLHttpRequest` (`fetch` is not ES5). Opened from disk, the page shows
+  the file chooser even with `?demo`: browsers refuse that request to a
+  `file://` page, with an error in the console. `?demo` only chooses the
+  button: the game gets no options (see "Changes in behaviour"). Inside a
+  frame (`<iframe>`) the page shows nothing; another page can hold the
+  game with `embedDoom` itself.
 
 * `I_Error(format, ...)` shows the message and throws. Like `printf`, it
   takes a format and its arguments (the `sprintf` of doomtype.js): a name
@@ -235,9 +249,10 @@ disk counts as the origin `file://` (Firefox says "null" for it).
   `M_ReadFile(name)` in `m_misc.js` keep them in memory (`m_files`) while
   the page is open. The port must not remember anything between visits:
   no localStorage, sessionStorage, IndexedDB or cookies (`tools/check.js`
-  rejects them). The page reads the IWAD from a file chooser every time
-  and gives it to `embedDoom`, which can start the game once in a page:
-  after an error, the Restart button reloads the page.
+  rejects them). The page reads the IWAD every time (from the file
+  chooser, or `DEMO.wad` with `?demo`) and gives it to `embedDoom`, which
+  can start the game once in a page: after an error, the Restart button
+  reloads the page.
   A demo recorded with `-record NAME` is also downloaded as `NAME.lmp` when
   the recording ends (`G_CheckDemoStatus`), since the page has to be
   reloaded after the "Demo NAME.lmp recorded" message.
@@ -298,7 +313,9 @@ also marked with a `// JS:` comment in the code):
 
 * The page gives the game no command line options: `myargv` (`m_argv.js`)
   only holds the name of the program, as when the C program is run
-  without arguments, and the address of the page is not read. The code of
+  without arguments, and `Doom.js` does not read the address of the page
+  (the page itself only looks for `?demo`, which chooses its button, see
+  "Platform layer"). The code of
   the options is still there, as in C: the tools of `tools/` give options
   (`headless.js -- -timedemo demo1`, `browser.js --args "-warp 2"`) to
   play the demos as they are compared with the C code. What this list

@@ -1,0 +1,15 @@
+[
+ {"files": false},
+ {"wait": 800},
+ {"shot": "start-screen"},
+ {"eval": "'start screen: play button ' + getComputedStyle(document.getElementById('demo-loader')).display + ', file button ' + getComputedStyle(document.getElementById('file-selector')).display + ', spinner ' + getComputedStyle(document.querySelector('.pleasewait')).display + ', ' + document.querySelectorAll('#game canvas').length + ' canvas'"},
+ {"clickOn": "#demo-loader"},
+ {"wait": 5000},
+ {"shot": "start-title"},
+ {"eval": "'after the play button: ' + document.querySelectorAll('#game canvas').length + ' canvas in #game, buttons ' + document.getElementById('container').style.display + ', spinner ' + document.querySelector('.pleasewait').style.display"},
+ {"press": "Escape"}, {"wait": 400},
+ {"press": "Enter"}, {"wait": 400},
+ {"press": "Enter"}, {"wait": 400},
+ {"press": "Enter"}, {"wait": 3000},
+ {"shot": "start-game"}
+]

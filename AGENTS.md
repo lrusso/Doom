@@ -13,7 +13,9 @@ A translation of id Software's linuxdoom-1.10 C source (GPL v2, repository
   The user picks the IWAD there, and the page starts the game with
   `embedDoom(config)`. That function and `requestEmulatorFullscreenDoom()`
   are the only names `Doom.js` gives the page (see "How the browser side
-  works").
+  works"). Served by a web server with `?demo` in its address (the user's
+  web site), the page plays instead `DEMO.wad`, the shareware IWAD of the
+  project.
 * Single player only. Demos recorded with several players still play.
 * Human readable. All the code is in one file, `Doom.js`, with one section
   per C file, named after it (`p_mobj.js` is the section of p_mobj.c and
@@ -23,8 +25,13 @@ A translation of id Software's linuxdoom-1.10 C source (GPL v2, repository
 * Faithful. The game logic is checked tic by tic against the original
   compiled in C (see "Testing"). Every intended difference has a `// JS:`
   comment and is listed in `PORTING.md` under "Changes in behaviour".
-* No game data. The user picks an IWAD (DOOM, DOOM II, Freedoom...) in
-  the page. Never add WAD files or other id game data to the project.
+* No game data, but one file. The user picks an IWAD (DOOM, DOOM II,
+  Freedoom...) in the page. The only exception is `DEMO.wad`, the
+  shareware 1.9 IWAD (MD5 f0cefca49926d00903cf57551d901abe), which the
+  user committed themselves (2026-12-18, "Upload demo file") for the play
+  button of `Doom.htm?demo`. Keep it as it is (its name too: the page asks
+  for `DEMO.wad`, and the web server may tell case apart). Never add other
+  WAD files or id game data to the project.
 
 Status: complete. Game, menus, saves, automap, intermission, finale, sound
 effects and OPL music all work. Tested in headless Chrome and Node.
@@ -120,9 +127,26 @@ effects and OPL music all work. Tested in headless Chrome and Node.
 * Does not want the page to give the game options: the address used to
   be the command line (`Doom.htm?-warp 1 3 -skill 4`), and the user asked
   to remove that "from Doom.htm, Doom.js, the README and every place"
-  (History 32). The page gives no options and reads no address; the C
-  option code stays, because the tools use it. Do not bring back a way
-  for the page or the player to give options.
+  (History 32). The page gives no options; the C option code stays,
+  because the tools use it. Do not bring back a way for the page or the
+  player to give options. `?demo` (History 33) is no such option: only
+  the script of `Doom.htm` reads it, to show its play button; `Doom.js`
+  reads no address.
+* Asked for `Doom.htm` to have the same look and logic as a page of the
+  user's for another emulator, adapted to `Doom.js` (History 33). That
+  page is not part of this project: describe the idea, but do not name it
+  or its file in the docs or the code (the user asked so for another of
+  their files: "dejá el concepto pero no menciones el archivo"). A copy of
+  it lies in the project folder, not tracked by git: it is the user's;
+  read it if needed, never change, delete or commit it. Keep the page as
+  it is now (see "Startup"): black, one red round button in the middle,
+  the contact link at the bottom right, the spinner, `?demo`. Its script
+  keeps the style of that page (2 spaces, no semicolons, its names as
+  globals of the page), not the 4 spaces of `Doom.js`, and stays ES5.
+* `README.md` is now the user's own short text for players (the red
+  button, the web site and `?demo`, a link to id's repository); the user
+  rewrote it after History 32, and the long version (controls, saved
+  games, `embedDoom`) is gone. Change it only when the user asks.
 * The original C source is the user's own clone, in `../DOOM/linuxdoom-1.10`
   (sibling folder of this project). Read it, never write to it, nor to
   anything else in `../DOOM`. Ask before changing the C reference build
@@ -147,9 +171,10 @@ effects and OPL music all work. Tested in headless Chrome and Node.
 ## Layout
 
 ```
-Doom.htm          the page and its CSS (<style>): picks the IWAD, calls embedDoom; Ctrl+F
+Doom.htm          the page and its CSS (<style>): its button picks the IWAD (or plays DEMO.wad with ?demo), calls embedDoom; Ctrl+F
 Doom.js           all the code, in one function: 72 sections, ~48,400 lines, one per C file / header
-README.md         for players: how to play, controls, saved games, embedDoom
+DEMO.wad          the shareware 1.9 IWAD, committed by the user for Doom.htm?demo
+README.md         the user's short text for players: the red button, the web site, ?demo
 PORTING.md        how C was translated: rules, numbers, structs, thinkers...
 AGENTS.md         this file
 LICENSE.TXT       GPL v2
@@ -217,7 +242,9 @@ mechanically).
      no longer a directive and the whole file stops being strict. The
      function of all the code comes right after it (rule 8).
    * The script inside `Doom.htm` is ES5 too: `check.js` parses it and
-     checks its library like `Doom.js`.
+     checks its library like `Doom.js`. It reads `DEMO.wad` with
+     `XMLHttpRequest`, not `fetch` (ES2015 era, and it returns a Promise).
+     Its style is not that of `Doom.js` (see "The user").
 2. **Load order.**
    * The `var`/`function` at the top level of the function of all the
      code (rule 8) are shared by every section, like the C globals. This
@@ -252,7 +279,8 @@ mechanically).
    `window.close` and `window.open` until 2026-12-18).
    `node tools/browser.js` checks for clashes in real Chrome (in its copy
    of the page): a global whose name a new, empty window already has, or
-   one the page can not set.
+   one the page can not set, or a name that the script of `Doom.htm`
+   (`container`, `startDoom`...) also declares.
 4. **C integer semantics.**
    * `|0` for int overflow; `>>> 0` for unsigned angles (`angle_t` in
      `[0, 0xffffffff]`).
@@ -273,7 +301,10 @@ mechanically).
    local resource"). A `data:` URL works (the port uses neither now).
    Browser storage (`localStorage`, IndexedDB...) would work too, but the
    user forbids it (see "The user"). Downloads (`<a download>` with a
-   `blob:` URL) and the file chooser do work from `file://`.
+   `blob:` URL) and the file chooser do work from `file://`. The only
+   thing that needs a web server is the play button of `?demo` (it reads
+   `DEMO.wad` with XHR); from `file://` the page shows the file button
+   instead, even with `?demo`.
 7. **Mark deviations.** Put `// JS:` with the reason in the code. If the
    behaviour changes, add it to "Changes in behaviour" in `PORTING.md`.
    Keep the original comments.
@@ -311,14 +342,43 @@ mechanically).
     check is skipped.
 * **Startup.** The page reads the IWAD and calls `embedDoom`
   (`i_main.js`):
-  * `Doom.htm` takes one file, from its file input `#wadfile`, every
-    time (no drag and drop: removed at the user's request). It reads it
-    into memory with `FileReader.readAsArrayBuffer` (nothing is stored),
-    adds the class `playing` to the body (its CSS then shows `#game` and
-    hides `#loader`) and calls `embedDoom` with `container: "game"`,
-    volume 8 and every key at its place in the original (US places). A
-    `started` flag takes one file per page; a read error shows "Could not
-    read NAME." and lets the user choose again.
+  * `Doom.htm` (History 33) is a black page with one red round button in
+    the middle, the contact link at the bottom right (both in
+    `#container`, hidden until the page has loaded) and a spinner
+    (`.pleasewait`) under the button. `#game` fills the window. Its icon
+    is a small red skull drawn for the project (a PNG in a `data:` URL),
+    no art of the game.
+    * Everything is set up in a `load` listener, and only when the page
+      is not in a frame (`window.top === window.self`): in an `<iframe>`
+      it shows nothing (another page holds the game with `embedDoom`
+      itself).
+    * Without `?demo`, and always from `file://`, the button is
+      `#file-selector`: it clicks the hidden file input `#wadfile-input`.
+      A file whose name does not end in `.wad` (any case) is ignored: the
+      input is emptied and the button stays. A `.wad` file is read into
+      memory with `FileReader.readAsArrayBuffer` (nothing is stored),
+      with the buttons hidden, so the spinner shows. A read error empties
+      the input and brings the button back. No drag and drop (removed at
+      the user's request).
+    * With `?demo` in the address (`getUrlParameter("demo")`, any value)
+      of a page that is not `file:`, the button is the play button
+      `#demo-loader`: it hides the buttons and reads `DEMO.wad`, next to
+      the page, with `XMLHttpRequest` (`responseType` `"arraybuffer"`).
+      Status 200 starts the game; anything else brings the button back (a
+      missing file also leaves the browser's own 404 line in the
+      console). From `file://` the browser refuses that request, with an
+      error in the console, so the page shows the file button there.
+    * `startDoom(gamefile)` calls `embedDoom` with `container: "game"`,
+      volume 8 and every key at its place in the original (US places),
+      then hides the spinner (`embedDoom` returns with the game running,
+      or with its error in the message box).
+    * The game starts once per page: the buttons stay hidden after a
+      file is given, and after an error the Restart button reloads the
+      page (with its `?demo`, if it had one).
+    * The names of the script (`container`, `demoLoader`, `fileSelector`,
+      `wadFileInput`, `pleaseWait`, `decodeUrlParameter`,
+      `getUrlParameter`, `startDoom`) are globals of the page, as in the
+      user's other page. `Doom.js` still gives only its two functions.
   * `embedDoom(config)` first checks the whole configuration, and throws
     an `Error` ("Error. ...") without starting anything for: no object; a
     second call ("Doom is already running in this page."); a `container`
@@ -602,8 +662,8 @@ mechanically).
     run without).
   * `embedDoom` stretches the canvas over its element (`width: 100%;
     height: 100%`, `image-rendering: pixelated`), and the CSS of
-    `Doom.htm` makes `#game` the whole window (`position: fixed`, 100% x
-    100%), on purpose (see "The user"). No JS depends on the displayed
+    `Doom.htm` makes `#game` the whole window (`position: fixed`, its four
+    sides at 0), on purpose (see "The user"). No JS depends on the displayed
     size: the mouse uses `movementX`/`movementY`.
   * The game starts with screen size 10 (`screenblocks`, in the defaults
     table of `m_misc.js`): a 320x168 view with the status bar below, no
@@ -669,8 +729,9 @@ mechanically).
   * It calls `requestFullscreen` or a prefixed one, through `I_WhenDone`
     with `I_FullscreenRefused`, so a refusal is silent; all of it is in a
     `try`.
-  * `Doom.htm` calls it from a `keydown` listener of its own on Ctrl+F or
-    Cmd+F (`event.ctrlKey || event.metaKey`, `event.code === "KeyF"`),
+  * `Doom.htm` calls it from a `keydown` listener of its own (on
+    `document`, added in its `load` listener) on Ctrl+F or Cmd+F
+    (`event.ctrlKey || event.metaKey`, `event.code === "KeyF"`),
     with `preventDefault`, so the browser's own Ctrl+F does not open. A
     key press counts as a gesture. Ctrl and F still go to the game too
     (fire; follow mode in the map).
@@ -872,6 +933,8 @@ the output. `node_modules/` (acorn), `out/` and `refdoom/build/` are in
 `tools/.gitignore`. The tools read `Doom.js` through `tools/doomsource.js`,
 which blanks the first and last line of the function of all the code: for
 them the names inside are globals, as before History 31.
+`doomsource.inline()` gives the code of the script of `Doom.htm`;
+`browser.js` uses it to tell the names of the page from those of the game.
 
 After any change, run what applies:
 
@@ -883,7 +946,8 @@ node tools/demotest.js --wad freedoom1.wad
 node tools/demotest.js --wad freedoom2.wad
 node tools/headless.js --wad X.wad --every 350 -- -timedemo demo1   # PNG screenshots, look at them
 node tools/browser.js --wad X.wad           # real Chrome from file:// (a copy of the page with the names as globals); console must be clean
-node tools/browser.js --wrapped --wad X.wad # the page as it is: only embedDoom and requestEmulatorFullscreenDoom
+node tools/browser.js --wrapped --wad X.wad # the page as it is: Doom.js gives only embedDoom and requestEmulatorFullscreenDoom
+node tools/browser.js --url "http://127.0.0.1:8001/Doom.htm?demo" --wad X.wad --steps tools/steps/demo-button.json   # the play button of ?demo (serve the project first, see "Origin check" below)
 node tools/browser.js --wrapped --wad X.wad --steps tools/steps/fullscreen.json   # Ctrl+F / Cmd+F ask for full screen
 node tools/browser.js --wad X.wad --steps tools/steps/save-load-quit.json   # save (download), load (file chooser), quit (with its sound)
 node tools/savegame.js --wad X.wad --demo demo1 --specials   # save file = linuxdoom i386 layout, field by field
@@ -1148,12 +1212,35 @@ Current results:
   (the two functions, one canvas, the game plays). A page of another
   origin that loads `Doom.js` gets the error, and its own call fails with
   "embedDoom is not defined". Over HTTP the server's 404 for
-  `favicon.ico` also shows in the console; it is not the game's. To test,
+  `favicon.ico` also showed in the console until History 33 (the page now
+  has its icon in a `data:` URL). To test,
   serve the project with
   `python3 -m http.server 8001 --bind 127.0.0.1`, then run
   `node tools/browser.js --url http://127.0.0.1:8001/Doom.htm ...`. For the
   other origin, serve on another port a copy of `Doom.htm` whose script
   points to `:8001`.
+* The page of History 33 (Chrome, DEMO.WAD; screenshots looked at):
+  * `check.js --load`: no problems; `Doom.js` gives the page only its two
+    functions. `browser.js --wrapped` prints them apart from the eight
+    names of the script of the page.
+  * Start (`file://`): the file button, the contact link, no play button,
+    no canvas, the icon in the tab. Choosing the IWAD: one canvas in
+    `#game`, buttons and spinner hidden, the input emptied; title, menu
+    and a new game (E1M1) work; clean console. A file that is not `.wad`
+    (`README.md`): nothing starts, the button stays, the input is
+    emptied, nothing in the console. A `.wad` of random bytes: the box
+    with "Wad file gamefile.wad doesn't have IWAD or PWAD id" and Restart
+    (and that `I_Error` line in the console, as before).
+  * `?demo` over HTTP (`demo-button.json`, as is and with `--es5`): the
+    play button only; a click reads `DEMO.wad` (one request), starts the
+    game and a new game; clean console. Without `DEMO.wad` on the server:
+    the 404 line of the browser, the button back, no canvas. `?demo` from
+    `file://`: the file button, the play button hidden, clean console.
+  * The copy of the page, as is and with `--es5`: default steps (70 tics
+    in 2 s, audio running, no global clashes, also with the names of the
+    script of the page), `save-load-quit.json` (after the reload the file
+    button shows again); `fullscreen.json --wrapped` as before. Clean
+    console.
 
 What the tools do not cover:
 
@@ -1219,7 +1306,11 @@ What the tools do not cover:
 * `browser.js` opens by default a copy of the page whose `Doom.js` has its
   names as globals. Only `--wrapped` and `--url` run `Doom.js` as the user
   gets it, and their steps can not read the game (the default steps then
-  only count the canvases and look at the body class).
+  only count the canvases and look whether the buttons and the spinner
+  are hidden).
+* `?demo` was only tried on a local Python web server, not on the user's
+  web site (GitHub Pages). The page asks for `DEMO.wad`, the name of the
+  file in git; a server that tells case apart needs that exact name.
 * Full screen: headless Chrome always refuses it, so only the request is
   checked (asked for `#game`, silent refusal), never a page really on the
   whole screen. Not tried in a real window, nor in Firefox or Safari (the
@@ -1799,6 +1890,42 @@ What the tools do not cover:
       `--args`, which writes `myargv` at the end of the `Doom.js` of the
       copy; `tools/README.md` and this file updated.
     * Checked: see "Current results" (no options from the page).
+    * Then the user rewrote `README.md` as a short text for players, and
+      committed `DEMO.wad` (the shareware IWAD) to the repository.
+
+33. **The page made like another page of the user's, asked by the user**
+    ("hacé que Doom.htm tenga la misma lógica y UI de [a page of theirs
+    for another emulator] (pero adaptada para Doom.js obviamente)").
+    * `Doom.htm` rewritten after that page (see "Startup"): its CSS, the
+      contact link, the round buttons (the same play and upload drawings,
+      white and red), the spinner, `#container`, the frame check, the
+      `load` listener, `getUrlParameter`, `?demo` and the check of the
+      file extension. The previous version is in git (before this entry).
+    * Adapted: the IWAD goes to `embedDoom` (`startDoom`, with every key
+      and volume 8, as before), not to that page's emulator; `?demo` reads
+      `DEMO.wad`, and only when the page is not `file://` (there the XHR
+      fails with a console error); the accepted extension is `.wad`; the
+      icon is a red skull drawn for the project, with `type="image/png"`
+      (that page says `rom/png`); Ctrl+F is kept.
+    * Left out: that page's Ctrl+1/2/3/R keys (`Doom.js` has nothing to
+      save or load a state, to turn the sound off or to reset; Ctrl+R
+      reloads the page anyway) and its test for mobile devices (the game
+      has no touch controls).
+    * Tools: `browser.js` chooses `#wadfile-input`; `{"files": false}` is
+      a step that keeps it from choosing the IWAD; `--wrapped` prints the
+      names of `Doom.js` apart from those of the script of the page, and
+      the copy also checks that the script of the page declares no name of
+      the game (`doomsource.inline()`); the default wrapped steps look at
+      the buttons and the spinner. `steps/demo-button.json` added;
+      `save-load-quit.json` looks at the file button after the reload.
+    * Docs: `PORTING.md` ("Platform layer": the page and `?demo`; the
+      first entry of "Changes in behaviour": `?demo` is no game option),
+      `tools/README.md` (`browser.js`, `doomsource.js`, "The play button
+      of the demo"). `README.md` (the user's) did not change: it already
+      speaks of the red button and `?demo`.
+    * Checked: see "Current results" (the page of History 33). The user's
+      WAD files unchanged (MD5), and the user's copy of the other page
+      untouched.
 
 ## Open items / not verified
 
@@ -1817,6 +1944,10 @@ What the tools do not cover:
   `MUSIC_NOTE0_FREQUENCY`. The OPL rhythm mode is not emulated, and the
   output is mono (pan is ignored).
 * **Only Chrome tested** (headless). Firefox and Safari are untested.
+* **The page of History 33** was only tried in headless Chrome, from
+  `file://` and from a local web server; not on the user's web site, not
+  on a phone (the buttons are 20% of the width of the window), not in a
+  frame (it shows nothing there, on purpose).
 * **Full screen** (`requestEmulatorFullscreenDoom`, Ctrl+F in `Doom.htm`)
   was never really shown: headless Chrome refuses it. Only the request
   and the silent refusal were checked.

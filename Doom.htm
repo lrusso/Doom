@@ -1,183 +1,308 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Doom</title>
-<style>
-/*
- * Page layout for the linuxdoom-1.10 JavaScript port.
- * The game draws a 320x200 image; it is stretched to fill the element
- * #game, which fills the whole window, whatever its shape.
- */
+  <head>
+    <meta charset="UTF-8">
+    <title>Doom</title>
+    <link
+      rel="icon"
+      sizes="16x16"
+      type="image/png"
+      href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUElEQVR42mNgoAXYKcH9HxsmWyNRBhGrGashpGrGMIRqBggwMMAxumJscngNQFaIS5x6LsAVDrgMIzoqcRlAUWIiKjXCbEWnqZKcaZuZyAEAbssA3vtDsOoAAAAASUVORK5CYII="
+    >
+    <meta name="theme-color" content="#000">
+    <meta name="description" content="JavaScript Doom port.">
+    <meta name="keywords" content="javascript, doom, port">
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, minimum-scale=1.0"
+    >
+    <style>
+      *{scrollbar-width:none;-ms-overflow-style:none}
+      *::-webkit-scrollbar{display:none}
 
-html, body {
-    margin: 0;
-    padding: 0;
-    height: 100%;
-    background: #000;
-    color: #ccc;
-    font-family: "Courier New", Courier, monospace;
-}
+      html,body{padding:0;margin:0;overscroll-behavior:none;background-color:#000;touch-action:none;user-select:none;-moz-user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 
-#game {
-    /* the whole window */
-    display: none;
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-}
+      #container{display:none}
+      input[type=file]{display:none}
+      #email{position:fixed;right:0;bottom:0;padding-right:15px;line-height:3.2;font-family:Arial;font-size:16px;color:#fff;user-select:none;-webkit-user-select:none}
+      #email a{text-decoration:none;color:#fff;background-color:transparent;border:0;outline:0}
+      #email a:focus{text-decoration: none; outline:1px solid #fff}
+      #demo-loader{display:none;position:fixed;left:0;bottom:0;right:0;top:0;width:20vw;height:20vw;margin:auto auto;cursor:pointer;background-color:transparent;border:0;outline:0}
+      #demo-loader:focus{outline:1px solid #fff}
+      #demo-loader:hover{filter:brightness(110%)}
+      #file-selector{display:none;position:fixed;left:0;bottom:0;right:0;top:0;width:20vw;height:20vw;margin:auto auto;cursor:pointer;background-color:transparent;border:0;outline:0}
+      #file-selector:focus{outline:1px solid #fff}
+      #file-selector:hover{filter:brightness(110%)}
 
-body.playing #game {
-    display: block;
-}
+      #game{position:fixed;left:0;top:0;right:0;bottom:0}
 
-body.playing #loader {
-    display: none;
-}
+      .pleasewait{position:fixed;width:64px;height:64px;left:0;right:0;top:0;bottom:0;margin:auto auto;border:0}
+      .lds-spinner{color:#fff;display:inline-block;position:relative;width:64px;height:64px}
+      .lds-spinner div{transform-origin:32px 32px;animation:lds-spinner 1.2s linear infinite}
+      .lds-spinner div:after{content:" ";display:block;position:absolute;top:3px;left:29px;width:5px;height:14px;border-radius:20%;background:#fff}
+      .lds-spinner div:nth-child(1){transform:rotate(0deg);animation-delay:-1.1s}
+      .lds-spinner div:nth-child(2){transform:rotate(30deg);animation-delay:-1s}
+      .lds-spinner div:nth-child(3){transform:rotate(60deg);animation-delay:-.9s}
+      .lds-spinner div:nth-child(4){transform:rotate(90deg);animation-delay:-.8s}
+      .lds-spinner div:nth-child(5){transform:rotate(120deg);animation-delay:-.7s}
+      .lds-spinner div:nth-child(6){transform:rotate(150deg);animation-delay:-.6s}
+      .lds-spinner div:nth-child(7){transform:rotate(180deg);animation-delay:-.5s}
+      .lds-spinner div:nth-child(8){transform:rotate(210deg);animation-delay:-.4s}
+      .lds-spinner div:nth-child(9){transform:rotate(240deg);animation-delay:-.3s}
+      .lds-spinner div:nth-child(10){transform:rotate(270deg);animation-delay:-.2s}
+      .lds-spinner div:nth-child(11){transform:rotate(300deg);animation-delay:-.1s}
+      .lds-spinner div:nth-child(12){transform:rotate(330deg);animation-delay:0s}
+      @keyframes lds-spinner{0%{opacity:1}to{opacity:0}}
+    </style>
+  </head>
+  <body>
+    <div id="game"></div>
+    <div class="pleasewait">
+      <div class="lds-spinner">
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+    </div>
+    <div id="container">
+      <div id="email"><a href="mailto:info@lrusso.com">info@lrusso.com</a></div>
+      <button id="demo-loader" aria-label="Play the demo">
+        <svg width="100%" height="100%" viewBox="0 0 502 502">
+          <circle fill="#FFF" cx="250" cy="250" r="200" />
+          <path
+            fill="#b9180b"
+            d="M251,1C112.929,1,1,112.929,1,251s111.929,250,250,250s250-111.929,250-250S389.071,1,251,1z M164.75,366  V136l230,115L164.75,366z"
+          />
+        </svg>
+      </button>
+      <button id="file-selector" aria-label="Choose the IWAD file">
+        <svg width="100%" height="100%" viewBox="0 0 502 502">
+          <circle fill="#FFF" cx="250" cy="250" r="200" />
+          <path
+            fill="#b9180b"
+            d="M251,1C112.929,1,1,112.929,1,251s111.929,250,250,250s250-111.929,250-250S389.071,1,251,1z   M251.283,111.853L351,236.738h-56.935v73.761H208.51v-73.761h-56.941L251.283,111.853z M208.51,336.122v-19.418h85.556v19.418  H208.51z M294.065,341.665v10.186H208.51v-10.186H294.065z M391,380.147c0,5.522-4.477,10-10,10H121c-5.523,0-10-4.478-10-10  v-72.935c0-5.743,4.643-10.399,10.37-10.399s10.37,4.656,10.37,10.399v62.194h238.52v-62.194c0-5.743,4.643-10.399,10.37-10.399  S391,301.47,391,307.213V380.147z"
+          />
+        </svg>
+      </button>
+      <input type="file" id="wadfile-input" accept=".wad,application/octet-stream">
+    </div>
+    <!--
+      All the code is in Doom.js: one section for each file of the C source,
+      in load order. See PORTING.md. It gives the page two functions:
+      embedDoom, which starts the game in an element, and
+      requestEmulatorFullscreenDoom, which shows that element on the whole
+      screen.
+    -->
+    <script src="Doom.js"></script>
+    <script>
+      var container = document.getElementById("container")
+      var demoLoader = document.getElementById("demo-loader")
+      var fileSelector = document.getElementById("file-selector")
+      var wadFileInput = document.getElementById("wadfile-input")
+      var pleaseWait = document.querySelector(".pleasewait")
 
-#loader {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 24px;
-}
+      function decodeUrlParameter(text) {
+        var spaced = text.replace(/\+/g, " ")
 
-#loader h1 {
-    font-size: 20px;
-    color: #e33;
-}
-
-#loadererror {
-    color: #e33;
-}
-</style>
-</head>
-<body>
-
-<div id="game"></div>
-
-<div id="loader">
-    <h1>linuxdoom-1.10 &mdash; JavaScript port</h1>
-    <p>Choose your IWAD file (doom1.wad, doom.wad, doom2.wad, plutonia.wad, tnt.wad,
-       freedoom1.wad, freedoom2.wad...).</p>
-    <p><input type="file" id="wadfile" accept=".wad,.WAD"></p>
-    <p id="loadererror"></p>
-</div>
-
-<!--
-    All the code is in Doom.js: one section for each file of the C source,
-    in load order. See PORTING.md. It gives the page two functions:
-    embedDoom, which starts the game in an element, and
-    requestEmulatorFullscreenDoom, which shows that element on the whole
-    screen.
--->
-<script src="Doom.js"></script>
-
-<script>
-// Reads the chosen IWAD file and starts the game in #game. The file is
-// only read into memory: nothing is stored, and nothing leaves this
-// computer. The keys are named by their place on the keyboard
-// (KeyboardEvent.code); these are those of the original.
-(function () {
-    "use strict";
-
-    var input = document.getElementById("wadfile");
-    var started = false;
-
-    function start(file) {
-        var reader;
-
-        if (started || !file)
-            return;
-        started = true;
-
-        reader = new FileReader();
-        reader.onload = function () {
-            document.body.className += " playing";
-            embedDoom({
-                container: "game",
-                soundVolume: 8,
-                musicVolume: 8,
-                gamefile: reader.result,
-
-                // moving, firing, opening (default.cfg)
-                up: "ArrowUp",
-                down: "ArrowDown",
-                left: "ArrowLeft",
-                right: "ArrowRight",
-                strafeleft: "Comma",
-                straferight: "Period",
-                fire: "ControlLeft",
-                open: "Space",
-                strafe: "AltLeft",
-                run: "ShiftLeft",
-
-                // weapons (8 is the chainsaw)
-                weapon1: "Digit1",
-                weapon2: "Digit2",
-                weapon3: "Digit3",
-                weapon4: "Digit4",
-                weapon5: "Digit5",
-                weapon6: "Digit6",
-                weapon7: "Digit7",
-                weapon8: "Digit8",
-
-                // automap
-                map: "Tab",
-                mapfollow: "KeyF",
-                mapgrid: "KeyG",
-                mapmark: "KeyM",
-                mapclear: "KeyC",
-                mapbig: "Digit0",
-
-                // menu and game
-                menu: "Escape",
-                pause: "Pause",
-                help: "F1",
-                save: "F2",
-                load: "F3",
-                volume: "F4",
-                detail: "F5",
-                quicksave: "F6",
-                endgame: "F7",
-                messages: "F8",
-                quickload: "F9",
-                quit: "F10",
-                gamma: "F11",
-                smaller: "Minus",
-                larger: "Equal",
-                spy: "F12"
-            });
-        };
-        reader.onerror = function () {
-            started = false;
-            document.getElementById("loadererror").textContent =
-                "Could not read " + file.name + ".";
-        };
-        reader.readAsArrayBuffer(file);
-    }
-
-    // Ctrl+F (Cmd+F on a Mac): the game on the whole screen. It must be
-    // called from the key press itself: browsers only allow full screen
-    // right after a gesture of the user.
-    document.addEventListener("keydown", function (event) {
-        var KEY_CTRL = event.ctrlKey || event.metaKey;
-        var KEY_F = event.code === "KeyF";
-
-        if (KEY_CTRL && KEY_F) {
-            event.preventDefault();
-            requestEmulatorFullscreenDoom();
+        try {
+          return decodeURIComponent(spaced)
+        } catch (err) {
+          return spaced
         }
-    }, false);
+      }
 
-    input.addEventListener("change", function () {
-        if (input.files && input.files.length)
-            start(input.files[0]);
-    }, false);
-})();
-</script>
+      function getUrlParameter(name) {
+        var pairs = window.location.search.substring(1).split("&")
 
-</body>
+        for (var i = 0; i < pairs.length; i++) {
+          var separator = pairs[i].indexOf("=")
+          var key = separator === -1 ? pairs[i] : pairs[i].substring(0, separator)
+          var value = separator === -1 ? "" : pairs[i].substring(separator + 1)
+
+          if (decodeUrlParameter(key) === name) {
+            return decodeUrlParameter(value)
+          }
+        }
+
+        return null
+      }
+
+      // Starts the game with the IWAD (an ArrayBuffer). The keys are named
+      // by their place on the keyboard (KeyboardEvent.code): these are those
+      // of the original game.
+      function startDoom(gamefile) {
+        embedDoom({
+          container: "game",
+          soundVolume: 8,
+          musicVolume: 8,
+          gamefile: gamefile,
+
+          // moving, firing, opening (default.cfg)
+          up: "ArrowUp",
+          down: "ArrowDown",
+          left: "ArrowLeft",
+          right: "ArrowRight",
+          strafeleft: "Comma",
+          straferight: "Period",
+          fire: "ControlLeft",
+          open: "Space",
+          strafe: "AltLeft",
+          run: "ShiftLeft",
+
+          // weapons (8 is the chainsaw)
+          weapon1: "Digit1",
+          weapon2: "Digit2",
+          weapon3: "Digit3",
+          weapon4: "Digit4",
+          weapon5: "Digit5",
+          weapon6: "Digit6",
+          weapon7: "Digit7",
+          weapon8: "Digit8",
+
+          // automap
+          map: "Tab",
+          mapfollow: "KeyF",
+          mapgrid: "KeyG",
+          mapmark: "KeyM",
+          mapclear: "KeyC",
+          mapbig: "Digit0",
+
+          // menu and game
+          menu: "Escape",
+          pause: "Pause",
+          help: "F1",
+          save: "F2",
+          load: "F3",
+          volume: "F4",
+          detail: "F5",
+          quicksave: "F6",
+          endgame: "F7",
+          messages: "F8",
+          quickload: "F9",
+          quit: "F10",
+          gamma: "F11",
+          smaller: "Minus",
+          larger: "Equal",
+          spy: "F12"
+        })
+
+        // embedDoom returns when the game is running (or shows its error)
+        pleaseWait.style.display = "none"
+      }
+
+      window.addEventListener("load", function () {
+        if (window.top === window.self) {
+          container.style.display = "block"
+
+          // the demo is read with XMLHttpRequest, which browsers refuse to
+          // a page opened from the disk (file://): there, the file selector
+          var demoRequired =
+            getUrlParameter("demo") !== null &&
+            window.location.protocol !== "file:"
+
+          if (demoRequired) {
+            demoLoader.style.display = "block"
+            demoLoader.tabIndex = 1
+          } else {
+            fileSelector.style.display = "block"
+            fileSelector.tabIndex = 1
+          }
+
+          demoLoader.addEventListener("click", function () {
+            container.style.display = "none"
+
+            // the shareware IWAD, next to this page
+            var gameURL = "DEMO.wad"
+
+            // no fetch here because the entire project
+            // is compatible with pre 2015 environments.
+            var xhr = new XMLHttpRequest()
+            xhr.open("GET", gameURL, true)
+            xhr.responseType = "arraybuffer"
+            xhr.addEventListener("readystatechange", function () {
+              if (xhr.readyState === 4) {
+                if (xhr.status === 200) {
+                  startDoom(xhr.response)
+                } else {
+                  // it could not be read: the button again
+                  container.style.display = "block"
+                }
+              }
+            })
+
+            xhr.send(null)
+          })
+
+          fileSelector.addEventListener("click", function () {
+            demoLoader.blur()
+            fileSelector.blur()
+            wadFileInput.click()
+          })
+
+          wadFileInput.addEventListener("change", function () {
+            var file = wadFileInput.files[0]
+            var validExtensions = [".wad"]
+            var isValid = false
+
+            if (!file) {
+              return
+            }
+
+            var fileExtension = file.name.toLowerCase()
+
+            for (var i = 0; i < validExtensions.length; i++) {
+              if (
+                fileExtension.slice(-validExtensions[i].length) ===
+                validExtensions[i]
+              ) {
+                isValid = true
+                break
+              }
+            }
+
+            if (!isValid) {
+              wadFileInput.value = ""
+              return
+            }
+
+            container.style.display = "none"
+
+            var filereader = new FileReader()
+            filereader.addEventListener("load", function () {
+              wadFileInput.value = ""
+              startDoom(filereader.result)
+            })
+            filereader.addEventListener("error", function () {
+              // it could not be read: the button again
+              wadFileInput.value = ""
+              container.style.display = "block"
+            })
+
+            filereader.readAsArrayBuffer(file)
+          })
+
+          document.addEventListener("keydown", function (event) {
+            var KEY_CTRL = event.ctrlKey || event.metaKey
+            var KEY_F = event.code === "KeyF"
+
+            // the game on the whole screen (from the key press itself:
+            // browsers only allow it right after a gesture of the user)
+            if (KEY_CTRL && KEY_F) {
+              event.preventDefault()
+              requestEmulatorFullscreenDoom()
+            }
+          })
+        }
+      })
+    </script>
+  </body>
 </html>

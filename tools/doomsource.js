@@ -11,6 +11,7 @@
 //
 //   var doomsource = require("./doomsource.js");
 //   doomsource.scripts()          the <script src> list of Doom.htm
+//   doomsource.inline()           the code of its inline <script>s
 //   doomsource.read(src)          a script of Doom.htm, unwrapped
 //   doomsource.unwrap(code, name) the same for code already read
 "use strict";
@@ -27,6 +28,15 @@ function scripts(project) {
     var html = fs.readFileSync(path.join(project || PROJECT, "Doom.htm"), "utf8");
     var order = [];
     html.replace(/<script[^>]*\bsrc="([^"]+)"[^>]*>/g, function (m, src) { order.push(src); });
+    return order;
+}
+
+// The code of the <script> elements of Doom.htm without src (the script
+// of the page itself, which calls embedDoom), in order.
+function inline(project) {
+    var html = fs.readFileSync(path.join(project || PROJECT, "Doom.htm"), "utf8");
+    var order = [];
+    html.replace(/<script>([\s\S]*?)<\/script>/g, function (m, code) { order.push(code); });
     return order;
 }
 
@@ -60,6 +70,7 @@ exports.PROJECT = PROJECT;
 exports.OPEN = OPEN;
 exports.CLOSE = CLOSE;
 exports.scripts = scripts;
+exports.inline = inline;
 exports.wrapperLines = wrapperLines;
 exports.unwrap = unwrap;
 exports.read = read;
