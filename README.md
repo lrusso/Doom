@@ -1,11 +1,10 @@
 # Doom
 
-Website:
+A port to plain ES5 JavaScript of the DOOM source code that id Software released under the GPL (`linuxdoom-1.10`, repository `id-Software/DOOM`).
+
+## Website:
 
 https://lrusso.github.io/Doom/Doom.htm
-
-A port to plain ES5 JavaScript of the DOOM source code that id Software
-released under the GPL (`linuxdoom-1.10`, repository `id-Software/DOOM`).
 
 * 100% frontend: `Doom.htm` is opened straight from the disk (`file://`),
   with no server, nothing to install and no internet connection.
