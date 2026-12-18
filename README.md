@@ -7,6 +7,110 @@ A Doom port designed for running in pure JavaScript pre-ECMAScript 2015 (no WebA
 - [Doom](https://lrusso.github.io/Doom/Doom.htm)
 - [Doom online demo](https://lrusso.github.io/Doom/Doom.htm?demo)
 
+## How to use it:
+
+Examples of loading local and online files can be found [here](https://github.com/lrusso/Doom/blob/main/Doom.htm#L257-L319) and [here](https://github.com/lrusso/Doom/blob/main/Doom.htm#L152-L220).
+
+```js
+embedDoom({
+  container: "game",
+  gamefile: wadFile,
+  soundVolume: 8,
+  musicVolume: 8,
+  up: "ArrowUp",
+  down: "ArrowDown",
+  left: "ArrowLeft",
+  right: "ArrowRight",
+  strafeleft: "Comma",
+  straferight: "Period",
+  fire: "ControlLeft",
+  open: "Space",
+  strafe: "AltLeft",
+  run: "ShiftLeft",
+  weapon1: "Digit1",
+  weapon2: "Digit2",
+  weapon3: "Digit3",
+  weapon4: "Digit4",
+  weapon5: "Digit5",
+  weapon6: "Digit6",
+  weapon7: "Digit7",
+  weapon8: "Digit8",
+  map: "Tab",
+  mapfollow: "KeyF",
+  mapgrid: "KeyG",
+  mapmark: "KeyM",
+  mapclear: "KeyC",
+  mapbig: "Digit0",
+  menu: "Escape",
+  pause: "Pause",
+  help: "F1",
+  save: "F2",
+  load: "F3",
+  volume: "F4",
+  detail: "F5",
+  quicksave: "F6",
+  endgame: "F7",
+  messages: "F8",
+  quickload: "F9",
+  quit: "F10",
+  gamma: "F11",
+  smaller: "Minus",
+  larger: "Equal",
+  spy: "F12",
+  cbStarted: function cbStarted() {
+    console.log("Doom started.")
+  },
+})
+```
+
+| Parameter   |    Type     | Required | Default value | Description                                   |
+| :---------- | :---------: | :------: | :-----------: | :-------------------------------------------- |
+| container   |   string    |   yes    |       –       | Target element ID.                            |
+| gamefile    | ArrayBuffer |   yes    |       –       | IWAD file (DOOM.WAD, DOOM2.WAD, Freedoom...). |
+| soundVolume |   number    |    no    |       8       | Sound effects volume, from 0 to 15.           |
+| musicVolume |   number    |    no    |       8       | Music volume, from 0 to 15.                   |
+| up          |   string    |    no    |   Up arrow    | Move forward.                                 |
+| down        |   string    |    no    |  Down arrow   | Move backward.                                |
+| left        |   string    |    no    |  Left arrow   | Turn left.                                    |
+| right       |   string    |    no    |  Right arrow  | Turn right.                                   |
+| strafeleft  |   string    |    no    |       ,       | Strafe left.                                  |
+| straferight |   string    |    no    |       .       | Strafe right.                                 |
+| fire        |   string    |    no    |     Ctrl      | Fire.                                         |
+| open        |   string    |    no    |     Space     | Open doors, press switches.                   |
+| strafe      |   string    |    no    |      Alt      | Strafe while held (with the turn keys).       |
+| run         |   string    |    no    |     Shift     | Run while held.                               |
+| weapon1     |   string    |    no    |       1       | Fist (or chainsaw).                           |
+| weapon2     |   string    |    no    |       2       | Pistol.                                       |
+| weapon3     |   string    |    no    |       3       | Shotgun (or super shotgun).                   |
+| weapon4     |   string    |    no    |       4       | Chaingun.                                     |
+| weapon5     |   string    |    no    |       5       | Rocket launcher.                              |
+| weapon6     |   string    |    no    |       6       | Plasma gun.                                   |
+| weapon7     |   string    |    no    |       7       | BFG 9000.                                     |
+| weapon8     |   string    |    no    |       8       | Chainsaw.                                     |
+| map         |   string    |    no    |      Tab      | Automap.                                      |
+| mapfollow   |   string    |    no    |       F       | Automap: follow mode.                         |
+| mapgrid     |   string    |    no    |       G       | Automap: grid.                                |
+| mapmark     |   string    |    no    |       M       | Automap: add a mark.                          |
+| mapclear    |   string    |    no    |       C       | Automap: clear the marks.                     |
+| mapbig      |   string    |    no    |       0       | Automap: whole map.                           |
+| menu        |   string    |    no    |      Esc      | Menu.                                         |
+| pause       |   string    |    no    |     Pause     | Pause.                                        |
+| help        |   string    |    no    |      F1       | Help.                                         |
+| save        |   string    |    no    |      F2       | Save game.                                    |
+| load        |   string    |    no    |      F3       | Load game.                                    |
+| volume      |   string    |    no    |      F4       | Sound volume.                                 |
+| detail      |   string    |    no    |      F5       | Detail level.                                 |
+| quicksave   |   string    |    no    |      F6       | Quick save.                                   |
+| endgame     |   string    |    no    |      F7       | End game.                                     |
+| messages    |   string    |    no    |      F8       | Messages on and off.                          |
+| quickload   |   string    |    no    |      F9       | Quick load.                                   |
+| quit        |   string    |    no    |      F10      | Quit.                                         |
+| gamma       |   string    |    no    |      F11      | Gamma correction.                             |
+| smaller     |   string    |    no    |       -       | Smaller view (automap: zoom out).             |
+| larger      |   string    |    no    |       =       | Larger view (automap: zoom in).               |
+| spy         |   string    |    no    |      F12      | View of the other players (demos).            |
+| cbStarted   |  function   |    no    |       –       | Called on game start.                         |
+
 ## This is a modified version of Doom:
 
 https://github.com/id-software/doom
