@@ -1,4 +1,8 @@
-# doomjs — linuxdoom-1.10 in JavaScript (ES5)
+# Doom
+
+Website:
+
+https://lrusso.github.io/Doom/Doom.htm
 
 A port to plain ES5 JavaScript of the DOOM source code that id Software
 released under the GPL (`linuxdoom-1.10`, repository `id-Software/DOOM`).
@@ -13,14 +17,6 @@ released under the GPL (`linuxdoom-1.10`, repository `id-Software/DOOM`).
   play.
 
 ## Game data
-
-This repository **does not include** the game data (graphics, sounds,
-music, levels). It comes in an IWAD file that you must provide:
-
-* `doom1.wad` (shareware), `doom.wad` / `doomu.wad` (registered / Ultimate),
-  `doom2.wad`, `plutonia.wad`, `tnt.wad`, if you own the game, or
-* **Freedoom** (`freedoom1.wad`, `freedoom2.wad`), a free replacement:
-  <https://freedoom.github.io/>.
 
 The name of the file does not matter: the game tells the shareware, full
 and Ultimate DOOM and DOOM II apart by their levels. The old DOOM 1.1 IWAD
