@@ -38,30 +38,38 @@ Status: complete. Game, menus, saves, automap, intermission, finale, sound effec
 - Accepted that keys follow the keyboard layout as under X (the key marked `-` is `-`), with what that brings (no `=` without Shift on Spanish layouts, keypad keys that are no game keys); see "Video". Since History 31 the keys given to `embedDoom` (every game key, in `Doom.htm`) go by their place on the keyboard instead, so this only holds for the other keys (cheats, `y`/`n`, letters in the menu). The user was told; it was not asked for.
 - Wants the game to start with screen size 10 (`screenblocks`, the view as wide as the screen, with the status bar), not the original 9.
 - Does not want the page to give the game options: the address used to be the command line (`Doom.htm?-warp 1 3 -skill 4`), and the user asked to remove that "from Doom.htm, Doom.js, the README and every place" (History 32). The page gives no options; the C option code stays, because the tools use it. Do not bring back a way for the page or the player to give options. `?demo` (History 33) is no such option: only the script of `Doom.htm` reads it, to show its play button; `Doom.js` reads no address.
-- Asked for `Doom.htm` to have the same look and logic as a page of the user's for another emulator, adapted to `Doom.js` (History 33). That page is not part of this project: describe the idea, but do not name it or its file in the docs or the code (the user asked so for another of their files: "keep the concept but don't mention the file"). A copy of it lies in the project folder, not tracked by git: it is the user's; read it if needed, never change, delete or commit it. Keep the page as it is now (see "Startup"): black, one red round button in the middle, the contact link at the bottom right, the spinner, `?demo`. Its script keeps the style of that page (2 spaces, no semicolons, its names as globals of the page), not the 4 spaces of `Doom.js`, and stays ES5.
+- Asked for `Doom.htm` to have the same look and logic as a page of the user's for another emulator, adapted to `Doom.js` (History 33). That page is not part of this project: describe the idea, but do not name it or its file in the docs or the code (the user asked so for another of their files: "keep the concept but don't mention the file"). A copy of it lies in the project folder, not tracked by git: it is the user's; read it if needed, never change, delete or commit it. Keep the page as it is now (see "Startup"): black, one red round button in the middle, the contact link at the bottom right, the spinner, `?demo`. Its script keeps the style of that page (its names as globals of the page) and stays ES5.
   - The user then "normalized" the script (commit "Normalize code", History 34): most comments, the `file://` test of `?demo` and the fallbacks to the button after a failed read were removed, to make it like their other page. Keep it as they left it; do not add those back, and keep new code there in the same spirit (few comments).
   - Its keys follow that page: Ctrl (or Cmd) with F, 1, 2 and 3, each with `preventDefault` only. The user had `stopPropagation` removed ("take out the event.stopPropagation()", History 35): these keys also reach the game (Ctrl fires, 1, 2 and 3 choose weapons, F switches the follow mode of the automap). Do not add it back.
   - The call to `embedDoom` is written out twice, in the `load` of the `FileReader` and in the `readystatechange` of the `?demo` request (History 36): the user had the function `startDoom` removed and its code copied into both places ("even if it sounds odd", the reason to be explained later). Do not bring back a shared function; a change to the options (keys, volumes, `cbStarted`) goes to both copies.
-- `README.md` is now the user's own short text for players (the red button, the web site and `?demo`, a link to id's repository); the user rewrote it after History 32, and the long version (controls, saved games, `embedDoom`) is gone. Change it only when the user asks.
+- `README.md` is now the user's own short text for players (the red button, the web site and `?demo`, a link to id's repository); the user rewrote it after History 32, and the long version (controls, saved games) is gone. Change it only when the user asks.
+  - At the user's request it also has a section "How to use it" (History 37), adapted from the README of their other emulator: links to the two places of `Doom.htm` that start the game, an example of `embedDoom` with all its options, and a table of them.
+  - The links point to lines of `Doom.htm` on GitHub (`Doom.htm#L257-L319`, the `FileReader`, and `Doom.htm#L152-L220`, the `?demo` request). When `Doom.htm` changes, check that they still point to those places; when `embedDoom` changes, keep the example and the table in step.
 - The original C source is the user's own clone, in `../DOOM/linuxdoom-1.10` (sibling folder of this project). Read it, never write to it, nor to anything else in `../DOOM`. Ask before changing the C reference build (`tools/refdoom/`): the user stopped such a change once.
 - `~/Downloads/DEMO.WAD` (the shareware 1.9 IWAD, MD5 f0cefca49926d00903cf57551d901abe) is the user's own file, useful for tests. It was called `DOOM1.WAD` until the user renamed it (2026-12-18); never rename, move or change it. The port finds its mode from its levels (shareware). Freedoom (https://freedoom.github.io/, version 0.13.0 was used) is free and has its own demos.
 - `~/Downloads/DOOM1.WAD` (the registered DOOM **1.1** IWAD, 3 episodes, 10,396,254 bytes, MD5 981b03e6d1dc033301aa3095acc437ce) and `~/Downloads/DOOM2.WAD` (DOOM II 1.9, MD5 25e1459ca71d321525f84628f45ca8cd) are the user's own files too: read them, never rename, move or change them. The user calls `DOOM1.WAD` "the full version of DOOM 1" and expects it to be played as such (see History 28).
-- The folder is `DoomJS`, a git repository with the remote `github.com/lrusso/DoomJS`; the user commits and pushes. Commit or push only when the user asks.
+- The folder is `DoomJS`, a git repository with the remote `github.com/lrusso/Doom` (it was `github.com/lrusso/DoomJS`); the user commits and pushes. Commit or push only when the user asks.
+- Asks for the commit message of each change ("commit message?"). Answer with an English message in a code block, and a `git add` line that names the files (the user's untracked files must not go in). Keep it short and generic when asked so; no double quotes in it; never mention the Spanish language, nor the user's other pages.
+- Formats every file with their own Prettier script (`node prettier fix`, History 38). `prettier.js` and `eslint.js` lie in the project folder, not tracked by git: they are the user's; read them if needed, never change, delete or commit them.
+  - Its settings: 2 spaces, no semicolons, trailing commas only where ES5 allows them (`trailingComma: "es5"`: object and array literals), `printWidth` 85, `arrowParens` always, and Markdown with `proseWrap` preserve.
+  - It formats every `.js`, `.htm` and `.md` file under the folder it runs in. Write new code and text already in its format, so that a run changes nothing.
+- Wants the Markdown files with one line per paragraph and per list item, never broken at 80 or 90 characters ("nobody asked you for it, take that out", History 41).
+  - Never split a code span (text between backticks) across lines, nor start a line with something Markdown takes for a list item (`1.`, `32767)`): Prettier then writes the rest of the line at the left margin and moves the next nested list further on each run (History 39).
 
 ## Layout
 
 ```
 Doom.htm          the page and its CSS (<style>): its button picks the IWAD (or plays DEMO.wad with ?demo), calls embedDoom; Ctrl+F, Ctrl+1/2/3
-Doom.js           all the code, in one function: 72 sections, ~48,400 lines, one per C file / header
+Doom.js           all the code, in one function: 72 sections, ~46,800 lines, one per C file / header
 DEMO.wad          the shareware 1.9 IWAD, committed by the user for Doom.htm?demo
-README.md         the user's short text for players: the red button, the web site, ?demo
+README.md         the user's short text for players: the red button, the web site, ?demo; how to use embedDoom
 PORTING.md        how C was translated: rules, numbers, structs, thinkers...
 AGENTS.md         this file
 LICENSE.TXT       GPL v2
 tools/            test tools (Node + Chrome), not needed to play
 ```
 
-Every section starts with a line `//### name.js ####...` (79 characters), and the groups with a `//####` box. The header of `Doom.js` lists them all under CONTENTS. A search for `### p_mobj.js` finds a section. The sections group by prefix, as in C:
+Every section starts with a line `//### name.js ####...` (79 characters, indented by 2 spaces inside the function of all the code since History 38), and the groups with a `//####` box. The header of `Doom.js` lists them all under CONTENTS. A search for `### p_mobj.js` finds a section. The sections group by prefix, as in C:
 
 - `d_*`, `doom*`: main loop, definitions.
 - `g_game`: game flow, demos, saves.
@@ -80,7 +88,7 @@ Every section starts with a line `//### name.js ####...` (79 characters), and th
 
 ## Rules that must not be broken
 
-1. **ES5 only in `Doom.js`.** `var`/`function`, no `let`/`const`/arrows/ classes/template strings/`Map`/`Set`/`Math.imul`/`Array.fill`. Typed arrays are fine. Indent with 4 spaces. `node tools/check.js` enforces ES5.
+1. **ES5 only in `Doom.js`.** `var`/`function`, no `let`/`const`/arrows/classes/template strings/`Map`/`Set`/`Math.imul`/`Array.fill`. Typed arrays are fine. Write it in the format of the user's Prettier (2 spaces, no semicolons, see "The user"); a trailing comma only in object and array literals, never in the arguments or parameters of a function (ES2017). `node tools/check.js` enforces ES5.
    - The library too, not only the syntax: no `Promise`, `Reflect`, `Object.assign`, `"".includes`... Typed arrays only with `set`, `subarray`, indexing and `length` (their `slice`, `fill`, `indexOf` are ES2015).
    - Browser functions that return a Promise go through `I_WhenDone` (`i_system.js`), the only place with a `.then`. Always pass a failure callback, or a refusal shows in the console as an uncaught error.
      - The port never makes a Promise: no `new Promise`, no `Promise.*`, no `async`/`await`, not even the name. It only receives one from the browser.
@@ -88,7 +96,7 @@ Every section starts with a line `//### name.js ####...` (79 characters), and th
      - Its users: the pointer lock, and AudioContext `resume` and `suspend` (gesture, and the pause on focus loss). Removing it would cost a console error each time the browser refuses one of them.
    - Browser APIs too: only those an ES5 browser has. No AudioWorklet, no ScriptProcessorNode (see "Music"). `check.js` reports `AudioWorkletNode` as undeclared.
    - `check.js` reports later library names ("NOT ES5"), also inside `*_SOURCE` strings (code kept in strings; there is none today). `headless.js` runs the game with the ES5 library only (everything later is deleted from its context, see `tools/es5only.js`), so a typed array `slice` fails there as in an ES5 engine. `browser.js --es5` does the same in Chrome, before `Doom.js` loads.
-   - The file has one `"use strict";`, at the top, and it covers everything. Nothing but comments may come before it; otherwise it is no longer a directive and the whole file stops being strict. The function of all the code comes right after it (rule 8).
+   - The file has one `"use strict"`, at the top, and it covers everything. Nothing but comments may come before it; otherwise it is no longer a directive and the whole file stops being strict. The function of all the code comes right after it (rule 8). Since History 38 it has no semicolon: the `;` that starts the line `;(function () {` ends it, and it is still the directive (also for the tools, which blank that line: automatic semicolon insertion ends it there).
    - The script inside `Doom.htm` is ES5 too: `check.js` parses it and checks its library like `Doom.js`. It reads `DEMO.wad` with `XMLHttpRequest`, not `fetch` (ES2015 era, and it returns a Promise). Its style is not that of `Doom.js` (see "The user").
 2. **Load order.**
    - The `var`/`function` at the top level of the function of all the code (rule 8) are shared by every section, like the C globals. This file and PORTING.md still call them globals, but they are not properties of `window` (the tools make them globals, see rule 3).
@@ -97,7 +105,7 @@ Every section starts with a line `//### name.js ####...` (79 characters), and th
    - Everything is one script now, so a mistake here gives `undefined` instead of an error. `node tools/check.js` checks the rule ("USED BEFORE ITS SECTION").
    - A new section needs its `//### name.js ###` line and an entry under CONTENTS at the top of `Doom.js`.
    - The tools read the script list from `Doom.htm` (today only `Doom.js`).
-3. **Global names must not clash with `window`.** In the page they no longer do: the function of all the code keeps them. But the tools run `Doom.js` without that function (`tools/doomsource.js`), and in the copy of the page that `browser.js` opens every global is a property of `window` again. Names like `name`, `status`, `top`, `parent`, `self`, `length`, `location`, `closed`, `opener`, `origin`, `event` or `on*` break there, but not in Node. Keep the rule. Two C `static`s with the same name get a module prefix (`wi_`, `am_`, `hu_`, `menu_`...). Earlier renames include `bw_top`/`bw_middle`/`bw_bottom` (C `top`/`middle`/ `bottom`), `wadfiledata` (w_wad), `s_channels` (s_sound), `g_SAVESTRINGSIZE`, `hu_BG`/`hu_FG`, `stlib_BG`/`stlib_FG`, `wi_FB`, `am_FB`, `am_plr`, `hu_plr`, `cht_firsttime`, `wi_anims`, `p_anims`, `vldoor_close`/`vldoor_open` (C `close`/`open`, which replaced `window.close` and `window.open` until 2026-12-18). `node tools/browser.js` checks for clashes in real Chrome (in its copy of the page): a global whose name a new, empty window already has, or one the page can not set, or a name that the script of `Doom.htm` (`container`, `getUrlParameter`...) also declares.
+3. **Global names must not clash with `window`.** In the page they no longer do: the function of all the code keeps them. But the tools run `Doom.js` without that function (`tools/doomsource.js`), and in the copy of the page that `browser.js` opens every global is a property of `window` again. Names like `name`, `status`, `top`, `parent`, `self`, `length`, `location`, `closed`, `opener`, `origin`, `event` or `on*` break there, but not in Node. Keep the rule. Two C `static`s with the same name get a module prefix (`wi_`, `am_`, `hu_`, `menu_`...). Earlier renames include `bw_top`/`bw_middle`/`bw_bottom` (C `top`/`middle`/`bottom`), `wadfiledata` (w_wad), `s_channels` (s_sound), `g_SAVESTRINGSIZE`, `hu_BG`/`hu_FG`, `stlib_BG`/`stlib_FG`, `wi_FB`, `am_FB`, `am_plr`, `hu_plr`, `cht_firsttime`, `wi_anims`, `p_anims`, `vldoor_close`/`vldoor_open` (C `close`/`open`, which replaced `window.close` and `window.open` until 2026-12-18). `node tools/browser.js` checks for clashes in real Chrome (in its copy of the page): a global whose name a new, empty window already has, or one the page can not set, or a name that the script of `Doom.htm` (`container`, `getUrlParameter`...) also declares.
 4. **C integer semantics.**
    - `|0` for int overflow; `>>> 0` for unsigned angles (`angle_t` in `[0, 0xffffffff]`).
    - `idiv`, `imul32`, `int8`/`int16`/`uint8`/`uint16`, `abs32` (`doomtype.js`).
@@ -106,8 +114,9 @@ Every section starts with a line `//### name.js ####...` (79 characters), and th
 5. **Keep the game logic identical.** Any change to `p_*`, `g_game`, `m_random`, `info`, `tables`, `d_net`, `d_main` or the ticcmd code must keep every demo in sync: run `tools/demotest.js` (see "Testing"). The `P_Random()` call order is sacred. C evaluates `P_Random() - P_Random()` left to right, and JS does too.
 6. **Everything must work from `file://`.** Local files can't be loaded with `fetch`/XHR, and there are no ES modules. Workers and worklets can't load from a file or from a `blob:` URL (Chrome: "Not allowed to load local resource"). A `data:` URL works (the port uses neither now). Browser storage (`localStorage`, IndexedDB...) would work too, but the user forbids it (see "The user"). Downloads (`<a download>` with a `blob:` URL) and the file chooser do work from `file://`. The only thing that needs a web server is the play button of `?demo` (it reads `DEMO.wad` with XHR): from `file://` the browser refuses the request (a CORS error in the console) and the spinner stays. The page does not test for it any more (History 34, the user's choice).
 7. **Mark deviations.** Put `// JS:` with the reason in the code. If the behaviour changes, add it to "Changes in behaviour" in `PORTING.md`. Keep the original comments.
-8. **The function of all the code.** `Doom.js` is `"use strict";`, then the line `;(function () {`, then `var globals = {...}` (what the code runs in: `browser`, `node`, `process`, `window`, `document`), the origin check and the sections; its last line is `})();`.
+8. **The function of all the code.** `Doom.js` is `"use strict"`, then the line `;(function () {`, then `var globals = {...}` (what the code runs in: `browser`, `node`, `process`, `window`, `document`), the origin check and the sections; its last line is `})()` (it was `})();` until History 38).
    - Keep those two lines exactly as they are: `tools/doomsource.js` blanks them (the line numbers stay), so that the tools see the names inside as globals.
+   - **Broken since History 38:** `doomsource.js` still looks for the last line `})();`, so the tools that read `Doom.js` through it stop (see "Testing").
    - Only five lines give the page something, all in `i_main.js`: `globals.window["embedDoom"]`, `["requestEmulatorFullscreenDoom"]`, `["downloadSavegameDoom"]`, `["uploadSavegameDoom"]` and `["toggleSoundDoom"]`. Add another only if the user asks for it, and then add it to `EXPORTS` in `tools/check.js`.
    - `check.js` reports anything else in the file ("WRAPPER") and, with `--load`, any other name that running the file gives the page ("LEAK").
    - Nothing may reach the globals through `this` or `window` (the old `GLOBAL = this` of `doomtype.js` is gone; see "HUD and status bar" and "Defaults" under "Interfaces").
@@ -285,6 +294,13 @@ These were agreed between the modules. Keep them consistent.
 ## Testing
 
 The tools are in `tools/` (Node 18+, Chrome). `tools/README.md` describes them, and each script documents its options at the top. `tools/out/` gets the output. `node_modules/` (acorn), `out/` and `refdoom/build/` are in `tools/.gitignore`. The tools read `Doom.js` through `tools/doomsource.js`, which blanks the first and last line of the function of all the code: for them the names inside are globals, as before History 31. `doomsource.inline()` gives the code of the script of `Doom.htm`; `browser.js` uses it to tell the names of the page from those of the game.
+
+**The tools do not run since History 38** (the code formatted with the user's Prettier). Not fixed yet: the fix was offered to the user, who has not answered.
+
+- `doomsource.js` looks for the last line `})();`, which is now `})()`. So `headless.js`, `demotest.js` (every demo "out of sync": the port writes no trace), `savegame.js`, `render-stress.js`, `render-music.js` and the copy of the page that `browser.js` opens stop with "the lines ... of the function that holds the code were not found". `browser.js --wrapped` and `--url` do not need it.
+- `check.js` reports "WRAPPER": it expects the `;` that starts `;(function` as an empty statement, and without the semicolon of `"use strict"` that `;` ends the directive instead.
+- `check.js` finds the sections with a regular expression that wants `//###` at the start of the line, and the section lines are now indented by 2 spaces. It finds 1 section instead of 72, so its load order check ("USED BEFORE ITS SECTION") does nothing, without a warning.
+- The fix: accept `})()` in `doomsource.js`, a directive with no `EmptyStatement` after it in `check.js`, and leading spaces in its section regex. With these three changes in a scratch copy, everything passed (History 38). The results below are from before the formatting.
 
 After any change, run what applies:
 
@@ -648,11 +664,42 @@ What the tools do not cover:
     - Checked: see "Current results" (save, load and sound keys).
 
 36. **`startDoom` removed from the page, asked by the user** ("take out the function startDoom, and (even if it sounds odd) copy and paste the code of the function instead of using startDoom (I'll explain the reason later)").
+
     - `Doom.htm`: the call to `embedDoom` that `startDoom` made is now written out in the `load` listener of the `FileReader` and in the `readystatechange` listener of the `?demo` request, the same but for `gamefile`. Nothing else changed. The reason was not given yet.
     - Docs: only this file named `startDoom`.
     - Checked: `check.js --load` clean; `browser.js --wrapped` (the file chooser: one canvas in `#game`, buttons and spinner hidden; the names of the page's script without `startDoom`); `demo-button.json` over HTTP (`DEMO.wad` read, the game starts); `page-keys.json` on the copy (Ctrl+1 saves, Ctrl+2 loads, also from the title screen). Clean console.
 
+37. **"How to use it" in the README, asked by the user** ("add this "How to use it" [from the README of their other emulator] to the README of doom, but adapted to what doom asks for").
+
+    - Before, the user asked whether 8 and 8 are the default volumes of `Doom.js` (a question only): yes. `sfx_volume` and `music_volume` default to 8 in the defaults table of `m_misc.js`, as in C `m_misc.c`; the 15 of `s_sound.c` is replaced by `M_LoadDefaults`.
+    - `README.md`: the sentence "Examples of loading local and online files can be found here and here", linked to `Doom.htm#L257-L319` (the `FileReader`) and `Doom.htm#L152-L220` (the `?demo` request) on `github.com/lrusso/Doom`; an example of `embedDoom` with its 45 options, in the order `embedDoom` knows them; a table with the type, whether it is required, the default value (the original key for the keys) and what each option does; a line on keys named by their place (`KeyboardEvent.code`), and the original key kept when one is not given.
+    - Checked with a script: the example and the table have exactly the options of `embedDoom`, in its order; the linked lines are those (also after the formatting of 38, which only added trailing commas to `Doom.htm`).
+
+38. **Everything formatted by the user with Prettier** (commits "Format the code and the docs with Prettier" and "Format the docs with Prettier"; see "The user" for the script and its settings).
+
+    - `Doom.js`, the script of `Doom.htm` and the tools: 2 spaces, no semicolons, trailing commas where ES5 allows them (in `Doom.htm`, after the `cbStarted` of both calls), everything inside the function of all the code indented by 2 spaces. Markdown: lists with `-`, emphasis with `_`, tables aligned, the `js` code block of `PORTING.md` without semicolons.
+    - The game does the same, but the tools broke (see "Testing"): `doomsource.js` (`CLOSE` is still `})();`) and `check.js` (the "WRAPPER" check and the section regex). Told to the user with the fix before the commit; no answer yet, nothing changed.
+    - Checked in a scratch copy with those three changes: `check.js --load` clean in 72 sections (the page gets only the five functions); the DEMO.WAD demos match the C build (10,996 tics); `browser.js` default and `--wrapped`, and `page-keys.json`, as before; clean console. In the project as it is, `browser.js --wrapped` still works.
+    - Found in `PORTING.md`: Prettier took the `|` inside code of the table of C to JS as columns, so GitHub no longer showed it as a table (fixed in 39).
+
+39. **The docs made stable under Prettier, asked by the user** ("fix this, it's endless, every time I run node prettier fix, this moves, what's going on?", about the list of History 31).
+
+    - Cause: code spans split across two lines. Prettier writes their second line at the left margin, and the next run reads the nested list after it as indented further, so each run moved the list of History 31 further (4, 8, then 16 spaces). Earlier runs had already joined the seven bullets under "Startup" into one paragraph and broken a list of History 27. In `PORTING.md` spaces were lost next to a lone backtick ("`M_DrawText`is").
+    - Fix: `AGENTS.md` and `PORTING.md` taken from before the formatting (the same content), with every code span on one line (12 places in `AGENTS.md`, 4 in `PORTING.md`), no line starting like a list item (`1.`, `32767)`), the lone backtick written as a code span of two backticks, `\|` in the table, and a blank line before a paragraph of `PORTING.md` that fell into the bullet before it. Then formatted with the user's Prettier.
+    - Checked: on a copy of the whole project, a second and a third run of the user's Prettier change nothing ("All matched files use Prettier code style!"); the same words as before the formatting, but those changes; the indentation of every line as before.
+
+40. **The quotes of the user translated, asked by the user** ("translate those quotes into English"). Before, the user asked which texts in Spanish the repository had: only the quotes of the user in this file (none in the code, the other docs or the commit messages). The 26 quotes are now in English (see the first item of "The user"); `ToogleSoundDoom` keeps its typo (History 35 is about that name), and "NOOOO!" did not change. The user's Prettier changes nothing.
+
+41. **Markdown without line breaks inside paragraphs, asked by the user** ("look at all the markdown, you wrote them with a line break every 80 or 90 characters, nobody asked you for it, take that out").
+
+    - Every paragraph and list item of `AGENTS.md`, `PORTING.md` and `tools/README.md` is on one line (about 490, 120 and 21 were joined); `README.md` had none. Made with Prettier's `proseWrap: "never"` (in a scratch copy of the user's script), then the user's own settings, which keep the tables aligned.
+    - Checked: every new line is old lines joined with a space, with code blocks, tables and blank lines unchanged; a second run of the user's Prettier changes nothing.
+    - Then, while writing 37 to 41: two joins at a line break after a `/` fixed in rule 1 and rule 3 ("arrows/classes", "`middle`/`bottom`").
+    - `PORTING.md` (its rules: `"use strict";`, 4 spaces, `})();`, section lines of 79 characters) and `tools/README.md` (`check.js`: `"use strict";`) still describe the format before 38.
+
 ## Open items / not verified
+
+- **The tools do not run** since History 38 (see "Testing"); the fix was offered to the user. `PORTING.md` and `tools/README.md` still describe the format before 38 (History 41).
 
 - **DOOM 1.1 IWAD:** only the user's registered 1.1 IWAD was tried (not 1.0, 1.2 or a shareware 1.1). Its levels are played with the game logic of 1.10, and its own demos are not played (older format; `-playdemo` stops with a message). Not played through by a human; the checks are in "Current results".
 - **Targets after a load:** a flying cube, a mancubus attacking or a flying BFG ball use a dummy thing at (0,0,0) after a load, as in Chocolate Doom; DOS reads address 0 and may do something else. Not compared with DOS.
