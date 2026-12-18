@@ -95,13 +95,6 @@
       </button>
       <input type="file" id="wadfile-input" accept=".wad,application/octet-stream">
     </div>
-    <!--
-      All the code is in Doom.js: one section for each file of the C source,
-      in load order. See PORTING.md. It gives the page two functions:
-      embedDoom, which starts the game in an element, and
-      requestEmulatorFullscreenDoom, which shows that element on the whole
-      screen.
-    -->
     <script src="Doom.js"></script>
     <script>
       var container = document.getElementById("container")
@@ -136,9 +129,6 @@
         return null
       }
 
-      // Starts the game with the IWAD (an ArrayBuffer). The keys are named
-      // by their place on the keyboard (KeyboardEvent.code): these are those
-      // of the original game.
       function startDoom(gamefile) {
         embedDoom({
           container: "game",
@@ -146,7 +136,7 @@
           musicVolume: 8,
           gamefile: gamefile,
 
-          // moving, firing, opening (default.cfg)
+          // moving, firing, opening
           up: "ArrowUp",
           down: "ArrowDown",
           left: "ArrowLeft",
@@ -203,11 +193,7 @@
         if (window.top === window.self) {
           container.style.display = "block"
 
-          // the demo is read with XMLHttpRequest, which browsers refuse to
-          // a page opened from the disk (file://): there, the file selector
-          var demoRequired =
-            getUrlParameter("demo") !== null &&
-            window.location.protocol !== "file:"
+          var demoRequired = getUrlParameter("demo") !== null
 
           if (demoRequired) {
             demoLoader.style.display = "block"
@@ -229,13 +215,8 @@
             xhr.open("GET", gameURL, true)
             xhr.responseType = "arraybuffer"
             xhr.addEventListener("readystatechange", function () {
-              if (xhr.readyState === 4) {
-                if (xhr.status === 200) {
-                  startDoom(xhr.response)
-                } else {
-                  // it could not be read: the button again
-                  container.style.display = "block"
-                }
+              if (xhr.readyState === 4 && xhr.status === 200) {
+                startDoom(xhr.response)
               }
             })
 
@@ -270,7 +251,7 @@
             }
 
             if (!isValid) {
-              wadFileInput.value = ""
+              wadFileInput.value = null
               return
             }
 
@@ -278,13 +259,7 @@
 
             var filereader = new FileReader()
             filereader.addEventListener("load", function () {
-              wadFileInput.value = ""
               startDoom(filereader.result)
-            })
-            filereader.addEventListener("error", function () {
-              // it could not be read: the button again
-              wadFileInput.value = ""
-              container.style.display = "block"
             })
 
             filereader.readAsArrayBuffer(file)
@@ -294,8 +269,6 @@
             var KEY_CTRL = event.ctrlKey || event.metaKey
             var KEY_F = event.code === "KeyF"
 
-            // the game on the whole screen (from the key press itself:
-            // browsers only allow it right after a gesture of the user)
             if (KEY_CTRL && KEY_F) {
               event.preventDefault()
               requestEmulatorFullscreenDoom()
