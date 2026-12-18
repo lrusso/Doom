@@ -41,8 +41,9 @@ effects and OPL music all work. Tested in headless Chrome and Node.
 
 - Writes in Spanish; answer in Spanish. Everything in the project is in
   English: code, comments, `PORTING.md`, this file, and both `README.md`
-  and `tools/README.md` (the user insisted: "LOS README.MD TIENEN QUE
-  ESTAR EN INGLÉS"; they were in Spanish before).
+  and `tools/README.md` (the user insisted: "THE README.MD FILES HAVE TO
+  BE IN ENGLISH"; they were in Spanish before). The quotes of the user in
+  this file are translated from Spanish.
 - Asked for: readable ES5, 100% frontend, local, offline, single player.
 - Wants the game, music and sound effects included, to work in browsers
   that only have ES5. Asked for the music to be played with AudioBuffers
@@ -67,7 +68,7 @@ effects and OPL music all work. Tested in headless Chrome and Node.
   height), even if that stretches the picture. Do not bring back the 4:3
   box or black bars. The CSS of `Doom.htm` makes `#game` the whole window,
   and `embedDoom` stretches the canvas over its element.
-- Does not want a crosshair mouse pointer on the canvas ("es horrible"):
+- Does not want a crosshair mouse pointer on the canvas ("it's horrible"):
   the normal pointer is shown, and pointer lock hides it while playing.
 - Wants all the code in one file, `Doom.js`, next to `Doom.htm`. The
   `src/` folder (one file per C file) was merged into it and removed at the
@@ -78,7 +79,7 @@ effects and OPL music all work. Tested in headless Chrome and Node.
   `embedDoom(config)`: an element (`container`; `<div id="game">` in
   `Doom.htm`), the IWAD as an ArrayBuffer (`gamefile`, read with
   `FileReader.readAsArrayBuffer`), `soundVolume`, `musicVolume` and the
-  keys. "agregá todas las teclas del juego!": every game key can be given
+  keys. "add all the keys of the game!": every game key can be given
   (see "Keys given to `embedDoom`" under "Video").
   `requestEmulatorFullscreenDoom()` shows that element on the whole
   screen; `Doom.htm` calls it on Ctrl+F (Cmd+F on a Mac), as the user
@@ -111,10 +112,10 @@ effects and OPL music all work. Tested in headless Chrome and Node.
   intended (no server, network or multiplayer). Asked four times for a
   full check against the C source, the last three with 5 agents in
   parallel. Such a check is read only: report the differences, ask, and
-  change nothing until the user says so ("arreglá todo y corregí la
-  documentación").
-- Where linuxdoom and DOS differ, the user chose DOS ("todo que funcione
-  como en DOS"): the sound effects keep their own pitch (linuxdoom's sound
+  change nothing until the user says so ("fix everything and correct the
+  documentation").
+- Where linuxdoom and DOS differ, the user chose DOS ("everything working
+  as in DOS"): the sound effects keep their own pitch (linuxdoom's sound
   server varied it at random, DOS 1.666 and later do not), and `idclev`
   works in DOOM II (linuxdoom refused every map there). For a new case of
   this kind, ask.
@@ -139,7 +140,7 @@ effects and OPL music all work. Tested in headless Chrome and Node.
   user's for another emulator, adapted to `Doom.js` (History 33). That
   page is not part of this project: describe the idea, but do not name it
   or its file in the docs or the code (the user asked so for another of
-  their files: "dejá el concepto pero no menciones el archivo"). A copy of
+  their files: "keep the concept but don't mention the file"). A copy of
   it lies in the project folder, not tracked by git: it is the user's;
   read it if needed, never change, delete or commit it. Keep the page as
   it is now (see "Startup"): black, one red round button in the middle,
@@ -153,13 +154,13 @@ effects and OPL music all work. Tested in headless Chrome and Node.
     back, and keep new code there in the same spirit (few comments).
   - Its keys follow that page: Ctrl (or Cmd) with F, 1, 2 and 3, each
     with `preventDefault` only. The user had `stopPropagation` removed
-    ("sacale los event.stopPropagation()", History 35): these keys also
+    ("take out the event.stopPropagation()", History 35): these keys also
     reach the game (Ctrl fires, 1, 2 and 3 choose weapons, F switches the
     follow mode of the automap). Do not add it back.
   - The call to `embedDoom` is written out twice, in the `load` of the
     `FileReader` and in the `readystatechange` of the `?demo` request
     (History 36): the user had the function `startDoom` removed and its
-    code copied into both places ("aunque suene raro", the reason to be
+    code copied into both places ("even if it sounds odd", the reason to be
     explained later). Do not bring back a shared function; a change to
     the options (keys, volumes, `cbStarted`) goes to both copies.
 - `README.md` is now the user's own short text for players (the red
@@ -1648,8 +1649,8 @@ What the tools do not cover:
       the removed save/load slot menus).
     - Eight reviewers compared every section line by line with its C file.
       No difference in the game logic; the findings are fixed in 22.
-22. **Differences found in 21 fixed, asked by the user** ("arreglá todo y
-    corregí la documentación").
+22. **Differences found in 21 fixed, asked by the user** ("fix everything
+    and correct the documentation").
     - Switches of episodes 2–4 in retail (`P_InitSwitchList`).
     - `-record`: the demo is downloaded (`G_CheckDemoStatus`).
     - The `.lmp` of `-playdemo`/`-timedemo` is not a `-file`
@@ -1682,7 +1683,7 @@ What the tools do not cover:
       `focus.json`, `music.json --es5`, `refresh-rate.json`), clean
       console.
 23. **Second check against the C source with 5 agents, asked by the user**
-    ("lanzá 5 agentes"; no server, network or multiplayer, and the fixes
+    ("launch 5 agents"; no server, network or multiplayer, and the fixes
     and the user's customizations taken as intended). Read only; nothing
     changed. Each agent compared a group of sections line by line: things
     and players; map and specials; game flow and core; renderer, video and
@@ -1699,8 +1700,8 @@ What the tools do not cover:
       linuxdoom's sound server did cut sounds (8 voices; chainsaw, pistol
       and moving floors); several `// JS:` cases were not in PORTING.md,
       and several C reads of uninitialized memory had no `// JS:` comment.
-24. **Differences found in 23 fixed, asked by the user** ("arreglá todo y
-    corregí la documentación").
+24. **Differences found in 23 fixed, asked by the user** ("fix everything
+    and correct the documentation").
     - `G_InitNew`: the skill test is unsigned, as in C.
     - `G_DoLoadLevel`: only commercial gets the per-map sky; retail keeps
       the sky of its episode, as in DOS.
@@ -1735,8 +1736,7 @@ What the tools do not cover:
       `music.json --es5`, `refresh-rate.json`, and the keys as is and
       with `--es5`), clean console, no global clashes.
 25. **Third check against the C source with 5 agents, asked by the user**
-    ("lanzá 5 agentes para verificar otra vez contra el repositorio
-    DOOM"). Read only; nothing changed. Same five groups as in 23.
+    ("launch 5 agents to check again against the DOOM repository"). Read only; nothing changed. Same five groups as in 23.
     - No difference in the game logic of valid maps, and the fixes of 24
       were found right.
     - Found:
@@ -1764,9 +1764,9 @@ What the tools do not cover:
       question only): linuxdoom sets the episode to 0 there and then
       refuses `epsd < 1`, so no `idclev` worked in DOOM II; the port did
       the same. `-warp 15` works.
-26. **Differences found in 25 fixed, asked by the user** ("arreglá todo y
-    corregí la documentación"; for the pitch and `idclev`, "todo que
-    funcione como en DOS").
+26. **Differences found in 25 fixed, asked by the user** ("fix everything
+    and correct the documentation"; for the pitch and `idclev`,
+    "everything working as in DOS").
     - Pitch: still ignored, as in DOS. The comment of `I_StartSound` and
       PORTING.md now say what linuxdoom does.
     - `idclev` in DOOM II works as in DOS, with the checks Chocolate Doom
@@ -1823,9 +1823,9 @@ What the tools do not cover:
       the other two, the user's case in Chrome);
       `save-load-quit.json --es5` in Chrome as before, clean console.
 
-28. **DOOM 1.1 IWAD, reported by the user** ("quiero cargar la versión
-    completa de doom1 (doom1.wad) y ... me tira ... W_GetNumForName: STBAR
-    not found!").
+28. **DOOM 1.1 IWAD, reported by the user** ("I want to load the full
+    version of doom1 (doom1.wad) and ... it throws ... W_GetNumForName:
+    STBAR not found!").
 
     - Cause: the user's `DOOM1.WAD` is the registered DOOM 1.1 IWAD.
       Version 1.1 has no `STBAR` (its status bar is `STMBARL` +
@@ -1850,8 +1850,7 @@ What the tools do not cover:
       and not everything, the findings of 29 were still open.
 
 29. **Fourth check against the C source with 5 agents, asked by the user**
-    ("lanzá 5 agentes para verificar otra vez contra el repositorio
-    DOOM"). Read only; nothing changed. Same five groups as in 23.
+    ("launch 5 agents to check again against the DOOM repository"). Read only; nothing changed. Same five groups as in 23.
 
     - No difference in the game logic that the demos use. One reviewer
       compared the frames drawn during the demos (about 58,000) with those
@@ -1892,8 +1891,8 @@ What the tools do not cover:
       sound; the arch-vile fire after a load; the comment on `momy` in
       `A_BrainSpit` (it is never 0).
 
-30. **Differences found in 29 fixed, asked by the user** ("sí, arreglá
-    todo y corregí la documentación").
+30. **Differences found in 29 fixed, asked by the user** ("yes, fix
+    everything and correct the documentation").
 
     - Save games: `P_SubstNullMobj` (`p_mobj.js`) in `A_SpawnFly`,
       `A_FatAttack1/2/3` and `P_AimLineAttack`; `P_FindBrainTargets`
@@ -1942,13 +1941,13 @@ What the tools do not cover:
       unchanged (MD5).
 
 31. **The code in one function, and `embedDoom`, asked by the user**
-    ("actualizá doom.js e implementá esto": a snippet with
+    ("update doom.js and implement this": a snippet with
     `;(function () { var globals = {...} ... })()`, `embedDoom` and
     `requestEmulatorFullscreenDoom` put in `globals.window`, and
     `Doom.htm` calling `embedDoom` with `container: "game"`,
     `soundVolume: 5`, `musicVolume: 5`, `gamefile: filereader.result`,
     `up: "ArrowUp"`...;
-    "agregá todas las teclas del juego!").
+    "add all the keys of the game!").
 
     - `Doom.js`: the function and `globals`, with the origin check inside.
       `GLOBAL` (`this`) removed: HUD widgets get `on()` functions, and
@@ -1969,12 +1968,12 @@ What the tools do not cover:
     - `Doom.htm` rewritten: `#game`, `#loader` with `#wadfile`, the
       `FileReader`, and `embedDoom` with every key at its original place
       and volume 8 (the DOOM default; the user's example had 5).
-    - Then the user asked for Ctrl+F in `Doom.htm` ("agregale a Doom.htm
-      algo así", a `keydown` listener for Ctrl or Cmd + `KeyF` inside a
+    - Then the user asked for Ctrl+F in `Doom.htm` ("add something like
+      this to Doom.htm", a `keydown` listener for Ctrl or Cmd + `KeyF` inside a
       `load` listener). It went into the script of the page, which runs
       after `Doom.js`, so no `load` listener is needed.
     - Then the user asked to remove the drag and drop of `Doom.htm`
-      ("sacá esto del drag and drop"): the IWAD is only chosen with the
+      ("take out this drag and drop"): the IWAD is only chosen with the
       file input, and the page no longer says "or drop it on the page".
       A file dropped on the page is now opened by the browser, as on any
       page.
@@ -2004,11 +2003,11 @@ What the tools do not cover:
       title and the first lines of `README.md` (the web site
       `lrusso.github.io/Doom/Doom.htm`). Keep them.
 
-32. **No options from the page, asked by the user** ("el juego parece que
-    hace cosas si le pasás parámetros [`Doom.htm?-warp 1 3 -skill 4`,
+32. **No options from the page, asked by the user** ("the game seems to
+    do things if you pass it parameters [`Doom.htm?-warp 1 3 -skill 4`,
     `-nomonsters -fast`, `-playdemo demo2`, `-timedemo demo1`,
-    `-record mydemo -warp 1 1`] sacale eso tanto del Doom.htm, como del Doom.js,
-    del README y de todos los lugares donde esté eso").
+    `-record mydemo -warp 1 1`] take that out of Doom.htm, of Doom.js, of
+    the README and of every place where it is").
 
     - `Doom.js`: `I_ParseArgs` (it read `location.search`) and its call in
       `embedDoom` removed; comments of `m_argv.js` and `i_main.js`.
@@ -2031,8 +2030,8 @@ What the tools do not cover:
       committed `DEMO.wad` (the shareware IWAD) to the repository.
 
 33. **The page made like another page of the user's, asked by the user**
-    ("hacé que Doom.htm tenga la misma lógica y UI de [a page of theirs
-    for another emulator] (pero adaptada para Doom.js obviamente)").
+    ("make Doom.htm have the same logic and UI as [a page of theirs for
+    another emulator] (but adapted to Doom.js, obviously)").
 
     - `Doom.htm` rewritten after that page (see "Startup"): its CSS, the
       contact link, the round buttons (the same play and upload drawings,
@@ -2074,9 +2073,9 @@ What the tools do not cover:
       fails (XHR status other than 200, `FileReader` error) no longer
       brings the button back; a file that is not `.wad` empties the input
       with `value = null`. Keep it so (see "The user").
-    - Then the user asked: "embedDoom debe tener un callback como al final
-      (como sucede en [their other page]) cuando el juego está cargado, y
-      recién ahí en ese callback escondés el pleasewait". `embedDoom` got
+    - Then the user asked: "embedDoom must have a callback at the end (as
+      in [their other page]) when the game is loaded, and only there, in
+      that callback, you hide the pleasewait". `embedDoom` got
       the option `cbStarted`, the name that page uses (see "Startup"):
       `i_startedcallback` and `I_GameStarted` (`i_system.js`), called by
       `I_FinishUpdate` and `I_ShowMessage`. Calling it also when the game
@@ -2088,10 +2087,10 @@ What the tools do not cover:
     - Checked: see "Current results" (`cbStarted`).
 
 35. **Save, load and sound keys of the page, asked by the user**
-    ("agregale a Doom.htm (en la parte de keydown) los 3 eventos de
-    downloadSavegameDoom, uploadSavegameDoom, y ToogleSoundDoom. Fijate
-    en [their other page] como se hizo. Tenés que crear y exportar esas 3
-    funciones en Doom.js").
+    ("add to Doom.htm (in the keydown part) the 3 events of
+    downloadSavegameDoom, uploadSavegameDoom, and ToogleSoundDoom. Look at
+    how it was done in [their other page]. You have to create and export
+    those 3 functions in Doom.js").
 
     - The sound function is `toggleSoundDoom`, like the others and like
       that page's `toggleSound...`, not `ToogleSoundDoom` as typed; the
@@ -2106,9 +2105,9 @@ What the tools do not cover:
     - `Doom.htm`: Ctrl+1/2/3 in its `keydown` listener, as that page does.
       A first version also called `stopPropagation` there (and for
       Ctrl+F), so that the digits would not choose weapons. The user asked
-      "es necesario el stoppropagation?"; shown that without it Ctrl+3
+      "is the stoppropagation necessary?"; shown that without it Ctrl+3
       chose the shotgun and Ctrl+1 the fist, the user had it removed
-      anyway ("sacale los event.stopPropagation()").
+      anyway ("take out the event.stopPropagation()").
     - Tools: `check.js` (`EXPORTS`: the five names), `browser.js` (digits
       send `Digit1`..., not `Key1`; F7 in its key table; the five names
       in its comments), `doomsource.js` (comment), `steps/page-keys.json`
@@ -2120,9 +2119,10 @@ What the tools do not cover:
       of `Doom.js` and of `i_main.js`.
     - Checked: see "Current results" (save, load and sound keys).
 
-36. **`startDoom` removed from the page, asked by the user** ("sacá la
-    función startDoom, y (aunque suene raro) copia y pegá el código de la
-    función en vez de usar startDoom (después te explico el motivo)").
+36. **`startDoom` removed from the page, asked by the user** ("take out
+    the function startDoom, and (even if it sounds odd) copy and paste the
+    code of the function instead of using startDoom (I'll explain the
+    reason later)").
     - `Doom.htm`: the call to `embedDoom` that `startDoom` made is now
       written out in the `load` listener of the `FileReader` and in the
       `readystatechange` listener of the `?demo` request, the same but
