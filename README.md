@@ -1,19 +1,10 @@
 # Doom
 
-A port to plain ES5 JavaScript of the DOOM source code that id Software released under the GPL (`linuxdoom-1.10`, repository `id-Software/DOOM`).
+A Doom port designed for running in pure JavaScript pre-ECMAScript 2015 (no WebAssembly).
 
 ## Website:
 
 https://lrusso.github.io/Doom/Doom.htm
-
-* 100% frontend: `Doom.htm` is opened straight from the disk (`file://`),
-  with no server, nothing to install and no internet connection.
-* No build, no modules, no libraries: all the code is in `Doom.js`, with one
-  section for each `.c` file of the original (with the same name), the same
-  function and variable names, and the original comments. It can be read
-  side by side with the C code.
-* Single player (no network). Demos recorded with several players still
-  play.
 
 ## Game data
 
