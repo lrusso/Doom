@@ -5291,9 +5291,9 @@
 
   //
   // JS only: the function the page gave embedDoom as cbStarted (i_main.js),
-  // or null. I_GameStarted calls it once, when the start is over: when the
-  // first picture of the game is on the screen (I_FinishUpdate, i_video.js),
-  // or when the game could not start and its message shows
+  // or null. I_GameStarted calls it once, when the start is over: right
+  // before the first picture of the game goes on the canvas (I_FinishUpdate,
+  // i_video.js), or when the game could not start and its message shows
   // (I_ShowMessage). The page can then take its loading screen away.
   //
   var i_startedcallback = null
@@ -5306,11 +5306,19 @@
     }
     i_startedcallback = null
 
-    // Called after this frame, apart from the game: an error in the code
-    // of the page is the page's, and does not stop the game.
-    setTimeout(function () {
+    // Called now, so that what the page changes (its loading screen hidden)
+    // shows in the same paint as the first picture: called later, the page
+    // showed that picture with its loading screen still over it for a
+    // frame. An error in the code of the page is thrown again apart from
+    // the game: it shows in the console as the page's, and does not stop
+    // the game.
+    try {
       callback()
-    }, 0)
+    } catch (thrown) {
+      setTimeout(function () {
+        throw thrown
+      }, 0)
+    }
   }
 
   //
@@ -6356,10 +6364,11 @@
       pixels[i] = palette[screen[i]]
     }
 
-    i_context.putImageData(i_imagedata, 0, 0)
-
-    // JS: the first picture of the game is on the screen (i_system.js)
+    // JS: the first picture of the game goes on the screen: the page takes
+    // its loading screen away first, in the same paint (i_system.js)
     I_GameStarted()
+
+    i_context.putImageData(i_imagedata, 0, 0)
   }
 
   //
@@ -50887,11 +50896,12 @@ var MAXSLIDEDOORS = 5;
   //   soundVolume  optional, 0 to 15 (the menu's scale; 8 if not given)
   //   musicVolume  optional, 0 to 15 (8 if not given)
   //   cbStarted    optional, a function called once, with no arguments,
-  //                when the game is on the screen (its first picture is
-  //                drawn), or when it could not start and shows its error:
-  //                the page can then hide what it shows while it loads.
-  //                It is called after embedDoom has returned, apart from
-  //                the game (an error in it does not stop the game).
+  //                right before the first picture of the game is drawn,
+  //                or when it could not start and shows its error (then
+  //                before embedDoom returns): the page can then hide what
+  //                it shows while it loads, in the same paint. An error in
+  //                it is thrown again apart from the game, and does not
+  //                stop the game.
   //   and, optional, the keys of i_embedkeys: up: "ArrowUp", fire:
   //   "ControlLeft"... A key that is not given stays as in the original.
   //
