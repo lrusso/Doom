@@ -50768,10 +50768,10 @@ var MAXSLIDEDOORS = 5;
     ["load", KEY_F3],
     ["volume", KEY_F4],
     ["detail", KEY_F5],
-    ["quicksave", KEY_F6],
-    ["endgame", KEY_F7],
+    ["quickSave", KEY_F6],
+    ["endGame", KEY_F7],
     ["messages", KEY_F8],
-    ["quickload", KEY_F9],
+    ["quickLoad", KEY_F9],
     ["quit", KEY_F10],
     ["gamma", KEY_F11],
     ["smaller", KEY_MINUS], // screen size; automap zoom out
@@ -50844,16 +50844,16 @@ var MAXSLIDEDOORS = 5;
       case "detail":
         key_detail = key
         break
-      case "quicksave":
+      case "quickSave":
         key_quicksave = key
         break
-      case "endgame":
+      case "endGame":
         key_endgame = key
         break
       case "messages":
         key_messages = key
         break
-      case "quickload":
+      case "quickLoad":
         key_quickload = key
         break
       case "quit":

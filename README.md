@@ -50,10 +50,10 @@ embedDoom({
   load: "F3",
   volume: "F4",
   detail: "F5",
-  quicksave: "F6",
-  endgame: "F7",
+  quickSave: "F6",
+  endGame: "F7",
   messages: "F8",
-  quickload: "F9",
+  quickLoad: "F9",
   quit: "F10",
   gamma: "F11",
   smaller: "Minus",
@@ -104,10 +104,10 @@ embedDoom({
 | load         |   string    |    no    |      F3       | Load game.                                     |
 | volume       |   string    |    no    |      F4       | Sound volume.                                  |
 | detail       |   string    |    no    |      F5       | Detail level.                                  |
-| quicksave    |   string    |    no    |      F6       | Quick save.                                    |
-| endgame      |   string    |    no    |      F7       | End game.                                      |
+| quickSave    |   string    |    no    |      F6       | Quick save.                                    |
+| endGame      |   string    |    no    |      F7       | End game.                                      |
 | messages     |   string    |    no    |      F8       | Messages on and off.                           |
-| quickload    |   string    |    no    |      F9       | Quick load.                                    |
+| quickLoad    |   string    |    no    |      F9       | Quick load.                                    |
 | quit         |   string    |    no    |      F10      | Quit.                                          |
 | gamma        |   string    |    no    |      F11      | Gamma correction.                              |
 | smaller      |   string    |    no    |       -       | Smaller view (automap: zoom out).              |
