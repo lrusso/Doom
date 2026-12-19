@@ -9,13 +9,14 @@ A Doom port designed for running in pure JavaScript pre-ECMAScript 2015 (no WebA
 
 ## How to use it:
 
-Examples of loading local and online files can be found [here](https://github.com/lrusso/Doom/blob/main/Doom.htm#L259-L323) and [here](https://github.com/lrusso/Doom/blob/main/Doom.htm#L152-L222).
+Examples of loading local and online files can be found [here](https://github.com/lrusso/Doom/blob/main/Doom.htm#L260-L325) and [here](https://github.com/lrusso/Doom/blob/main/Doom.htm#L152-L223).
 
 ```js
 embedDoom({
   container: "game",
   gameFile: wadFile,
   screenSize: 10,
+  gammaLevel: 0,
   soundEnabled: true,
   soundVolume: 8,
   musicVolume: 8,
@@ -70,6 +71,7 @@ embedDoom({
 | container    |   string    |   yes    |       –       | Target element ID.                             |
 | gameFile     | ArrayBuffer |   yes    |       –       | IWAD file (DOOM.WAD, DOOM2.WAD, Freedoom...).  |
 | screenSize   |   number    |    no    |      10       | Screen size, from 3 to 11 (11: no status bar). |
+| gammaLevel   |   number    |    no    |       0       | Gamma correction, from 0 (off) to 4.           |
 | soundEnabled |   boolean   |    no    |     true      | Sound on at start (false starts muted).        |
 | soundVolume  |   number    |    no    |       8       | Sound effects volume, from 0 to 15.            |
 | musicVolume  |   number    |    no    |       8       | Music volume, from 0 to 15.                    |

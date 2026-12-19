@@ -50889,6 +50889,8 @@ var MAXSLIDEDOORS = 5;
   //   screenSize   optional, 3 to 11 (10 if not given), the screen size of
   //                the menu, as - and = change it: 10 is the view as wide as
   //                the screen with the status bar, 11 without it
+  //   gammaLevel   optional, 0 to 4 (0 if not given), the gamma correction
+  //                level, as F11 changes it: 0 is off, 4 the brightest
   //   soundEnabled optional, true or false (true if not given): with false
   //                the game starts with all its sound off, as after
   //                toggleSoundDoom, which turns it on again
@@ -50927,6 +50929,7 @@ var MAXSLIDEDOORS = 5;
       container: true,
       gameFile: true,
       screenSize: true,
+      gammaLevel: true,
       soundEnabled: true,
       soundVolume: true,
       musicVolume: true,
@@ -50970,6 +50973,11 @@ var MAXSLIDEDOORS = 5;
     // Validate the screen size (optional)
     if (config.screenSize !== undefined && !I_IsScreenSize(config.screenSize)) {
       throw new Error("Error. 'screenSize' must be a whole number from 3 to 11.")
+    }
+
+    // Validate the gamma correction level (optional)
+    if (config.gammaLevel !== undefined && !I_IsGammaLevel(config.gammaLevel)) {
+      throw new Error("Error. 'gammaLevel' must be a whole number from 0 to 4.")
     }
 
     // Validate the sound switch (optional)
@@ -51083,6 +51091,9 @@ var MAXSLIDEDOORS = 5;
     if (config.screenSize !== undefined) {
       I_FindDefault("screenblocks").defaultvalue = config.screenSize
     }
+    if (config.gammaLevel !== undefined) {
+      I_FindDefault("usegamma").defaultvalue = config.gammaLevel
+    }
     if (config.soundVolume !== undefined) {
       I_FindDefault("sfx_volume").defaultvalue = config.soundVolume
     }
@@ -51165,6 +51176,12 @@ var MAXSLIDEDOORS = 5;
   // values the menu gives screenblocks (R_ExecuteSetViewSize draws no other).
   function I_IsScreenSize(v) {
     return typeof v === "number" && v >= 3 && v <= 11 && Math.floor(v) === v
+  }
+
+  // JS only: a gamma correction level of embedDoom: a whole number from 0 to
+  // 4, the levels of gammatable (F11 goes through them).
+  function I_IsGammaLevel(v) {
+    return typeof v === "number" && v >= 0 && v <= 4 && Math.floor(v) === v
   }
 
   //
