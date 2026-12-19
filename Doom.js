@@ -50881,6 +50881,9 @@ var MAXSLIDEDOORS = 5;
   // JS only: starts the game in an element of the page. config is an object:
   //   container    the id of the element (a <div>); the game fills it
   //   gamefile     the IWAD, an ArrayBuffer (FileReader.readAsArrayBuffer)
+  //   soundEnabled optional, true or false (true if not given): with false
+  //                the game starts with all its sound off, as after
+  //                toggleSoundDoom, which turns it on again
   //   soundVolume  optional, 0 to 15 (the menu's scale; 8 if not given)
   //   musicVolume  optional, 0 to 15 (8 if not given)
   //   cbStarted    optional, a function called once, with no arguments,
@@ -50914,6 +50917,7 @@ var MAXSLIDEDOORS = 5;
     var known = {
       container: true,
       gamefile: true,
+      soundEnabled: true,
       soundVolume: true,
       musicVolume: true,
       cbStarted: true,
@@ -50951,6 +50955,15 @@ var MAXSLIDEDOORS = 5;
     // Validate gamefile (required)
     if (!(config.gamefile instanceof ArrayBuffer)) {
       throw new Error("Error. 'gamefile' must be an ArrayBuffer.")
+    }
+
+    // Validate the sound switch (optional)
+    if (
+      config.soundEnabled !== undefined &&
+      config.soundEnabled !== true &&
+      config.soundEnabled !== false
+    ) {
+      throw new Error("Error. 'soundEnabled' must be true or false.")
     }
 
     // Validate the volumes (optional)
@@ -51044,6 +51057,11 @@ var MAXSLIDEDOORS = 5;
     i_container = config.container
     if (config.cbStarted !== undefined) {
       i_startedcallback = config.cbStarted
+    }
+
+    // The sound off from the start (audio_create gives it to audio_output).
+    if (config.soundEnabled === false) {
+      audio_muted = true
     }
 
     // The defaults of the settings (M_LoadDefaults gives them to the game).
