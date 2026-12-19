@@ -63,11 +63,11 @@
 // itself is not pressed (use "down" and "up" for that). See tools/steps/
 // for examples.
 "use strict"
-var fs = require("fs"),
-  path = require("path"),
-  os = require("os"),
-  cp = require("child_process"),
-  http = require("http")
+var fs = require("fs")
+var path = require("path")
+var os = require("os")
+var cp = require("child_process")
+var http = require("http")
 var acorn = require("acorn")
 var doomsource = require("./doomsource.js")
 
@@ -83,17 +83,34 @@ var opts = {
 }
 var argv = process.argv.slice(2)
 for (var i = 0; i < argv.length; i++) {
-  if (argv[i] === "--wad") opts.wads.push(path.resolve(argv[++i]))
-  else if (argv[i] === "--out") opts.out = path.resolve(argv[++i])
-  else if (argv[i] === "--steps") opts.steps = path.resolve(argv[++i])
-  else if (argv[i] === "--args") opts.args = argv[++i]
-  else if (argv[i] === "--url") opts.url = argv[++i]
-  else if (argv[i] === "--chrome") opts.chrome = argv[++i]
-  else if (argv[i] === "--autoplay") opts.autoplay = true
-  else if (argv[i] === "--es5") opts.es5 = true
-  else if (argv[i] === "--wrapped") opts.wrapped = true
+  if (argv[i] === "--wad") {
+    i = i + 1
+    opts.wads.push(path.resolve(argv[i]))
+  } else if (argv[i] === "--out") {
+    i = i + 1
+    opts.out = path.resolve(argv[i])
+  } else if (argv[i] === "--steps") {
+    i = i + 1
+    opts.steps = path.resolve(argv[i])
+  } else if (argv[i] === "--args") {
+    i = i + 1
+    opts.args = argv[i]
+  } else if (argv[i] === "--url") {
+    i = i + 1
+    opts.url = argv[i]
+  } else if (argv[i] === "--chrome") {
+    i = i + 1
+    opts.chrome = argv[i]
+  } else if (argv[i] === "--autoplay") {
+    opts.autoplay = true
+  } else if (argv[i] === "--es5") {
+    opts.es5 = true
+  } else if (argv[i] === "--wrapped") {
+    opts.wrapped = true
+  }
 }
 if (opts.wads.length !== 1) {
+  // eslint-disable-next-line
   console.log(
     "usage: node tools/browser.js --wad FILE [options] (see the top of this file)"
   )
@@ -110,6 +127,7 @@ if (!opts.chrome) {
 fs.mkdirSync(opts.out, { recursive: true })
 opts.wrapped = opts.wrapped || !!opts.url
 if (opts.args !== null && opts.wrapped) {
+  // eslint-disable-next-line
   console.log(
     "--args only works with the copy of the page, not with --wrapped or --url"
   )
@@ -132,10 +150,11 @@ if (!opts.wrapped) {
           return a.length
         })
       )
-      code +=
-        "\n// browser.js --args\nmyargv = " +
-        JSON.stringify(args) +
-        ";\nmyargc = myargv.length;\n"
+      code =
+        code +
+        ("\n// browser.js --args\nmyargv = " +
+          JSON.stringify(args) +
+          ";\nmyargc = myargv.length;\n")
     }
     fs.writeFileSync(path.join(PAGE, src), code)
   })
@@ -145,11 +164,14 @@ if (!opts.wrapped) {
 function topNames(code) {
   var names = []
   acorn.parse(code, { ecmaVersion: 5 }).body.forEach(function (n) {
-    if (n.type === "FunctionDeclaration") names.push(n.id.name)
-    if (n.type === "VariableDeclaration")
+    if (n.type === "FunctionDeclaration") {
+      names.push(n.id.name)
+    }
+    if (n.type === "VariableDeclaration") {
       n.declarations.forEach(function (d) {
         names.push(d.id.name)
       })
+    }
   })
   return names
 }
@@ -184,11 +206,14 @@ var chromeArgs = [
   "--no-default-browser-check",
   "--window-size=1100,800",
 ]
-if (opts.autoplay) chromeArgs.push("--autoplay-policy=no-user-gesture-required")
+if (opts.autoplay) {
+  chromeArgs.push("--autoplay-policy=no-user-gesture-required")
+}
 var chrome = cp.spawn(opts.chrome, chromeArgs.concat(["about:blank"]), {
   stdio: "ignore",
 })
 chrome.on("error", function (e) {
+  // eslint-disable-next-line
   console.log(
     "could not start Chrome (" +
       opts.chrome +
@@ -217,7 +242,7 @@ function getJSON(url) {
       .get(url, function (r) {
         var b = ""
         r.on("data", function (d) {
-          b += d
+          b = b + d
         })
         r.on("end", function () {
           try {
@@ -230,13 +255,14 @@ function getJSON(url) {
       .on("error", rej)
   })
 }
-var ws,
-  nextId = 1,
-  pending = {},
-  listeners = []
+var ws
+var nextId = 1
+var pending = {}
+var listeners = []
 function send(method, params) {
   return new Promise(function (res, rej) {
-    var id = nextId++
+    var id = nextId
+    nextId = nextId + 1
     pending[id] = { res: res, rej: rej, method: method }
     ws.send(JSON.stringify({ id: id, method: method, params: params || {} }))
   })
@@ -247,13 +273,14 @@ function evaluate(expr) {
     returnByValue: true,
     awaitPromise: true,
   }).then(function (r) {
-    if (r.exceptionDetails)
+    if (r.exceptionDetails) {
       return (
         "EXCEPTION: " +
         ((r.exceptionDetails.exception &&
           r.exceptionDetails.exception.description) ||
           r.exceptionDetails.text)
       )
+    }
     return r.result.value
   })
 }
@@ -262,6 +289,7 @@ var downloads = path.join(opts.out, "downloads")
 var nextFile = null
 function fileChooserOpened(params) {
   if (!nextFile) {
+    // eslint-disable-next-line
     console.log("file chooser opened: closed without a file")
     return
   }
@@ -272,9 +300,11 @@ function fileChooserOpened(params) {
     backendNodeId: params.backendNodeId,
   }).then(
     function () {
+      // eslint-disable-next-line
       console.log("file chooser opened: gave it " + path.basename(file))
     },
     function (e) {
+      // eslint-disable-next-line
       console.log(
         "file chooser opened: could not give it " + file + " (" + e.message + ")"
       )
@@ -285,11 +315,13 @@ async function waitDownload(name) {
   var file = path.join(downloads, name)
   for (var t = 0; t < 50; t++) {
     if (fs.existsSync(file)) {
+      // eslint-disable-next-line
       console.log("downloaded " + name + ": " + fs.statSync(file).size + " bytes")
       return
     }
     await sleep(100)
   }
+  // eslint-disable-next-line
   console.log(
     "NOT downloaded: " +
       name +
@@ -302,6 +334,7 @@ function shot(name) {
   return send("Page.captureScreenshot", { format: "png" }).then(function (r) {
     var f = path.join(opts.out, name + ".png")
     fs.writeFileSync(f, Buffer.from(r.data, "base64"))
+    // eslint-disable-next-line
     console.log("screenshot " + f)
   })
 }
@@ -327,8 +360,8 @@ var KEYS = {
 // held (event.ctrlKey, metaKey... are true). The bits are Chrome's.
 var MODIFIERS = { Alt: 1, Control: 2, Meta: 4, Shift: 8 }
 function key(k, type) {
-  var mods = 0,
-    m
+  var mods = 0
+  var m
   while ((m = /^(Alt|Control|Meta|Shift)\+(.+)$/.exec(k))) {
     mods |= MODIFIERS[m[1]]
     k = m[2]
@@ -349,8 +382,9 @@ function key(k, type) {
     type === "keyDown" &&
     k.length === 1 &&
     !(mods & (MODIFIERS.Control | MODIFIERS.Meta))
-  )
+  ) {
     p.text = k
+  }
   return send("Input.dispatchKeyEvent", p)
 }
 
@@ -360,11 +394,13 @@ function key(k, type) {
     try {
       targets = await getJSON("http://127.0.0.1:" + opts.port + "/json/list")
       break
-    } catch (e) {
+    } catch (err) {
       await sleep(200)
     }
   }
-  if (!targets) throw new Error("Chrome did not answer on port " + opts.port)
+  if (!targets) {
+    throw new Error("Chrome did not answer on port " + opts.port)
+  }
   var page = targets.filter(function (x) {
     return x.type === "page"
   })[0]
@@ -377,8 +413,11 @@ function key(k, type) {
     if (msg.id && pending[msg.id]) {
       var p = pending[msg.id]
       delete pending[msg.id]
-      if (msg.error) p.rej(new Error(p.method + ": " + msg.error.message))
-      else p.res(msg.result)
+      if (msg.error) {
+        p.rej(new Error(p.method + ": " + msg.error.message))
+      } else {
+        p.res(msg.result)
+      }
     } else if (msg.method) {
       if (msg.method === "Runtime.consoleAPICalled") {
         var text = msg.params.args
@@ -418,10 +457,11 @@ function key(k, type) {
   await send("Log.enable")
   await send("Page.enable")
   await send("DOM.enable")
-  if (opts.es5)
+  if (opts.es5) {
     await send("Page.addScriptToEvaluateOnNewDocument", {
       source: require("./es5only.js").source,
     })
+  }
   // downloads go to a folder of their own; file choosers are answered by
   // the "nextFile" steps instead of showing
   fs.rmSync(downloads, { recursive: true, force: true })
@@ -438,11 +478,14 @@ function key(k, type) {
   await send("Page.setInterceptFileChooserDialog", { enabled: true })
   var loaded = new Promise(function (r) {
     listeners.push(function (m) {
-      if (m.method === "Page.loadEventFired") r()
+      if (m.method === "Page.loadEventFired") {
+        r()
+      }
     })
   })
   await send("Page.navigate", { url: opts.url || "file://" + PAGE + "/Doom.htm" })
   await loaded
+  // eslint-disable-next-line
   console.log(
     "page loaded" +
       (opts.wrapped
@@ -452,8 +495,8 @@ function key(k, type) {
 
   if (!opts.wrapped) {
     // globals that clash with window properties
-    var game = gameNames(),
-      own = pageNames()
+    var game = gameNames()
+    var own = pageNames()
     var names = JSON.stringify(game.concat(own))
     // (a name that a new, empty window already has is a clash even if the
     // page could change it, like "open": the game replaced window.open)
@@ -469,9 +512,11 @@ function key(k, type) {
     // and a name of the page's own script that the game has too (in
     // this copy the page would replace it)
     own.forEach(function (n) {
-      if (game.indexOf(n) >= 0)
+      if (game.indexOf(n) >= 0) {
         clash.push(n + ": a name of the game and of the page's own script")
+      }
     })
+    // eslint-disable-next-line
     console.log("global clashes: " + JSON.stringify(clash))
   } else {
     // what the scripts gave to the window: a property that a new, empty
@@ -483,6 +528,7 @@ function key(k, type) {
     )
     // the names of the page's own script are not Doom.js's
     var pageOwn = pageNames()
+    // eslint-disable-next-line
     console.log(
       "globals given to the page by Doom.js: " +
         JSON.stringify(
@@ -507,6 +553,7 @@ function key(k, type) {
       selector: "#wadfile-input",
     })
     await send("DOM.setFileInputFiles", { nodeId: q.nodeId, files: opts.wads })
+    // eslint-disable-next-line
     console.log("file set")
   }
 
@@ -567,38 +614,54 @@ function key(k, type) {
     !steps.some(function (st) {
       return "files" in st
     })
-  )
+  ) {
     await chooseFiles()
+  }
   for (var s = 0; s < steps.length; s++) {
     var st = steps[s]
-    if (st.files) await chooseFiles()
-    if (st.nextFile)
+    if (st.files) {
+      await chooseFiles()
+    }
+    if (st.nextFile) {
       nextFile = path.isAbsolute(st.nextFile)
         ? st.nextFile
         : fs.existsSync(path.join(downloads, st.nextFile))
           ? path.join(downloads, st.nextFile)
           : path.resolve(st.nextFile)
-    if (st.downloaded) await waitDownload(st.downloaded)
-    if (st.wait) await sleep(st.wait)
-    if (st.shot) await shot(st.shot)
+    }
+    if (st.downloaded) {
+      await waitDownload(st.downloaded)
+    }
+    if (st.wait) {
+      await sleep(st.wait)
+    }
+    if (st.shot) {
+      await shot(st.shot)
+    }
     if (st.press) {
       await key(st.press, "keyDown")
       await sleep(60)
       await key(st.press, "keyUp")
     }
-    if (st.down) await key(st.down, "keyDown")
-    if (st.up) await key(st.up, "keyUp")
+    if (st.down) {
+      await key(st.down, "keyDown")
+    }
+    if (st.up) {
+      await key(st.up, "keyUp")
+    }
     if (st.clickOn) {
       var d = await send("DOM.getDocument", {})
       var el = await send("DOM.querySelector", {
         nodeId: d.root.nodeId,
         selector: st.clickOn,
       })
-      if (!el.nodeId) throw new Error("clickOn: nothing matches " + st.clickOn)
+      if (!el.nodeId) {
+        throw new Error("clickOn: nothing matches " + st.clickOn)
+      }
       var quad = (await send("DOM.getBoxModel", { nodeId: el.nodeId })).model.content
       st.click = [(quad[0] + quad[4]) / 2, (quad[1] + quad[5]) / 2]
     }
-    if (st.click)
+    if (st.click) {
       await send("Input.dispatchMouseEvent", {
         type: "mousePressed",
         x: st.click[0],
@@ -614,27 +677,38 @@ function key(k, type) {
           clickCount: 1,
         })
       })
-    if (st.eval) console.log("eval: " + JSON.stringify(await evaluate(st.eval)))
+    }
+    if (st.eval) {
+      // eslint-disable-next-line
+      console.log("eval: " + JSON.stringify(await evaluate(st.eval)))
+    }
     if (st.reload) {
       var l2 = new Promise(function (r) {
         listeners.push(function (m) {
-          if (m.method === "Page.loadEventFired") r()
+          if (m.method === "Page.loadEventFired") {
+            r()
+          }
         })
       })
       await send("Page.reload", {})
       await l2
+      // eslint-disable-next-line
       console.log("reloaded")
     }
   }
+  // eslint-disable-next-line
   console.log("---- console (" + log.length + " entries) ----")
   log.forEach(function (l) {
+    // eslint-disable-next-line
     console.log(l)
   })
   ws.close()
   finish(0)
 })().catch(function (e) {
+  // eslint-disable-next-line
   console.log("driver error: " + e.stack)
   log.forEach(function (l) {
+    // eslint-disable-next-line
     console.log(l)
   })
   finish(1)

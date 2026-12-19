@@ -13,11 +13,12 @@
 //   node tools/render-stress.js freedoom2.wad commercial "[[1,1],[1,2]]"
 // (with commercial, the episode is 1 and the second number is the map)
 "use strict"
-var fs = require("fs"),
-  vm = require("vm"),
-  path = require("path")
+var fs = require("fs")
+var vm = require("vm")
+var path = require("path")
 var proj = path.resolve(__dirname, "..")
 if (!process.argv[2]) {
+  // eslint-disable-next-line
   console.log(
     "usage: node tools/render-stress.js FILE.wad [gamemode] [maps] (see the top of this file)"
   )
@@ -32,8 +33,9 @@ var ctx = {
 ctx.window = ctx
 vm.createContext(ctx)
 order.forEach(function (s) {
-  if (fs.existsSync(path.join(proj, s)))
+  if (fs.existsSync(path.join(proj, s))) {
     vm.runInContext(doomsource.read(s), ctx, { filename: s })
+  }
 })
 ctx.wadbytes = new Uint8Array(fs.readFileSync(process.argv[2]))
 function run(code) {
@@ -49,13 +51,13 @@ run(
     "; V_Init(); screenblocks = 11; detailLevel = 0; R_Init(); P_Init(); HU_Init(); ST_Init(); D_CheckNetGame(); playeringame[0] = true; consoleplayer = displayplayer = 0;"
 )
 var maps = JSON.parse(process.argv[4] || "[[1,1]]")
-var frames = 0,
-  t0 = Date.now(),
-  errors = 0,
-  maxvp = 0,
-  maxds = 0,
-  maxvs = 0,
-  maxop = 0
+var frames = 0
+var t0 = Date.now()
+var errors = 0
+var maxvp = 0
+var maxds = 0
+var maxvs = 0
+var maxop = 0
 maps.forEach(function (em) {
   try {
     run(
@@ -66,6 +68,7 @@ maps.forEach(function (em) {
         "); gamestate = GS_LEVEL; for (var k = 0; k < 3; k++) P_Ticker();"
     )
   } catch (e) {
+    // eslint-disable-next-line
     console.log("map", em, "setup error", e.message)
     return
   }
@@ -78,7 +81,7 @@ maps.forEach(function (em) {
         detail +
         "); R_ExecuteSetViewSize();"
     )
-    for (var i = 0; i < n; i += 7) {
+    for (var i = 0; i < n; i = i + 7) {
       try {
         run(
           "(function(){ var ss = subsectors[" +
@@ -100,11 +103,12 @@ maps.forEach(function (em) {
           maxds = Math.max(maxds, st[1])
           maxvs = Math.max(maxvs, st[2])
           maxop = Math.max(maxop, st[3])
-          frames++
+          frames = frames + 1
         }
       } catch (e) {
-        errors++
-        if (errors < 10)
+        errors = errors + 1
+        if (errors < 10) {
+          // eslint-disable-next-line
           console.log(
             "map",
             em,
@@ -114,10 +118,12 @@ maps.forEach(function (em) {
             detail,
             e.stack.split("\n").slice(0, 4).join(" | ")
           )
+        }
       }
     }
   }
 })
+// eslint-disable-next-line
 console.log(
   "frames",
   frames,

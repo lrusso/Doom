@@ -4,7 +4,7 @@
 // file), so that a page only gets its five functions from it (embedDoom,
 // requestEmulatorFullscreenDoom...). The tools need the names inside
 // (D_DoomMain, gametic, players...): unwrap() blanks the two lines of that
-// function, ";(function () {" near the top and the last "})();". Run as a
+// function, ";(function () {" near the top and the last "})()". Run as a
 // script, the code then declares its names as globals of the context, as
 // it did before it had the wrapper. Every other line stays where it is, so
 // the line numbers of errors are those of Doom.js.
@@ -20,14 +20,14 @@ var path = require("path")
 
 var PROJECT = path.resolve(__dirname, "..")
 var OPEN = ";(function () {"
-var CLOSE = "})();"
+var CLOSE = "})()"
 
 // The src of the <script> elements of Doom.htm, in order (today only
 // Doom.js; the inline script of the page is not run by the tools).
 function scripts(project) {
   var html = fs.readFileSync(path.join(project || PROJECT, "Doom.htm"), "utf8")
   var order = []
-  html.replace(/<script[^>]*\bsrc="([^"]+)"[^>]*>/g, function (m, src) {
+  html.replace(/<script[^>]*\bsrc="([^"]+)"[^>]*>/g, function (_m, src) {
     order.push(src)
   })
   return order
@@ -38,7 +38,7 @@ function scripts(project) {
 function inline(project) {
   var html = fs.readFileSync(path.join(project || PROJECT, "Doom.htm"), "utf8")
   var order = []
-  html.replace(/<script>([\s\S]*?)<\/script>/g, function (m, code) {
+  html.replace(/<script>([\s\S]*?)<\/script>/g, function (_m, code) {
     order.push(code)
   })
   return order
@@ -49,14 +49,16 @@ function wrapperLines(code) {
   var lines = code.split("\n")
   var open = lines.indexOf(OPEN)
   var close = lines.lastIndexOf(CLOSE)
-  if (open < 0 || close <= open) return null
+  if (open < 0 || close <= open) {
+    return null
+  }
   return { open: open, close: close }
 }
 
 function unwrap(code, name) {
   var w = wrapperLines(code)
   var lines
-  if (!w)
+  if (!w) {
     throw new Error(
       (name || "Doom.js") +
         ': the lines "' +
@@ -65,6 +67,7 @@ function unwrap(code, name) {
         CLOSE +
         '" of the function that holds the code were not found'
     )
+  }
   lines = code.split("\n")
   lines[w.open] = ""
   lines[w.close] = ""

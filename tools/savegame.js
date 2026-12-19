@@ -35,7 +35,6 @@ var fs = require("fs")
 var path = require("path")
 var vm = require("vm")
 
-var PROJECT = path.resolve(__dirname, "..")
 var L = {
   sizes: {
     player_t: 280,
@@ -200,12 +199,21 @@ var opts = {
 }
 var argv = process.argv.slice(2)
 for (var i = 0; i < argv.length; i++) {
-  if (argv[i] === "--wad") opts.wad = argv[++i]
-  else if (argv[i] === "--demo") opts.demo = argv[++i]
-  else if (argv[i] === "--tics") opts.tics = argv[++i].split(",").map(Number)
-  else if (argv[i] === "--specials") opts.specials = true
+  if (argv[i] === "--wad") {
+    i = i + 1
+    opts.wad = argv[i]
+  } else if (argv[i] === "--demo") {
+    i = i + 1
+    opts.demo = argv[i]
+  } else if (argv[i] === "--tics") {
+    i = i + 1
+    opts.tics = argv[i].split(",").map(Number)
+  } else if (argv[i] === "--specials") {
+    opts.specials = true
+  }
 }
 if (!opts.wad) {
+  // eslint-disable-next-line
   console.log(
     "usage: node tools/savegame.js --wad FILE [--demo demo1] [--tics 300,900] [--specials]"
   )
@@ -219,9 +227,11 @@ var ctx = {
   console: {
     log: function () {},
     warn: function () {
+      // eslint-disable-next-line
       console.log("[warn]", [].join.call(arguments, " "))
     },
     error: function () {
+      // eslint-disable-next-line
       console.log("[error]", [].join.call(arguments, " "))
     },
   },
@@ -274,8 +284,11 @@ run("D_DoomMain()")
 
 var errors = 0
 function bad(msg) {
-  errors++
-  if (errors < 40) console.log("  MISMATCH " + msg)
+  errors = errors + 1
+  if (errors < 40) {
+    // eslint-disable-next-line
+    console.log("  MISMATCH " + msg)
+  }
 }
 
 function i32(b, o) {
@@ -286,7 +299,9 @@ function i16(b, o) {
   return v >= 0x8000 ? v - 0x10000 : v
 }
 function eq(what, got, want) {
-  if (got !== want) bad(what + ": file " + got + ", game " + want)
+  if (got !== want) {
+    bad(what + ": file " + got + ", game " + want)
+  }
 }
 
 function checkSave(bytes) {
@@ -309,13 +324,15 @@ function checkSave(bytes) {
   eq("skill", bytes[p], G("gameskill"))
   eq("episode", bytes[p + 1], G("gameepisode"))
   eq("map", bytes[p + 2], G("gamemap"))
-  p += 3 + 4 + 3
-  var O,
-    b = bytes
+  p = p + (3 + 4 + 3)
+  var O
+  var b = bytes
   // players
   for (var pi = 0; pi < 4; pi++) {
-    if (!G("playeringame[" + pi + "]")) continue
-    p += (4 - (p & 3)) & 3
+    if (!G("playeringame[" + pi + "]")) {
+      continue
+    }
+    p = p + ((4 - (p & 3)) & 3)
     O = L.off.player_t
     ctx.__pl = G("players[" + pi + "]")
     var pl = ctx.__pl
@@ -352,79 +369,93 @@ function checkSave(bytes) {
       eq("player." + f, i32(b, p + O[f]), pl[f] ? 1 : 0)
     })
     var k
-    for (k = 0; k < 6; k++)
+    for (k = 0; k < 6; k++) {
       eq("powers" + k, i32(b, p + O.powers + 4 * k), pl.powers[k])
-    for (k = 0; k < 6; k++)
+    }
+    for (k = 0; k < 6; k++) {
       eq("cards" + k, i32(b, p + O.cards + 4 * k), pl.cards[k] ? 1 : 0)
-    for (k = 0; k < 4; k++) eq("frags" + k, i32(b, p + O.frags + 4 * k), pl.frags[k])
-    for (k = 0; k < 9; k++)
+    }
+    for (k = 0; k < 4; k++) {
+      eq("frags" + k, i32(b, p + O.frags + 4 * k), pl.frags[k])
+    }
+    for (k = 0; k < 9; k++) {
       eq(
         "weaponowned" + k,
         i32(b, p + O.weaponowned + 4 * k),
         pl.weaponowned[k] ? 1 : 0
       )
-    for (k = 0; k < 4; k++) eq("ammo" + k, i32(b, p + O.ammo + 4 * k), pl.ammo[k])
-    for (k = 0; k < 4; k++)
+    }
+    for (k = 0; k < 4; k++) {
+      eq("ammo" + k, i32(b, p + O.ammo + 4 * k), pl.ammo[k])
+    }
+    for (k = 0; k < 4; k++) {
       eq("maxammo" + k, i32(b, p + O.maxammo + 4 * k), pl.maxammo[k])
+    }
     eq("message", i32(b, p + O.message), 0)
     eq("attacker", i32(b, p + O.attacker), 0)
     for (k = 0; k < 2; k++) {
-      var ps = pl.psprites[k],
-        q = p + O.psprites + 16 * k
+      var ps = pl.psprites[k]
+      var q = p + O.psprites + 16 * k
       eq("psp.state", i32(b, q), ps.state ? ps.state.index : 0)
       eq("psp.tics", i32(b, q + 4), ps.tics)
       eq("psp.sx", i32(b, q + 8), ps.sx)
       eq("psp.sy", i32(b, q + 12), ps.sy)
     }
-    p += L.sizes.player_t
+    p = p + L.sizes.player_t
   }
   // world
-  var numsectors = G("numsectors"),
-    numlines = G("numlines")
-  var sectors = G("sectors"),
-    lines = G("lines"),
-    sides = G("sides")
+  var numsectors = G("numsectors")
+  var numlines = G("numlines")
+  var sectors = G("sectors")
+  var lines = G("lines")
+  var sides = G("sides")
   for (var s = 0; s < numsectors; s++) {
     var sec = sectors[s]
     eq("sector.floor", i16(b, p), sec.floorheight >> 16)
     eq("sector.light", i16(b, p + 8), sec.lightlevel)
-    p += 14
+    p = p + 14
   }
   for (var li = 0; li < numlines; li++) {
     var ln = lines[li]
     eq("line.special", i16(b, p + 2), ln.special)
-    p += 6
-    for (var j = 0; j < 2; j++)
+    p = p + 6
+    for (var j = 0; j < 2; j++) {
       if (ln.sidenum[j] !== -1) {
         eq("side.toptexture", i16(b, p + 4), sides[ln.sidenum[j]].toptexture)
-        p += 10
+        p = p + 10
       }
+    }
   }
   // thinkers
-  var cap = G("thinkercap"),
-    Mobj = G("P_MobjThinker")
+  var cap = G("thinkercap")
+  var Mobj = G("P_MobjThinker")
   var th = cap.next
   function nextMobj() {
-    while (th !== cap && th.func !== Mobj) th = th.next
+    while (th !== cap && th.func !== Mobj) {
+      th = th.next
+    }
     var r = th
     th = th.next
     return r
   }
   for (;;) {
-    var tc = b[p++]
-    if (tc === 0) break
+    var tc = b[p]
+    p = p + 1
+    if (tc === 0) {
+      break
+    }
     if (tc !== 1) {
       bad("thinker class " + tc)
       return
     }
-    p += (4 - (p & 3)) & 3
+    p = p + ((4 - (p & 3)) & 3)
     O = L.off.mobj_t
     var mo = nextMobj()
     if (mo === cap) {
       bad("more mobjs in the file than in the game")
       return
     }
-    counts.mobj++
+    counts.mobj = counts.mobj + 1
     eq("mobj.prev", i32(b, p), 0)
     eq("mobj.next", i32(b, p + 4), 0)
     eq("mobj.function", i32(b, p + 8), 1)
@@ -477,9 +508,11 @@ function checkSave(bytes) {
       eq("spawnpoint." + f, i16(b, p + O.spawnpoint + 2 * n), mo.spawnpoint[f])
     })
     eq("mobj pad", b[p + 150] | b[p + 151], 0)
-    p += L.sizes.mobj_t
+    p = p + L.sizes.mobj_t
   }
-  if (nextMobj() !== cap) bad("fewer mobjs in the file than in the game")
+  if (nextMobj() !== cap) {
+    bad("fewer mobjs in the file than in the game")
+  }
   // specials
   var NAMES = ["ceiling", "door", "floor", "plat", "flash", "strobe", "glow"]
   var STRUCT = [
@@ -534,21 +567,28 @@ function checkSave(bytes) {
       var t = th
       th = th.next
       if (t.func === null) {
-        if (activeceilings.indexOf(t) >= 0) return t
+        if (activeceilings.indexOf(t) >= 0) {
+          return t
+        }
         continue
       }
-      if (FUNCS.indexOf(t.func) >= 0) return t
+      if (FUNCS.indexOf(t.func) >= 0) {
+        return t
+      }
     }
     return cap
   }
   for (;;) {
-    var tcs = b[p++]
-    if (tcs === 7) break
+    var tcs = b[p]
+    p = p + 1
+    if (tcs === 7) {
+      break
+    }
     if (tcs > 6) {
       bad("special class " + tcs)
       return
     }
-    p += (4 - (p & 3)) & 3
+    p = p + ((4 - (p & 3)) & 3)
     var st = STRUCT[tcs]
     O = L.off[st]
     var sp = nextSpecial()
@@ -556,9 +596,10 @@ function checkSave(bytes) {
       bad("more specials in the file")
       return
     }
-    counts[NAMES[tcs]]++
-    if (sp.func !== null && sp.func !== FUNCS[tcs])
+    counts[NAMES[tcs]] = counts[NAMES[tcs]] + 1
+    if (sp.func !== null && sp.func !== FUNCS[tcs]) {
       bad("special order: file " + NAMES[tcs])
+    }
     eq(st + ".prev", i32(b, p), 0)
     eq(st + ".next", i32(b, p + 4), 0)
     eq(st + ".function", i32(b, p + 8), sp.func === null ? 0 : 1)
@@ -566,15 +607,18 @@ function checkSave(bytes) {
     FIELDS[st].forEach(function (f) {
       eq(st + "." + f, i32(b, p + O[f]), sp[f])
     })
-    if (O.crush !== undefined)
+    if (O.crush !== undefined) {
       eq(st + ".crush", i32(b, p + O.crush), sp.crush ? 1 : 0)
+    }
     if (st === "floormove_t") {
       eq("floor.texture", i16(b, p + O.texture), sp.texture)
       eq("floor pad", b[p + 34] | b[p + 35], 0)
     }
-    p += L.sizes[st]
+    p = p + L.sizes[st]
   }
-  if (nextSpecial() !== cap) bad("fewer specials in the file")
+  if (nextSpecial() !== cap) {
+    bad("fewer specials in the file")
+  }
   eq("end marker", b[p], 0x1d)
   eq("length", bytes.length, p + 1)
   return counts
@@ -582,11 +626,13 @@ function checkSave(bytes) {
 
 var saved = null
 for (var frame = 0; frame < 20000; frame++) {
-  fakeNow += 1000 / 35
+  fakeNow = fakeNow + 1000 / 35
   try {
     run("I_RunFrame()")
   } catch (e) {
-    if (e && e.name === "DoomQuit") break // the demo ended
+    if (e && e.name === "DoomQuit") {
+      break
+    } // the demo ended
     throw e
   }
   var tic = G("gametic")
@@ -594,6 +640,7 @@ for (var frame = 0; frame < 20000; frame++) {
     saveTics.splice(saveTics.indexOf(tic), 1)
     if (opts.specials && !ctx.__made) {
       ctx.__made = true
+      // eslint-disable-next-line
       console.log(
         "  made: " +
           run(
@@ -614,12 +661,13 @@ for (var frame = 0; frame < 20000; frame++) {
     )
     var bytes = ctx.__dl.bytes
     var counts = checkSave(bytes)
+    // eslint-disable-next-line
     console.log(
       "tic " +
         tic +
         " (" +
-        [0, 1, 2, 3].filter(function (i) {
-          return G("playeringame[" + i + "]")
+        [0, 1, 2, 3].filter(function (pn) {
+          return G("playeringame[" + pn + "]")
         }).length +
         " players, E" +
         G("gameepisode") +
@@ -631,12 +679,17 @@ for (var frame = 0; frame < 20000; frame++) {
         JSON.stringify(counts)
     )
     saved = bytes
-    if (!saveTics.length) break
+    if (!saveTics.length) {
+      break
+    }
   }
-  if (!G("i_looprunning")) break
+  if (!G("i_looprunning")) {
+    break
+  }
 }
 
 if (saved === null) {
+  // eslint-disable-next-line
   console.log("no save made: the demo ended or was not on a level at those tics")
   process.exit(1)
 }
@@ -649,59 +702,80 @@ run(
 )
 run("__dl = null; savedescription = 'TEST'; G_DoSaveGame();")
 var again = ctx.__dl.bytes
-var O = L.off.mobj_t,
-  diffs = {}
-if (again.length !== saved.length)
+var O = L.off.mobj_t
+var diffs = {}
+if (again.length !== saved.length) {
   bad("round trip length " + again.length + " vs " + saved.length)
-else {
+} else {
   // find the mobj records to name the differing fields
   var names = {}
   Object.keys(O).forEach(function (f) {
     names[O[f]] = f
   })
-  for (var i = 0; i < saved.length; i++)
+  for (var i = 0; i < saved.length; i++) {
     if (saved[i] !== again[i]) {
       diffs[i] = true
     }
+  }
   var n = Object.keys(diffs).length
+  // eslint-disable-next-line
   console.log("round trip: " + n + " bytes differ")
   checkSave(again) // the loaded game must be what the file says
   // after a load, every byte must be the same except floorz/ceilingz
   var p = 50
-  for (var pi = 0; pi < 4; pi++)
+  for (var pi = 0; pi < 4; pi++) {
     if (G("playeringame[" + pi + "]")) {
-      p += (4 - (p & 3)) & 3
-      p += 280
+      p = p + ((4 - (p & 3)) & 3)
+      p = p + 280
     }
-  p += G("numsectors") * 14
+  }
+  p = p + G("numsectors") * 14
   for (var li = 0; li < G("numlines"); li++) {
-    p += 6
+    p = p + 6
     var ln = G("lines")[li]
-    if (ln.sidenum[0] !== -1) p += 10
-    if (ln.sidenum[1] !== -1) p += 10
+    if (ln.sidenum[0] !== -1) {
+      p = p + 10
+    }
+    if (ln.sidenum[1] !== -1) {
+      p = p + 10
+    }
   }
   var fieldDiffs = {}
   for (;;) {
-    if (saved[p++] !== 1) break
-    p += (4 - (p & 3)) & 3
-    for (var k = 0; k < 156; k += 1)
+    var marker = saved[p]
+    p = p + 1
+    if (marker !== 1) {
+      break
+    }
+    p = p + ((4 - (p & 3)) & 3)
+    for (var k = 0; k < 156; k = k + 1) {
       if (diffs[p + k]) {
         var off = k - (k & 3)
-        if (k >= 140 && k < 150) off = 140 + ((k - 140) & ~1)
+        if (k >= 140 && k < 150) {
+          off = 140 + ((k - 140) & ~1)
+        }
         var nm = names[off] || "+" + off
         fieldDiffs[nm] = (fieldDiffs[nm] || 0) + 1
         delete diffs[p + k]
       }
-    p += 156
+    }
+    p = p + 156
   }
+  // eslint-disable-next-line
   console.log("  mobj bytes that differ, by field: " + JSON.stringify(fieldDiffs))
   var rest = Object.keys(diffs).length
+  // eslint-disable-next-line
   console.log("  other bytes that differ: " + rest)
   Object.keys(fieldDiffs).forEach(function (f) {
-    if (f !== "floorz" && f !== "ceilingz") bad("round trip changed mobj." + f)
+    if (f !== "floorz" && f !== "ceilingz") {
+      bad("round trip changed mobj." + f)
+    }
   })
-  if (rest) bad("round trip changed " + rest + " other bytes")
+  if (rest) {
+    bad("round trip changed " + rest + " other bytes")
+  }
 }
+// eslint-disable-next-line
 console.log(
   errors
     ? "FAILED: " + errors + " mismatches"

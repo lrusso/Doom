@@ -60,34 +60,65 @@ for (var i = 0; i < argv.length; i++) {
   if (a === "--") {
     opts.args = argv.slice(i + 1)
     break
-  } else if (a === "--wad") opts.wad = argv[++i]
-  else if (a === "--pwad") opts.pwads.push(argv[++i])
-  else if (a === "--frames") opts.frames = parseInt(argv[++i], 10)
-  else if (a === "--shots") opts.shots = argv[++i].split(",").map(Number)
-  else if (a === "--every") opts.every = parseInt(argv[++i], 10)
-  else if (a === "--out") opts.out = argv[++i]
-  else if (a === "--keys") opts.keys = argv[++i].split(",")
-  else if (a === "--trace") opts.trace = true
-  else if (a === "--quiet") opts.quiet = true
-  else if (a === "--hz") opts.hz = Number(argv[++i])
-  else if (a === "--dtrace") opts.dtrace = argv[++i]
-  else if (a === "--dframes") opts.dframes = argv[++i].split("-").map(Number)
-  else if (a === "--eval") (opts.evals = opts.evals || []).push(argv[++i])
+  } else if (a === "--wad") {
+    i = i + 1
+    opts.wad = argv[i]
+  } else if (a === "--pwad") {
+    i = i + 1
+    opts.pwads.push(argv[i])
+  } else if (a === "--frames") {
+    i = i + 1
+    opts.frames = parseInt(argv[i], 10)
+  } else if (a === "--shots") {
+    i = i + 1
+    opts.shots = argv[i].split(",").map(Number)
+  } else if (a === "--every") {
+    i = i + 1
+    opts.every = parseInt(argv[i], 10)
+  } else if (a === "--out") {
+    i = i + 1
+    opts.out = argv[i]
+  } else if (a === "--keys") {
+    i = i + 1
+    opts.keys = argv[i].split(",")
+  } else if (a === "--trace") {
+    opts.trace = true
+  } else if (a === "--quiet") {
+    opts.quiet = true
+  } else if (a === "--hz") {
+    i = i + 1
+    opts.hz = Number(argv[i])
+  } else if (a === "--dtrace") {
+    i = i + 1
+    opts.dtrace = argv[i]
+  } else if (a === "--dframes") {
+    i = i + 1
+    opts.dframes = argv[i].split("-").map(Number)
+  } else if (a === "--eval") {
+    i = i + 1
+    opts.evals = opts.evals || []
+    opts.evals.push(argv[i])
+  }
 }
 if (!opts.wad) {
+  // eslint-disable-next-line
   console.log(
     "usage: node tools/headless.js --wad FILE [options] [-- doom args...] (see the top of this file)"
   )
   process.exit(2)
 }
-if (!fs.existsSync(opts.out)) fs.mkdirSync(opts.out, { recursive: true })
+if (!fs.existsSync(opts.out)) {
+  fs.mkdirSync(opts.out, { recursive: true })
+}
 
 // ---------------------------------------------------------------- context
 var fakeNow = 0
 var ctx = {
   console: {
     log: function () {
-      if (!opts.quiet) process.stdout.write([].join.call(arguments, " ") + "\n")
+      if (!opts.quiet) {
+        process.stdout.write([].join.call(arguments, " ") + "\n")
+      }
     },
     warn: function () {
       process.stdout.write("[warn] " + [].join.call(arguments, " ") + "\n")
@@ -141,6 +172,7 @@ var doomsource = require("./doomsource.js")
 doomsource.scripts().forEach(function (src) {
   var file = path.join(PROJECT, src)
   if (!fs.existsSync(file)) {
+    // eslint-disable-next-line
     console.log("MISSING " + src)
     process.exit(2)
   }
@@ -156,11 +188,13 @@ function run(code) {
 
 // ---------------------------------------------------------------- PNG
 function crc32(buf) {
-  var c,
-    crc = 0xffffffff
+  var c
+  var crc = 0xffffffff
   for (var n = 0; n < buf.length; n++) {
     c = (crc ^ buf[n]) & 0xff
-    for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1
+    for (var k = 0; k < 8; k++) {
+      c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1
+    }
     crc = (crc >>> 8) ^ c
   }
   return (crc ^ 0xffffffff) >>> 0
@@ -203,12 +237,13 @@ function savePNG(file, w, h, rgba) {
     ])
   )
 }
-var lastFrame = null
 function screenshot(name) {
   var scr = G("screens[0]")
   var pal = G("i_palette")
   var out = new Uint32Array(320 * 200)
-  for (var i = 0; i < 320 * 200; i++) out[i] = pal[scr[i]]
+  for (var j = 0; j < 320 * 200; j++) {
+    out[j] = pal[scr[j]]
+  }
   var file = path.join(opts.out, name + ".png")
   savePNG(file, 320, 200, out)
   return file
@@ -301,10 +336,12 @@ var result = "ok"
 try {
   run("D_DoomMain()")
 } catch (e) {
+  // eslint-disable-next-line
   console.log("D_DoomMain threw: " + (e && e.stack ? e.stack : e))
   process.exit(1)
 }
 if (!G("i_loopfunction")) {
+  // eslint-disable-next-line
   console.log("loop was not started")
   process.exit(1)
 }
@@ -319,7 +356,7 @@ opts.shots.forEach(function (t) {
 var lastShotTic = -1
 var frame
 for (frame = 0; frame < opts.frames; frame++) {
-  fakeNow += 1000 / opts.hz
+  fakeNow = fakeNow + 1000 / opts.hz
   var tic = G("gametic")
   keyEvents.forEach(function (k) {
     if (k.tic === frame) {
@@ -331,8 +368,10 @@ for (frame = 0; frame < opts.frames; frame++) {
     var c = ev.indexOf(":")
     if (parseInt(ev.substring(0, c), 10) === frame) {
       try {
+        // eslint-disable-next-line
         console.log("eval@" + frame + ": " + run(ev.substring(c + 1)))
       } catch (e) {
+        // eslint-disable-next-line
         console.log("eval@" + frame + " threw: " + e)
       }
     }
@@ -342,14 +381,17 @@ for (frame = 0; frame < opts.frames; frame++) {
   } catch (e) {
     var msg = e && e.message ? e.message : String(e)
     if (e && e.name === "DoomQuit") {
+      // eslint-disable-next-line
       console.log("loop stopped at frame " + frame + " (I_Quit)")
       break
     } else if (e && e.name === "DoomError") {
+      // eslint-disable-next-line
       console.log(
         "I_Error at frame " + frame + " gametic " + G("gametic") + ": " + msg
       )
       result = "I_Error: " + msg
     } else {
+      // eslint-disable-next-line
       console.log(
         "EXCEPTION at frame " +
           frame +
@@ -362,7 +404,8 @@ for (frame = 0; frame < opts.frames; frame++) {
     }
     break
   }
-  if (opts.dframes && frame >= opts.dframes[0] && frame <= opts.dframes[1])
+  if (opts.dframes && frame >= opts.dframes[0] && frame <= opts.dframes[1]) {
+    // eslint-disable-next-line
     console.log(
       run(
         "'frame " +
@@ -370,7 +413,9 @@ for (frame = 0; frame < opts.frames; frame++) {
           " now ' + I_GetTime() + ' gametic ' + gametic + ' maketic ' + maketic + ' state ' + gamestate + ' wipe ' + d_wipeinprogress + ' demo ' + demoplayback + ' page ' + pagetic + ' gametime ' + gametime"
       )
     )
+  }
   if (!G("i_looprunning")) {
+    // eslint-disable-next-line
     console.log("loop stopped at frame " + frame)
     break
   }
@@ -384,6 +429,7 @@ for (frame = 0; frame < opts.frames; frame++) {
   }
   if (opts.trace && tic % 35 === 0 && tic !== ctx.__lastTrace) {
     ctx.__lastTrace = tic
+    // eslint-disable-next-line
     console.log(
       run(
         "(function(){var p=players[consoleplayer];var m=p.mo;return 'tic '+gametic+' state '+gamestate+' demo '+demoplayback+(m?(' x '+(m.x>>16)+' y '+(m.y>>16)+' z '+(m.z>>16)+' ang '+((m.angle>>>0)/4294967296*360).toFixed(1)+' hp '+m.health):'')+' kills '+p.killcount;})()"
@@ -392,7 +438,10 @@ for (frame = 0; frame < opts.frames; frame++) {
   }
 }
 screenshot("final")
-if (opts.dtrace) fs.writeFileSync(opts.dtrace, ctx.__tlines.join("\n") + "\n")
+if (opts.dtrace) {
+  fs.writeFileSync(opts.dtrace, ctx.__tlines.join("\n") + "\n")
+}
+// eslint-disable-next-line
 console.log(
   "done: " +
     result +
@@ -406,7 +455,8 @@ console.log(
     ((Date.now() - t0) / 1000).toFixed(1) +
     "s"
 )
-if (opts.hz !== 35)
+if (opts.hz !== 35) {
+  // eslint-disable-next-line
   console.log(
     "at " +
       opts.hz +
@@ -418,3 +468,4 @@ if (opts.hz !== 35)
       ((ctx.__finishCount * 1000) / fakeNow).toFixed(2) +
       " drawn frames/s"
   )
+}

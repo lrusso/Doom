@@ -27,18 +27,22 @@ function compareTraces(refText, jsText) {
   var n = Math.min(a.length, b.length)
   for (var i = 0; i < n; i++) {
     if (a[i] !== b[i]) {
-      var fa = a[i].split(" "),
-        fb = b[i].split(" "),
-        diff = []
-      for (var k = 0; k < NAMES.length; k++)
-        if (fa[k] !== fb[k]) diff.push(NAMES[k] + " ref=" + fa[k] + " js=" + fb[k])
+      var fa = a[i].split(" ")
+      var fb = b[i].split(" ")
+      var diff = []
+      for (var k = 0; k < NAMES.length; k++) {
+        if (fa[k] !== fb[k]) {
+          diff.push(NAMES[k] + " ref=" + fa[k] + " js=" + fb[k])
+        }
+      }
       var text = "DESYNC at line " + (i + 1) + ": " + diff.join(", ")
-      for (var j = Math.max(0, i - 2); j <= Math.min(n - 1, i + 1); j++)
-        text += "\n  ref " + a[j] + "\n  js  " + b[j]
+      for (var j = Math.max(0, i - 2); j <= Math.min(n - 1, i + 1); j++) {
+        text = text + ("\n  ref " + a[j] + "\n  js  " + b[j])
+      }
       return { ok: false, text: text }
     }
   }
-  if (a.length !== b.length)
+  if (a.length !== b.length) {
     return {
       ok: false,
       text:
@@ -50,6 +54,7 @@ function compareTraces(refText, jsText) {
         n +
         " match)",
     }
+  }
   return { ok: true, text: "MATCH " + n + " tics" }
 }
 
@@ -57,6 +62,7 @@ module.exports = { compareTraces: compareTraces }
 
 if (require.main === module) {
   if (process.argv.length < 4) {
+    // eslint-disable-next-line
     console.log("usage: node tools/cmptrace.js reference.txt js.txt")
     process.exit(2)
   }
@@ -64,6 +70,7 @@ if (require.main === module) {
     fs.readFileSync(process.argv[2], "utf8"),
     fs.readFileSync(process.argv[3], "utf8")
   )
+  // eslint-disable-next-line
   console.log(r.text)
   process.exit(r.ok ? 0 : 1)
 }

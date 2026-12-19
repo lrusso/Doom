@@ -20,8 +20,9 @@ function stripToES5(global) {
       allowed[n] = true
     })
     Object.getOwnPropertyNames(obj).forEach(function (n) {
-      if (!allowed[n] && Object.getOwnPropertyDescriptor(obj, n).configurable)
+      if (!allowed[n] && Object.getOwnPropertyDescriptor(obj, n).configurable) {
         delete obj[n]
+      }
     })
   }
   ;(

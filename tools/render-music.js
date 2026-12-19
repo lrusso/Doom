@@ -13,9 +13,9 @@ var fs = require("fs")
 var vm = require("vm")
 var path = require("path")
 
-var PROJECT = path.join(__dirname, "..")
 var wadfile = process.argv[2]
 if (!wadfile) {
+  // eslint-disable-next-line
   console.log(
     "usage: node tools/render-music.js FILE.wad [LUMPNAME] [seconds] [out.wav]"
   )
@@ -53,11 +53,14 @@ ctx.W_InitMultipleFiles([
 
 vm.runInContext("music_createSynth(" + RATE + "); I_InitMusic();", ctx)
 var lump = ctx.W_CheckNumForName(lumpname)
-if (lump < 0) throw new Error("no lump " + lumpname)
+if (lump < 0) {
+  throw new Error("no lump " + lumpname)
+}
 var data = ctx.W_CacheLumpNum(lump)
 ctx.songdata = data
 var handle = vm.runInContext("I_RegisterSong(songdata)", ctx)
 var song = vm.runInContext("music_songs[" + handle + "]", ctx)
+// eslint-disable-next-line
 console.log(
   "format",
   String.fromCharCode(data[0], data[1], data[2]),
@@ -73,35 +76,41 @@ var total = Math.floor(seconds * RATE)
 var out = new Float32Array(total)
 var block = 4096
 var t0 = Date.now()
-for (var pos = 0; pos < total; pos += block)
+for (var pos = 0; pos < total; pos = pos + block) {
   ctx.I_RenderMusic(out, pos, Math.min(block, total - pos))
+}
 var ms = Date.now() - t0
 
 // --- stats
-var nan = 0,
-  clipped = 0,
-  peak = 0,
-  sum2 = 0,
-  silentblocks = 0,
-  blocks = 0
+var nan = 0
+var clipped = 0
+var peak = 0
+var sum2 = 0
 for (i = 0; i < total; i++) {
   var s = out[i]
   if (s !== s) {
-    nan++
+    nan = nan + 1
     continue
   }
-  if (Math.abs(s) >= 0.999) clipped++
-  if (Math.abs(s) > peak) peak = Math.abs(s)
-  sum2 += s * s
+  if (Math.abs(s) >= 0.999) {
+    clipped = clipped + 1
+  }
+  if (Math.abs(s) > peak) {
+    peak = Math.abs(s)
+  }
+  sum2 = sum2 + s * s
 }
 var rms = Math.sqrt(sum2 / total)
 // RMS per second, to see that the music keeps going
 var perSecond = []
 for (var sec = 0; sec + 1 <= seconds; sec++) {
   var a = 0
-  for (i = sec * RATE; i < (sec + 1) * RATE; i++) a += out[i] * out[i]
+  for (i = sec * RATE; i < (sec + 1) * RATE; i++) {
+    a = a + out[i] * out[i]
+  }
   perSecond.push(Math.sqrt(a / RATE).toFixed(3))
 }
+// eslint-disable-next-line
 console.log(
   "rendered",
   seconds,
@@ -109,6 +118,7 @@ console.log(
   ms,
   "ms (" + ((seconds * 1000) / ms).toFixed(1) + "x realtime)"
 )
+// eslint-disable-next-line
 console.log(
   "NaN:",
   nan,
@@ -120,6 +130,7 @@ console.log(
   rms.toFixed(4),
   "(" + ((20 * Math.log(rms)) / Math.LN10).toFixed(1) + " dBFS)"
 )
+// eslint-disable-next-line
 console.log("RMS per second:", perSecond.join(" "))
 
 // --- write a 16 bit mono WAV
@@ -137,10 +148,12 @@ wav.writeUInt16LE(2, 32)
 wav.writeUInt16LE(16, 34)
 wav.write("data", 36)
 wav.writeUInt32LE(total * 2, 40)
-for (i = 0; i < total; i++)
+for (i = 0; i < total; i++) {
   wav.writeInt16LE(
     Math.max(-32768, Math.min(32767, Math.round(out[i] * 32767))),
     44 + i * 2
   )
+}
 fs.writeFileSync(outfile, wav)
+// eslint-disable-next-line
 console.log("wrote", outfile)

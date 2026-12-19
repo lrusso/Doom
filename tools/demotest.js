@@ -12,28 +12,38 @@
 //   --render  also run the renderer of the port (slower, the result must not change)
 //   --keep    write the traces to DIR instead of a temporary folder
 "use strict"
-var fs = require("fs"),
-  path = require("path"),
-  os = require("os"),
-  cp = require("child_process")
+var fs = require("fs")
+var path = require("path")
+var os = require("os")
+var cp = require("child_process")
 var compareTraces = require("./cmptrace.js").compareTraces
 
 var REFDOOM = path.join(__dirname, "refdoom", "build", "refdoom")
 var opts = { wad: null, demos: null, render: false, keep: null }
 var argv = process.argv.slice(2)
 for (var i = 0; i < argv.length; i++) {
-  if (argv[i] === "--wad") opts.wad = path.resolve(argv[++i])
-  else if (argv[i] === "--demos") opts.demos = argv[++i].split(",")
-  else if (argv[i] === "--render") opts.render = true
-  else if (argv[i] === "--keep") opts.keep = path.resolve(argv[++i])
+  if (argv[i] === "--wad") {
+    i = i + 1
+    opts.wad = path.resolve(argv[i])
+  } else if (argv[i] === "--demos") {
+    i = i + 1
+    opts.demos = argv[i].split(",")
+  } else if (argv[i] === "--render") {
+    opts.render = true
+  } else if (argv[i] === "--keep") {
+    i = i + 1
+    opts.keep = path.resolve(argv[i])
+  }
 }
 if (!opts.wad) {
+  // eslint-disable-next-line
   console.log(
     "usage: node tools/demotest.js --wad FILE [--demos demo1,demo2] [--render] [--keep DIR]"
   )
   process.exit(2)
 }
 if (!fs.existsSync(REFDOOM)) {
+  // eslint-disable-next-line
   console.log(
     "The reference engine is not built. Run:\n  sh tools/refdoom/build.sh /path/to/DOOM/linuxdoom-1.10"
   )
@@ -42,16 +52,17 @@ if (!fs.existsSync(REFDOOM)) {
 
 // Lump names of the WAD.
 var wad = fs.readFileSync(opts.wad)
-var numlumps = wad.readInt32LE(4),
-  dirofs = wad.readInt32LE(8),
-  lumps = {}
-for (i = 0; i < numlumps; i++)
+var numlumps = wad.readInt32LE(4)
+var dirofs = wad.readInt32LE(8)
+var lumps = {}
+for (i = 0; i < numlumps; i++) {
   lumps[
     wad
       .toString("latin1", dirofs + i * 16 + 8, dirofs + i * 16 + 16)
       .replace(/\0.*$/, "")
       .toUpperCase()
   ] = true
+}
 
 // linuxdoom finds the IWAD by its file name. Give it the name of the same
 // game mode that the port picks (see IdentifyVersion in d_main.js).
@@ -73,11 +84,12 @@ var outdir = opts.keep || work
 fs.mkdirSync(outdir, { recursive: true })
 fs.symlinkSync(opts.wad, path.join(work, cname))
 
+// eslint-disable-next-line
 console.log(
   path.basename(opts.wad) + " (as " + cname + " for linuxdoom): " + demos.join(", ")
 )
-var failed = 0,
-  tics = 0
+var failed = 0
+var tics = 0
 demos.forEach(function (demo) {
   var base = path.join(
     outdir,
@@ -120,27 +132,35 @@ demos.forEach(function (demo) {
     "-timedemo",
     demo,
   ]
-  if (!opts.render) args.push("-nodraw")
+  if (!opts.render) {
+    args.push("-nodraw")
+  }
   var j = cp.spawnSync(process.execPath, args, { maxBuffer: 256 * 1024 * 1024 })
   if (!fs.existsSync(base + ".js.txt")) {
+    // eslint-disable-next-line
     console.log(
       "  " +
         demo +
         ": the port did not write a trace\n" +
         String(j.stdout).split("\n").slice(-10).join("\n")
     )
-    failed++
+    failed = failed + 1
     return
   }
 
   var r = compareTraces(ctrace, fs.readFileSync(base + ".js.txt", "utf8"))
+  // eslint-disable-next-line
   console.log("  " + demo + ": " + r.text)
-  if (r.ok) tics += ctrace.split("\n").length - 1
-  else failed++
+  if (r.ok) {
+    tics = tics + (ctrace.split("\n").length - 1)
+  } else {
+    failed = failed + 1
+  }
 })
 
 // the work folder only holds the link to the IWAD (and the traces without --keep)
 fs.rmSync(work, { recursive: true, force: true })
+// eslint-disable-next-line
 console.log(
   failed ? failed + " demo(s) out of sync" : "all demos in sync (" + tics + " tics)"
 )

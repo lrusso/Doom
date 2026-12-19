@@ -137,17 +137,22 @@
   //
 
   // Predefined with some OS.
+  // eslint-disable-next-line no-unused-vars
   var MAXCHAR = 0x7f
   var MAXSHORT = 0x7fff
 
   // Max pos 32-bit int.
   var MAXINT = 0x7fffffff
+  // eslint-disable-next-line no-unused-vars
   var MAXLONG = 0x7fffffff
+  // eslint-disable-next-line no-unused-vars
   var MINCHAR = -0x80
+  // eslint-disable-next-line no-unused-vars
   var MINSHORT = -0x8000
 
   // Max negative 32-bit integer.
   var MININT = -0x80000000
+  // eslint-disable-next-line no-unused-vars
   var MINLONG = -0x80000000
 
   //-----------------------------------------------------------------------------
@@ -176,11 +181,13 @@
   }
 
   // (unsigned short) cast
+  // eslint-disable-next-line no-unused-vars
   function uint16(x) {
     return x & 0xffff
   }
 
   // (unsigned) cast
+  // eslint-disable-next-line no-unused-vars
   function uint32(x) {
     return x >>> 0
   }
@@ -211,13 +218,17 @@
     var i
     var start = offset || 0
     var end = count === undefined ? array.length : start + count
-    for (i = start; i < end; i++) array[i] = value
+    for (i = start; i < end; i++) {
+      array[i] = value
+    }
   }
 
   // memcpy() for typed arrays and plain arrays.
   function memcpy(dest, destOffset, src, srcOffset, count) {
     var i
-    for (i = 0; i < count; i++) dest[destOffset + i] = src[srcOffset + i]
+    for (i = 0; i < count; i++) {
+      dest[destOffset + i] = src[srcOffset + i]
+    }
   }
 
   // Creates a JS array of "count" elements made by calling "make(i)".
@@ -225,7 +236,9 @@
   function makeArray(count, make) {
     var a = new Array(count)
     var i
-    for (i = 0; i < count; i++) a[i] = make(i)
+    for (i = 0; i < count; i++) {
+      a[i] = make(i)
+    }
     return a
   }
 
@@ -245,14 +258,18 @@
 
     return String(fmt).replace(
       /%([-0]*)(\d*)(?:\.(\d+))?([diuscxXf%])/g,
+      // eslint-disable-next-line no-unused-vars
       function (match, flags, width, precision, conv) {
         var value
         var text
         var pad
 
-        if (conv === "%") return "%"
+        if (conv === "%") {
+          return "%"
+        }
 
-        value = args[argi++]
+        value = args[argi]
+        argi = argi + 1
 
         switch (conv) {
           case "d":
@@ -281,23 +298,30 @@
             break
           default: // "s"
             text = value === null || value === undefined ? "(null)" : String(value)
-            if (precision !== undefined)
+            if (precision !== undefined) {
               text = text.substring(0, parseInt(precision, 10))
+            }
             break
         }
 
         width = width ? parseInt(width, 10) : 0
         if (text.length < width) {
           if (flags.indexOf("-") >= 0) {
-            while (text.length < width) text += " "
+            while (text.length < width) {
+              text = text + " "
+            }
           } else {
             pad = flags.indexOf("0") >= 0 && conv !== "s" ? "0" : " "
             if (pad === "0" && text.charAt(0) === "-") {
               text = text.substring(1)
-              while (text.length < width - 1) text = "0" + text
+              while (text.length < width - 1) {
+                text = "0" + text
+              }
               text = "-" + text
             } else {
-              while (text.length < width) text = pad + text
+              while (text.length < width) {
+                text = pad + text
+              }
             }
           }
         }
@@ -308,6 +332,7 @@
 
   // printf: formats like sprintf and sends the text to the platform layer
   // (the browser console and the startup log, see i_system.js).
+  // eslint-disable-next-line no-unused-vars
   function printf(fmt) {
     I_Printf(sprintf.apply(null, arguments))
   }
@@ -365,8 +390,10 @@
     var c
     for (i = 0; i < length; i++) {
       c = data[offset + i]
-      if (c === 0) break
-      s += String.fromCharCode(c)
+      if (c === 0) {
+        break
+      }
+      s = s + String.fromCharCode(c)
     }
     return s
   }
@@ -434,7 +461,9 @@
   // FixedDiv, C version.
   //
   function FixedDiv(a, b) {
-    if (abs32(a) >> 14 >= abs32(b)) return (a ^ b) < 0 ? MININT : MAXINT
+    if (abs32(a) >> 14 >= abs32(b)) {
+      return (a ^ b) < 0 ? MININT : MAXINT
+    }
     return FixedDiv2(a, b)
   }
 
@@ -443,7 +472,9 @@
 
     c = (a / b) * FRACUNIT
 
-    if (c >= 2147483648.0 || c < -2147483648.0) I_Error("FixedDiv: divide by zero")
+    if (c >= 2147483648.0 || c < -2147483648.0) {
+      I_Error("FixedDiv: divide by zero")
+    }
 
     // (fixed_t) c truncates toward zero, like "| 0".
     return c | 0
@@ -480,6 +511,7 @@
   //
   //-----------------------------------------------------------------------------
 
+  // eslint-disable-next-line no-unused-vars
   var PI = 3.141592657
 
   var FINEANGLES = 8192
@@ -514,7 +546,9 @@
     num = num >>> 0
     den = den >>> 0
 
-    if (den < 512) return SLOPERANGE
+    if (den < 512) {
+      return SLOPERANGE
+    }
 
     ans = (((num << 3) >>> 0) / (den >>> 8)) >>> 0
 
@@ -1901,7 +1935,9 @@
   // (FINEANGLES/2 entries, declared before it in tables.c).
   //
   function FineSine(i) {
-    if (i >= 0) return finesine[i]
+    if (i >= 0) {
+      return finesine[i]
+    }
     return finetangent[FINEANGLES / 2 + i]
   }
 
@@ -1913,7 +1949,9 @@
   // (declared after it in tables.c).
   //
   function FineTangent(i) {
-    if (i < FINEANGLES / 2) return finetangent[i]
+    if (i < FINEANGLES / 2) {
+      return finetangent[i]
+    }
     return finesine[i - FINEANGLES / 2]
   }
 
@@ -2248,22 +2286,29 @@
   // Mission packs - might be useful for TC stuff?
   // (GameMission_t)
   var doom = 0 // DOOM 1
+  // eslint-disable-next-line no-unused-vars
   var doom2 = 1 // DOOM 2
+  // eslint-disable-next-line no-unused-vars
   var pack_tnt = 2 // TNT mission pack
+  // eslint-disable-next-line no-unused-vars
   var pack_plut = 3 // Plutonia pack
+  // eslint-disable-next-line no-unused-vars
   var none = 4
 
   // Identify language to use, software localization.
   // (Language_t)
   var english = 0
   var french = 1
+  // eslint-disable-next-line no-unused-vars
   var german = 2
+  // eslint-disable-next-line no-unused-vars
   var unknown = 3
 
   //
   // For resize of screen, at start of game.
   // It will not work dynamically, see visplanes.
   //
+  // eslint-disable-next-line no-unused-vars
   var BASE_WIDTH = 320
 
   // It is educational but futile to change this
@@ -2271,6 +2316,7 @@
   //  menues etc. is tied to the scale implied
   //  by the graphics.
   var SCREEN_MUL = 1
+  // eslint-disable-next-line no-unused-vars
   var INV_ASPECT_RATIO = 0.625 // 0.75, ideally
 
   var SCREENWIDTH = 320
@@ -2296,8 +2342,11 @@
   //
 
   // Skill flags.
+  // eslint-disable-next-line no-unused-vars
   var MTF_EASY = 1
+  // eslint-disable-next-line no-unused-vars
   var MTF_NORMAL = 2
+  // eslint-disable-next-line no-unused-vars
   var MTF_HARD = 4
 
   // Deaf monsters/do not react to sound.
@@ -2307,6 +2356,7 @@
   var sk_baby = 0
   var sk_easy = 1
   var sk_medium = 2
+  // eslint-disable-next-line no-unused-vars
   var sk_hard = 3
   var sk_nightmare = 4
 
@@ -2627,6 +2677,7 @@
 
   // Lump order in a map WAD: each map needs a couple of lumps
   // to provide a complete scene geometry description.
+  // eslint-disable-next-line no-unused-vars
   var ML_LABEL = 0 // A separator, name, ExMx or MAPxx
   var ML_THINGS = 1 // Monsters, items..
   var ML_LINEDEFS = 2 // LineDefs, from editing
@@ -2813,12 +2864,16 @@
   // PU - purge tags.
   // Tags < 100 are not overwritten until freed.
   var PU_STATIC = 1 // static entire execution time
+  // eslint-disable-next-line no-unused-vars
   var PU_SOUND = 2 // static while playing
   var PU_MUSIC = 3 // static while playing
+  // eslint-disable-next-line no-unused-vars
   var PU_DAVE = 4 // anything else Dave wants static
   var PU_LEVEL = 50 // static until level exited
+  // eslint-disable-next-line no-unused-vars
   var PU_LEVSPEC = 51 // a special thinker in a level
   // Tags >= 100 are purgable whenever needed.
+  // eslint-disable-next-line no-unused-vars
   var PU_PURGELEVEL = 100
   var PU_CACHE = 101
 
@@ -2858,7 +2913,9 @@
     // JS: strcasecmp in C; strupr (w_wad.js) changes only a..z, as the C
     // locale does.
     for (i = 1; i < myargc; i++) {
-      if (strupr(check) === strupr(String(myargv[i]))) return i
+      if (strupr(check) === strupr(String(myargv[i]))) {
+        return i
+      }
     }
 
     return 0
@@ -2874,14 +2931,21 @@
   function M_ArgChar(arg) {
     var c
 
-    if (typeof arg !== "string" || arg.length === 0) return 0
+    if (typeof arg !== "string" || arg.length === 0) {
+      return 0
+    }
 
     c = arg.charCodeAt(0)
-    if (c < 0x80) return c
-    if (c < 0x800) return int8(0xc0 | (c >> 6))
-    if (c >= 0xd800 && c <= 0xdbff)
+    if (c < 0x80) {
+      return c
+    }
+    if (c < 0x800) {
+      return int8(0xc0 | (c >> 6))
+    }
+    if (c >= 0xd800 && c <= 0xdbff) {
       // a pair of UTF-16 halves: 4 bytes
       return int8(0xf0 | ((c - 0xd800 + 0x40) >> 8))
+    }
     return int8(0xe0 | (c >> 12))
   }
 
@@ -2918,10 +2982,16 @@
   }
 
   function M_AddToBox(box, x, y) {
-    if (x < box[BOXLEFT]) box[BOXLEFT] = x
-    else if (x > box[BOXRIGHT]) box[BOXRIGHT] = x
-    if (y < box[BOXBOTTOM]) box[BOXBOTTOM] = y
-    else if (y > box[BOXTOP]) box[BOXTOP] = y
+    if (x < box[BOXLEFT]) {
+      box[BOXLEFT] = x
+    } else if (x > box[BOXRIGHT]) {
+      box[BOXRIGHT] = x
+    }
+    if (y < box[BOXBOTTOM]) {
+      box[BOXBOTTOM] = y
+    } else if (y > box[BOXTOP]) {
+      box[BOXTOP] = y
+    }
   }
 
   //### m_random.js #############################################################
@@ -3005,7 +3075,7 @@
   //-----------------------------------------------------------------------------
 
   //
-  //	Printed strings for translation
+  //      Printed strings for translation
   //
 
   //
@@ -3015,16 +3085,19 @@
   var D_CDROM = "CD-ROM Version: default.cfg from c:\\doomdata\n"
 
   //
-  //	M_Menu.C
+  //      M_Menu.C
   //
   var PRESSKEY = "press a key."
   var PRESSYN = "press y or n."
   var QUITMSG = "are you sure you want to\nquit this great game?"
   var LOADNET = "you can't do load while in a net game!\n\n" + PRESSKEY
   var QLOADNET = "you can't quickload during a netgame!\n\n" + PRESSKEY
+  // eslint-disable-next-line no-unused-vars
   var QSAVESPOT = "you haven't picked a quicksave slot yet!\n\n" + PRESSKEY
   var SAVEDEAD = "you can't save if you aren't playing!\n\n" + PRESSKEY
+  // eslint-disable-next-line no-unused-vars
   var QSPROMPT = "quicksave over your game named\n\n'%s'?\n\n" + PRESSYN
+  // eslint-disable-next-line no-unused-vars
   var QLPROMPT = "do you want to quickload the game named\n\n'%s'?\n\n" + PRESSYN
 
   var NEWGAME =
@@ -3045,17 +3118,20 @@
 
   var DOSY = "(press y to quit)"
 
+  // eslint-disable-next-line no-unused-vars
   var DETAILHI = "High detail"
+  // eslint-disable-next-line no-unused-vars
   var DETAILLO = "Low detail"
   var GAMMALVL0 = "Gamma correction OFF"
   var GAMMALVL1 = "Gamma correction level 1"
   var GAMMALVL2 = "Gamma correction level 2"
   var GAMMALVL3 = "Gamma correction level 3"
   var GAMMALVL4 = "Gamma correction level 4"
+  // eslint-disable-next-line no-unused-vars
   var EMPTYSTRING = "empty slot"
 
   //
-  //	P_inter.C
+  //      P_inter.C
   //
   var GOTARMOR = "Picked up the armor."
   var GOTMEGA = "Picked up the MegaArmor!"
@@ -3110,12 +3186,12 @@
   var PD_YELLOWK = "You need a yellow key to open this door"
 
   //
-  //	G_game.C
+  //      G_game.C
   //
   var GGSAVED = "game saved."
 
   //
-  //	HU_stuff.C
+  //      HU_stuff.C
   //
   var HUSTR_MSGU = "[Message unsent]"
 
@@ -3284,6 +3360,7 @@
   var HUSTR_TALKTOSELF4 = "You start to rave"
   var HUSTR_TALKTOSELF5 = "You've lost it..."
 
+  // eslint-disable-next-line no-unused-vars
   var HUSTR_MESSAGESENT = "[Message Sent]"
 
   // The following should NOT be changed unless it seems
@@ -3300,7 +3377,7 @@
   var HUSTR_KEYRED = 114 // 'r'
 
   //
-  //	AM_map.C
+  //      AM_map.C
   //
 
   var AMSTR_FOLLOWON = "Follow Mode ON"
@@ -3313,7 +3390,7 @@
   var AMSTR_MARKSCLEARED = "All Marks Cleared"
 
   //
-  //	ST_stuff.C
+  //      ST_stuff.C
   //
 
   var STSTR_MUS = "Music Change"
@@ -3334,7 +3411,7 @@
   var STSTR_CLEV = "Changing Level..."
 
   //
-  //	F_Finale.C
+  //      F_Finale.C
   //
   var E1TEXT =
     "Once you beat the big badasses and\n" +
@@ -3672,6 +3749,7 @@
   //-----------------------------------------------------------------------------
 
   // Misc. other strings.
+  // eslint-disable-next-line no-unused-vars
   var SAVEGAMENAME = "doomsav"
 
   //
@@ -3679,7 +3757,9 @@
   //  relative to current position.
   // Path names are OS-sensitive.
   //
+  // eslint-disable-next-line no-unused-vars
   var DEVMAPS = "devmaps"
+  // eslint-disable-next-line no-unused-vars
   var DEVDATA = "devdata"
 
   // Not done in french?
@@ -3803,68 +3883,116 @@
   //
   var mus_None = 0
   var mus_e1m1 = 1
+  // eslint-disable-next-line no-unused-vars
   var mus_e1m2 = 2
+  // eslint-disable-next-line no-unused-vars
   var mus_e1m3 = 3
+  // eslint-disable-next-line no-unused-vars
   var mus_e1m4 = 4
   var mus_e1m5 = 5
+  // eslint-disable-next-line no-unused-vars
   var mus_e1m6 = 6
+  // eslint-disable-next-line no-unused-vars
   var mus_e1m7 = 7
+  // eslint-disable-next-line no-unused-vars
   var mus_e1m8 = 8
   var mus_e1m9 = 9
+  // eslint-disable-next-line no-unused-vars
   var mus_e2m1 = 10
+  // eslint-disable-next-line no-unused-vars
   var mus_e2m2 = 11
+  // eslint-disable-next-line no-unused-vars
   var mus_e2m3 = 12
   var mus_e2m4 = 13
   var mus_e2m5 = 14
   var mus_e2m6 = 15
   var mus_e2m7 = 16
+  // eslint-disable-next-line no-unused-vars
   var mus_e2m8 = 17
+  // eslint-disable-next-line no-unused-vars
   var mus_e2m9 = 18
+  // eslint-disable-next-line no-unused-vars
   var mus_e3m1 = 19
   var mus_e3m2 = 20
   var mus_e3m3 = 21
   var mus_e3m4 = 22
+  // eslint-disable-next-line no-unused-vars
   var mus_e3m5 = 23
+  // eslint-disable-next-line no-unused-vars
   var mus_e3m6 = 24
+  // eslint-disable-next-line no-unused-vars
   var mus_e3m7 = 25
+  // eslint-disable-next-line no-unused-vars
   var mus_e3m8 = 26
+  // eslint-disable-next-line no-unused-vars
   var mus_e3m9 = 27
   var mus_inter = 28
   var mus_intro = 29
   var mus_bunny = 30
   var mus_victor = 31
+  // eslint-disable-next-line no-unused-vars
   var mus_introa = 32
   var mus_runnin = 33
+  // eslint-disable-next-line no-unused-vars
   var mus_stalks = 34
+  // eslint-disable-next-line no-unused-vars
   var mus_countd = 35
+  // eslint-disable-next-line no-unused-vars
   var mus_betwee = 36
+  // eslint-disable-next-line no-unused-vars
   var mus_doom = 37
+  // eslint-disable-next-line no-unused-vars
   var mus_the_da = 38
+  // eslint-disable-next-line no-unused-vars
   var mus_shawn = 39
+  // eslint-disable-next-line no-unused-vars
   var mus_ddtblu = 40
+  // eslint-disable-next-line no-unused-vars
   var mus_in_cit = 41
+  // eslint-disable-next-line no-unused-vars
   var mus_dead = 42
+  // eslint-disable-next-line no-unused-vars
   var mus_stlks2 = 43
+  // eslint-disable-next-line no-unused-vars
   var mus_theda2 = 44
+  // eslint-disable-next-line no-unused-vars
   var mus_doom2 = 45
+  // eslint-disable-next-line no-unused-vars
   var mus_ddtbl2 = 46
+  // eslint-disable-next-line no-unused-vars
   var mus_runni2 = 47
+  // eslint-disable-next-line no-unused-vars
   var mus_dead2 = 48
+  // eslint-disable-next-line no-unused-vars
   var mus_stlks3 = 49
+  // eslint-disable-next-line no-unused-vars
   var mus_romero = 50
+  // eslint-disable-next-line no-unused-vars
   var mus_shawn2 = 51
+  // eslint-disable-next-line no-unused-vars
   var mus_messag = 52
+  // eslint-disable-next-line no-unused-vars
   var mus_count2 = 53
+  // eslint-disable-next-line no-unused-vars
   var mus_ddtbl3 = 54
+  // eslint-disable-next-line no-unused-vars
   var mus_ampie = 55
+  // eslint-disable-next-line no-unused-vars
   var mus_theda3 = 56
+  // eslint-disable-next-line no-unused-vars
   var mus_adrian = 57
+  // eslint-disable-next-line no-unused-vars
   var mus_messg2 = 58
+  // eslint-disable-next-line no-unused-vars
   var mus_romer2 = 59
+  // eslint-disable-next-line no-unused-vars
   var mus_tense = 60
+  // eslint-disable-next-line no-unused-vars
   var mus_shawn3 = 61
+  // eslint-disable-next-line no-unused-vars
   var mus_openin = 62
   var mus_evil = 63
+  // eslint-disable-next-line no-unused-vars
   var mus_ultima = 64
   var mus_read_m = 65
   var mus_dm2ttl = 66
@@ -4014,6 +4142,7 @@
   var sfx_bgdth2 = 63
   var sfx_sgtdth = 64
   var sfx_cacdth = 65
+  // eslint-disable-next-line no-unused-vars
   var sfx_skldth = 66
   var sfx_brsdth = 67
   var sfx_cybdth = 68
@@ -4177,7 +4306,9 @@
 
   ;(function () {
     var i
-    for (i = 0; i < S_sfx.length; i++) S_sfx[i].index = i
+    for (i = 0; i < S_sfx.length; i++) {
+      S_sfx[i].index = i
+    }
 
     // Linked sounds ("&S_sfx[...]" in the C initializer).
     S_sfx[sfx_chgun].link = S_sfx[sfx_pistol]
@@ -4211,6 +4342,7 @@
 
   // Silhouette, needed for clipping Segs (mainly)
   // and sprites representing things.
+  // eslint-disable-next-line no-unused-vars
   var SIL_NONE = 0
   var SIL_BOTTOM = 1
   var SIL_TOP = 2
@@ -4502,7 +4634,9 @@
     this.topoffset = readShort(data, 6) // pixels below the origin
     this.columnofs = new Int32Array(this.width > 0 ? this.width : 0)
 
-    for (i = 0; i < this.width; i++) this.columnofs[i] = readLong(data, 8 + i * 4)
+    for (i = 0; i < this.width; i++) {
+      this.columnofs[i] = readLong(data, 8 + i * 4)
+    }
   }
 
   //
@@ -4849,6 +4983,7 @@
 
   // Game Mode - identify IWAD as shareware, retail etc.
   var gamemode = indetermined
+  // eslint-disable-next-line no-unused-vars
   var gamemission = doom
 
   // Language.
@@ -4884,6 +5019,7 @@
 
   var mb_used = 6
 
+  // eslint-disable-next-line no-unused-vars
   function I_Tactile(on, off, total) {
     // UNUSED.
     on = off = total = 0
@@ -4895,6 +5031,7 @@
     return emptycmd
   }
 
+  // eslint-disable-next-line no-unused-vars
   function I_GetHeapSize() {
     return mb_used * 1024 * 1024
   }
@@ -4915,7 +5052,9 @@
   function I_GetTime() {
     var now = I_GetTimeMS()
 
-    if (i_basetime < 0) i_basetime = now
+    if (i_basetime < 0) {
+      i_basetime = now
+    }
 
     return Math.floor(((now - i_basetime) * TICRATE) / 1000)
   }
@@ -4932,7 +5071,9 @@
   // ignored.
   //
   function I_WhenDone(result, done, failed) {
-    if (result && typeof result.then === "function") result.then(done, failed)
+    if (result && typeof result.then === "function") {
+      result.then(done, failed)
+    }
   }
 
   //
@@ -4960,9 +5101,11 @@
     // a backspace ("\x08", used by the R_InitTextures progress bar) deletes
     // the character before it, as it would on a terminal
     for (i = 0; i < text.length; i++) {
-      if (text.charAt(i) === "\x08")
+      if (text.charAt(i) === "\x08") {
         i_printbuffer = i_printbuffer.substring(0, i_printbuffer.length - 1)
-      else i_printbuffer += text.charAt(i)
+      } else {
+        i_printbuffer = i_printbuffer + text.charAt(i)
+      }
     }
 
     // print whole lines only, like a line buffered stdout
@@ -4970,9 +5113,14 @@
     i_printbuffer = lines.pop()
 
     for (i = 0; i < lines.length; i++) {
-      if (typeof console !== "undefined") console.log(lines[i])
+      if (typeof console !== "undefined") {
+        // eslint-disable-next-line
+        console.log(lines[i])
+      }
 
-      if (i_logbox) i_logbox.appendChild(document.createTextNode(lines[i] + "\n"))
+      if (i_logbox) {
+        i_logbox.appendChild(document.createTextNode(lines[i] + "\n"))
+      }
     }
   }
 
@@ -4989,7 +5137,9 @@
   var i_pausestart = 0 // I_GetTimeMS() when it was paused
 
   function I_LoopFrame() {
-    if (!i_looprunning) return
+    if (!i_looprunning) {
+      return
+    }
 
     // While paused the browser keeps calling, but nothing runs.
     if (!i_looppaused) {
@@ -5002,7 +5152,9 @@
       }
     }
 
-    if (i_looprunning) requestAnimationFrame(I_LoopFrame)
+    if (i_looprunning) {
+      requestAnimationFrame(I_LoopFrame)
+    }
   }
 
   //
@@ -5014,7 +5166,9 @@
     var then
 
     if (i_waitthen) {
-      if (I_GetTimeMS() < i_waitend) return
+      if (I_GetTimeMS() < i_waitend) {
+        return
+      }
       then = i_waitthen
       i_waitthen = null
       then()
@@ -5025,7 +5179,9 @@
       i_loopfunction()
     } catch (e) {
       // I_WaitVBL started a wait: the rest of the frame is skipped
-      if (!(e instanceof DoomWait)) throw e
+      if (!(e instanceof DoomWait)) {
+        throw e
+      }
     }
   }
 
@@ -5049,19 +5205,27 @@
   // pause of the Pause key), so demos stay in sync.
   //
   function I_PauseLoop() {
-    if (i_looppaused) return
+    if (i_looppaused) {
+      return
+    }
 
     i_looppaused = true
     i_pausestart = I_GetTimeMS()
   }
 
   function I_ResumeLoop() {
-    if (!i_looppaused) return
+    if (!i_looppaused) {
+      return
+    }
 
     i_looppaused = false
-    if (i_basetime >= 0) i_basetime += I_GetTimeMS() - i_pausestart
+    if (i_basetime >= 0) {
+      i_basetime = i_basetime + (I_GetTimeMS() - i_pausestart)
+    }
     // the paused time does not count for I_WaitVBL either
-    if (i_waitthen) i_waitend += I_GetTimeMS() - i_pausestart
+    if (i_waitthen) {
+      i_waitend = i_waitend + (I_GetTimeMS() - i_pausestart)
+    }
   }
 
   //
@@ -5076,7 +5240,9 @@
     var box = i_messagebox
     var pre
 
-    if (!box) return
+    if (!box) {
+      return
+    }
 
     box.innerHTML = ""
     box.style.borderColor = isError ? "#e33" : "#888"
@@ -5113,7 +5279,9 @@
   function I_GameStarted() {
     var callback = i_startedcallback
 
-    if (!callback) return
+    if (!callback) {
+      return
+    }
     i_startedcallback = null
 
     // Called after this frame, apart from the game: an error in the code
@@ -5140,7 +5308,9 @@
   DoomQuit.prototype.constructor = DoomQuit
 
   function I_Quit() {
-    if (i_quitting) throw new DoomQuit()
+    if (i_quitting) {
+      throw new DoomQuit()
+    }
     i_quitting = true
 
     D_QuitNetGame()
@@ -5177,17 +5347,22 @@
   DoomWait.prototype.constructor = DoomWait
 
   function I_WaitVBL(count, then) {
-    if (!then) return
+    if (!then) {
+      return
+    }
 
     i_waitend = I_GetTimeMS() + (count * 1000) / 70
     i_waitthen = then
     throw new DoomWait()
   }
 
+  // eslint-disable-next-line no-unused-vars
   function I_BeginRead() {}
 
+  // eslint-disable-next-line no-unused-vars
   function I_EndRead() {}
 
+  // eslint-disable-next-line no-unused-vars
   function I_AllocLow(length) {
     return new Uint8Array(length)
   }
@@ -5210,14 +5385,20 @@
   DoomError.prototype = Object.create(Error.prototype)
   DoomError.prototype.constructor = DoomError
 
+  // eslint-disable-next-line no-unused-vars
   function I_Error(error) {
     var message = sprintf.apply(null, arguments)
 
     // JS: the game has already stopped.
-    if (i_inerror) throw new DoomError(message)
+    if (i_inerror) {
+      throw new DoomError(message)
+    }
 
     // Message first.
-    if (typeof console !== "undefined") console.error("Error: " + message)
+    if (typeof console !== "undefined") {
+      // eslint-disable-next-line
+      console.error("Error: " + message)
+    }
     i_errortext = i_errortext ? i_errortext + "\n" + message : message
 
     // Shutdown. Here might be other errors.
@@ -5225,12 +5406,16 @@
     // that one shuts down and ends the game itself (exit in C), and this
     // one does not go on. The page shows both messages.
     try {
-      if (demorecording) G_CheckDemoStatus()
+      if (demorecording) {
+        G_CheckDemoStatus()
+      }
 
       D_QuitNetGame()
       I_ShutdownGraphics()
     } catch (e) {
-      if (e instanceof DoomError) throw e
+      if (e instanceof DoomError) {
+        throw e
+      }
       // ignore other errors while shutting down
     }
 
@@ -5249,9 +5434,14 @@
   function I_HandleException(e) {
     I_StopLoop()
 
-    if (e instanceof DoomError || e instanceof DoomQuit) return
+    if (e instanceof DoomError || e instanceof DoomQuit) {
+      return
+    }
 
-    if (typeof console !== "undefined") console.error(e)
+    if (typeof console !== "undefined") {
+      // eslint-disable-next-line
+      console.error(e)
+    }
 
     if (!i_inerror) {
       i_inerror = true
@@ -5269,7 +5459,9 @@
     var url
     var link
 
-    if (typeof document === "undefined") return
+    if (typeof document === "undefined") {
+      return
+    }
 
     blob = new Blob([bytes], { type: "application/octet-stream" })
     url = URL.createObjectURL(blob)
@@ -5301,12 +5493,15 @@
   function I_ChooseFile(extension, callback) {
     var input
 
-    if (typeof document === "undefined") return
+    if (typeof document === "undefined") {
+      return
+    }
 
     // The input of the last call is still in the page if its chooser was
     // closed without a file.
-    if (i_fileinput && i_fileinput.parentNode)
+    if (i_fileinput && i_fileinput.parentNode) {
       i_fileinput.parentNode.removeChild(i_fileinput)
+    }
 
     input = document.createElement("input")
     input.type = "file"
@@ -5324,9 +5519,15 @@
         var file = input.files && input.files[0]
         var reader
 
-        if (input.parentNode) input.parentNode.removeChild(input)
-        if (i_fileinput === input) i_fileinput = null
-        if (!file) return
+        if (input.parentNode) {
+          input.parentNode.removeChild(input)
+        }
+        if (i_fileinput === input) {
+          i_fileinput = null
+        }
+        if (!file) {
+          return
+        }
 
         reader = new FileReader()
         reader.onload = function () {
@@ -5478,10 +5679,15 @@
 
   // JS only: what the key at this place types alone on a US keyboard.
   function I_USKeyChar(code) {
-    if (code.length === 4 && code.substring(0, 3) === "Key")
+    if (code.length === 4 && code.substring(0, 3) === "Key") {
       return code.charAt(3).toLowerCase()
-    if (code.length === 6 && code.substring(0, 5) === "Digit") return code.charAt(5)
-    if (i_codetochar.hasOwnProperty(code)) return i_codetochar[code]
+    }
+    if (code.length === 6 && code.substring(0, 5) === "Digit") {
+      return code.charAt(5)
+    }
+    if (i_codetochar.hasOwnProperty(code)) {
+      return i_codetochar[code]
+    }
     return ""
   }
 
@@ -5493,7 +5699,9 @@
     var c
 
     // the keypad, whatever Num Lock says (X gives the keysym without it)
-    if (i_keypadsyms.hasOwnProperty(code)) return i_keypadsyms[code]
+    if (i_keypadsyms.hasOwnProperty(code)) {
+      return i_keypadsyms[code]
+    }
 
     switch (key) {
       case "ArrowLeft":
@@ -5553,14 +5761,22 @@
         return KEY_RALT
     }
 
-    if (i_keysyms.hasOwnProperty(key)) return i_keysyms[key]
+    if (i_keysyms.hasOwnProperty(key)) {
+      return i_keysyms[key]
+    }
 
     // a key that types one character
-    if (key.length !== 1) return 0
+    if (key.length !== 1) {
+      return 0
+    }
     if (!ev.shiftKey && !ev.altKey && !altgr) {
       ch = key.toLowerCase() // with Caps Lock
-      if (ch.length !== 1) ch = key
-      if (code) i_keychars[code] = ch
+      if (ch.length !== 1) {
+        ch = key
+      }
+      if (code) {
+        i_keychars[code] = ch
+      }
     } else if (i_keychars.hasOwnProperty(code)) {
       ch = i_keychars[code]
     } else if (
@@ -5573,14 +5789,21 @@
     } else {
       ch = I_USKeyChar(code)
     }
-    if (!ch) return 0
+    if (!ch) {
+      return 0
+    }
 
     c = ch.charCodeAt(0)
-    if (c < 32 || c === 127) return 0
-    if (c >= 65 && c <= 90)
+    if (c < 32 || c === 127) {
+      return 0
+    }
+    if (c >= 65 && c <= 90) {
       // 'A'..'Z'
-      c += 32
-    if (c > 255) c += 0x1000000
+      c = c + 32
+    }
+    if (c > 255) {
+      c = c + 0x1000000
+    }
     return c
   }
 
@@ -5594,9 +5817,13 @@
   function I_CodeToKey(code) {
     var ch
 
-    if (typeof code !== "string") return 0
+    if (typeof code !== "string") {
+      return 0
+    }
 
-    if (i_keypadsyms.hasOwnProperty(code)) return i_keypadsyms[code]
+    if (i_keypadsyms.hasOwnProperty(code)) {
+      return i_keypadsyms[code]
+    }
 
     switch (code) {
       case "ArrowLeft":
@@ -5661,11 +5888,14 @@
     }
 
     // Home, Caps Lock, F13... (the same names as KeyboardEvent.key)
-    if (i_keysyms.hasOwnProperty(code) && code !== "AltGraph" && code !== "Dead")
+    if (i_keysyms.hasOwnProperty(code) && code !== "AltGraph" && code !== "Dead") {
       return i_keysyms[code]
+    }
 
     ch = I_USKeyChar(code)
-    if (!ch) return 0
+    if (!ch) {
+      return 0
+    }
     return ch.charCodeAt(0)
   }
 
@@ -5685,18 +5915,27 @@
   function I_OnKeyDown(e) {
     var key
 
-    if (!i_graphicsready) return
+    if (!i_graphicsready) {
+      return
+    }
 
     // JS: a key given to embedDoom (i_main.js) sends its Doom key, whatever
     // the keyboard layout; the others are translated by xlatekey.
-    if (e.code && i_keybindings.hasOwnProperty(e.code)) key = i_keybindings[e.code]
-    else key = xlatekey(e)
-    if (!key) return
+    if (e.code && i_keybindings.hasOwnProperty(e.code)) {
+      key = i_keybindings[e.code]
+    } else {
+      key = xlatekey(e)
+    }
+    if (!key) {
+      return
+    }
 
     // Keep the browser from scrolling, reloading (F5), etc.
     e.preventDefault()
 
-    if (e.code) i_codekeys[e.code] = key
+    if (e.code) {
+      i_codekeys[e.code] = key
+    }
     i_keysdown[key] = true
     I_QueueEvent(ev_keydown, key, 0, 0)
   }
@@ -5704,15 +5943,21 @@
   function I_OnKeyUp(e) {
     var key
 
-    if (!i_graphicsready) return
+    if (!i_graphicsready) {
+      return
+    }
 
     // JS: the key as it was when pressed (with Shift released since, it
     // may type something else now).
     if (e.code && i_codekeys.hasOwnProperty(e.code)) {
       key = i_codekeys[e.code]
       delete i_codekeys[e.code]
-    } else key = xlatekey(e)
-    if (!key) return
+    } else {
+      key = xlatekey(e)
+    }
+    if (!key) {
+      return
+    }
 
     e.preventDefault()
 
@@ -5728,7 +5973,9 @@
     var key
 
     for (key in i_keysdown) {
-      if (i_keysdown.hasOwnProperty(key)) I_QueueEvent(ev_keyup, Number(key), 0, 0)
+      if (i_keysdown.hasOwnProperty(key)) {
+        I_QueueEvent(ev_keyup, Number(key), 0, 0)
+      }
     }
     i_keysdown = {}
     i_codekeys = {}
@@ -5751,22 +5998,31 @@
   // Mouse buttons: bit 0 = left (fire), bit 1 = middle (strafe),
   // bit 2 = right (forward), like the X version.
   function I_MouseButtonBit(button) {
-    if (button === 0) return 1
-    if (button === 1) return 2
-    if (button === 2) return 4
+    if (button === 0) {
+      return 1
+    }
+    if (button === 1) {
+      return 2
+    }
+    if (button === 2) {
+      return 4
+    }
     return 0
   }
 
   function I_OnMouseDown(e) {
-    if (!i_graphicsready) return
+    if (!i_graphicsready) {
+      return
+    }
 
     if (!i_mousegrabbed) {
       // The first click captures the mouse.
       // JS: the browser may refuse (for example, a click right after Esc
       // released the mouse, or a page without focus). That is not an
       // error: the next click tries again.
-      if (i_canvas.requestPointerLock)
+      if (i_canvas.requestPointerLock) {
         I_WhenDone(i_canvas.requestPointerLock(), null, I_PointerLockRefused)
+      }
       return
     }
 
@@ -5780,7 +6036,9 @@
   }
 
   function I_OnMouseUp(e) {
-    if (!i_graphicsready || !i_mousegrabbed) return
+    if (!i_graphicsready || !i_mousegrabbed) {
+      return
+    }
 
     e.preventDefault()
     i_mousebuttons &= ~I_MouseButtonBit(e.button)
@@ -5791,13 +6049,17 @@
     var dx
     var dy
 
-    if (!i_graphicsready || !i_mousegrabbed) return
+    if (!i_graphicsready || !i_mousegrabbed) {
+      return
+    }
 
     dx = e.movementX || 0
     dy = e.movementY || 0
 
     // Same scaling as the X version: (x - lastmousex) << 2.
-    if (dx || dy) I_QueueEvent(ev_mouse, i_mousebuttons, dx << 2, -dy << 2)
+    if (dx || dy) {
+      I_QueueEvent(ev_mouse, i_mousebuttons, dx << 2, -dy << 2)
+    }
   }
 
   function I_OnPointerLockChange() {
@@ -5818,8 +6080,9 @@
       typeof document !== "undefined" &&
       document.exitPointerLock &&
       document.pointerLockElement
-    )
+    ) {
       document.exitPointerLock()
+    }
   }
 
   //
@@ -5838,7 +6101,9 @@
     var queue = i_eventqueue
 
     i_eventqueue = []
-    for (i = 0; i < queue.length; i++) D_PostEvent(queue[i])
+    for (i = 0; i < queue.length; i++) {
+      D_PostEvent(queue[i])
+    }
   }
 
   // JS only: what the page asked the game to do (downloadSavegameDoom and
@@ -5855,14 +6120,18 @@
     var i
 
     i_pagecalls = []
-    for (i = 0; i < calls.length; i++) calls[i]()
+    for (i = 0; i < calls.length; i++) {
+      calls[i]()
+    }
   }
 
   //
   // I_StartTic
   //
   function I_StartTic() {
-    if (!i_graphicsready) return
+    if (!i_graphicsready) {
+      return
+    }
 
     I_GetEvent()
     I_RunPageCalls() // JS
@@ -5892,17 +6161,26 @@
       i = I_GetTime()
       tics = i - i_lasttic
       i_lasttic = i
-      if (tics > 20) tics = 20
+      if (tics > 20) {
+        tics = 20
+      }
 
-      for (i = 0; i < tics * 2; i += 2)
+      for (i = 0; i < tics * 2; i = i + 2) {
         screen[(SCREENHEIGHT - 1) * SCREENWIDTH + i] = 0xff
-      for (; i < 20 * 2; i += 2) screen[(SCREENHEIGHT - 1) * SCREENWIDTH + i] = 0x0
+      }
+      for (; i < 20 * 2; i = i + 2) {
+        screen[(SCREENHEIGHT - 1) * SCREENWIDTH + i] = 0x0
+      }
     }
 
-    if (!i_context) return
+    if (!i_context) {
+      return
+    }
 
     // JS: translate the 8 bit screen through the palette into the canvas.
-    for (i = 0; i < SCREENWIDTH * SCREENHEIGHT; i++) pixels[i] = palette[screen[i]]
+    for (i = 0; i < SCREENWIDTH * SCREENHEIGHT; i++) {
+      pixels[i] = palette[screen[i]]
+    }
 
     i_context.putImageData(i_imagedata, 0, 0)
 
@@ -5935,9 +6213,11 @@
       g = gamma[palette[i * 3 + 1]]
       b = gamma[palette[i * 3 + 2]]
 
-      if (i_littleendian)
+      if (i_littleendian) {
         i_palette[i] = ((0xff << 24) | (b << 16) | (g << 8) | r) >>> 0
-      else i_palette[i] = ((r << 24) | (g << 16) | (b << 8) | 0xff) >>> 0
+      } else {
+        i_palette[i] = ((r << 24) | (g << 16) | (b << 8) | 0xff) >>> 0
+      }
     }
   }
 
@@ -5947,7 +6227,9 @@
   function I_InitGraphics() {
     var probe
 
-    if (i_graphicsready) return
+    if (i_graphicsready) {
+      return
+    }
 
     // Byte order of the canvas pixels as seen through a Uint32Array.
     probe = new Uint8Array(new Uint32Array([0x11223344]).buffer)
@@ -5979,7 +6261,9 @@
       )
 
       // the start up log (i_system.js) gives way to the game
-      if (i_logbox) i_logbox.style.display = "none"
+      if (i_logbox) {
+        i_logbox.style.display = "none"
+      }
       window.focus()
     }
 
@@ -6113,7 +6397,9 @@
   function I_ToggleSound() {
     audio_muted = !audio_muted
 
-    if (audio_output) audio_output.gain.value = audio_muted ? 0 : 1
+    if (audio_output) {
+      audio_output.gain.value = audio_muted ? 0 : 1
+    }
   }
 
   //
@@ -6125,10 +6411,15 @@
   function audio_create() {
     var AudioContextClass
 
-    if (audio_context || audio_unavailable) return
+    if (audio_context || audio_unavailable) {
+      return
+    }
 
-    if (typeof window === "undefined") AudioContextClass = null
-    else AudioContextClass = window.AudioContext || window.webkitAudioContext
+    if (typeof window === "undefined") {
+      AudioContextClass = null
+    } else {
+      AudioContextClass = window.AudioContext || window.webkitAudioContext
+    }
 
     if (!AudioContextClass) {
       audio_unavailable = true
@@ -6142,7 +6433,7 @@
       audio_output = audio_context.createGain()
       audio_output.gain.value = audio_muted ? 0 : 1
       audio_output.connect(audio_context.destination)
-    } catch (e) {
+    } catch (err) {
       audio_unavailable = true
       audio_context = null
       audio_output = null
@@ -6157,8 +6448,9 @@
   // seconds. For the others, every key press, click or touch counts.
   //
   function audio_hasgesture() {
-    if (typeof navigator !== "undefined" && navigator.userActivation)
+    if (typeof navigator !== "undefined" && navigator.userActivation) {
       return navigator.userActivation.isActive
+    }
     return true
   }
 
@@ -6171,13 +6463,18 @@
   // music output is started (see i_music.js).
   //
   function I_ResumeAudio() {
-    if (!audio_hasgesture()) return
+    if (!audio_hasgesture()) {
+      return
+    }
 
     audio_create()
-    if (!audio_context) return
+    if (!audio_context) {
+      return
+    }
 
-    if (audio_context.state === "suspended" && audio_context.resume)
+    if (audio_context.state === "suspended" && audio_context.resume) {
       I_WhenDone(audio_context.resume(), null, audio_refused)
+    }
 
     music_startOutput()
   }
@@ -6197,18 +6494,23 @@
       !audio_context ||
       !audio_context.suspend ||
       audio_context.state !== "running"
-    )
+    ) {
       return
+    }
 
     audio_paused = true
     I_WhenDone(audio_context.suspend(), null, audio_refused)
   }
 
   function I_ContinueAudio() {
-    if (!audio_paused) return
+    if (!audio_paused) {
+      return
+    }
 
     audio_paused = false
-    if (audio_context.state !== "suspended" || !audio_context.resume) return
+    if (audio_context.state !== "suspended" || !audio_context.resume) {
+      return
+    }
 
     // Until the browser has resumed it (a moment later), sound effects
     // are started anyway, and play from then.
@@ -6259,8 +6561,9 @@
       W_CheckNumForName("ds" + sfxname) === -1 &&
       i_oldsfx.hasOwnProperty(sfxname) &&
       W_CheckNumForName("ds" + i_oldsfx[sfxname]) !== -1
-    )
+    ) {
       return i_oldsfx[sfxname]
+    }
     return sfxname
   }
 
@@ -6296,14 +6599,18 @@
     // I do not do runtime patches to that
     //  variable. Instead, we will use a
     //  default sound for replacement.
-    if (W_CheckNumForName(name) === -1) sfxlump = W_GetNumForName("dspistol")
-    else sfxlump = W_GetNumForName(name)
+    if (W_CheckNumForName(name) === -1) {
+      sfxlump = W_GetNumForName("dspistol")
+    } else {
+      sfxlump = W_GetNumForName(name)
+    }
 
     data = W_CacheLumpNum(sfxlump, PU_STATIC)
 
     // JS: a lump that is not a valid DMX sound stays silent.
-    if (data.length < SFX_HEADERSIZE)
+    if (data.length < SFX_HEADERSIZE) {
       return { samples: null, rate: 11025, buffer: null }
+    }
 
     format = readUShort(data, 0)
     rate = readUShort(data, 2)
@@ -6316,15 +6623,17 @@
       rate === 0 ||
       length > data.length - SFX_HEADERSIZE ||
       length <= 48
-    )
+    ) {
       return { samples: null, rate: 11025, buffer: null }
+    }
 
     // The DMX library skips the first 16 and the last 16 samples.
     length -= 2 * SFX_PADDING
     samples = new Float32Array(length)
 
-    for (i = 0; i < length; i++)
+    for (i = 0; i < length; i++) {
       samples[i] = (data[SFX_HEADERSIZE + SFX_PADDING + i] - 128) / 128
+    }
 
     return { samples: samples, rate: rate, buffer: null }
   }
@@ -6339,11 +6648,13 @@
     var ratio
     var i
 
-    if (data.buffer || !data.samples) return data.buffer
+    if (data.buffer || !data.samples) {
+      return data.buffer
+    }
 
     try {
       buffer = context.createBuffer(1, data.samples.length, data.rate)
-    } catch (e) {
+    } catch (err) {
       buffer = null
     }
 
@@ -6362,9 +6673,10 @@
       resampled = new Float32Array(
         Math.max(1, Math.floor(data.samples.length / ratio))
       )
-      for (i = 0; i < resampled.length; i++)
+      for (i = 0; i < resampled.length; i++) {
         resampled[i] =
           data.samples[Math.min(data.samples.length - 1, Math.floor(i * ratio))]
+      }
       buffer = context.createBuffer(1, resampled.length, context.sampleRate)
       buffer.getChannelData(0).set(resampled)
     } else {
@@ -6390,11 +6702,17 @@
 
     // Back to the 0..127 range of the mixer (see SFX_MAXVOLUME).
     volume = (vol * 127) / SFX_MAXVOLUME
-    if (volume < 0) volume = 0
-    else if (volume > 127) volume = 127
+    if (volume < 0) {
+      volume = 0
+    } else if (volume > 127) {
+      volume = 127
+    }
 
-    if (sep < 0) sep = 0
-    else if (sep > 255) sep = 255
+    if (sep < 0) {
+      sep = 0
+    } else if (sep > 255) {
+      sep = 255
+    }
 
     // Separation, that is, orientation/stereo.
     //  range is: 1 - 256
@@ -6417,14 +6735,16 @@
   function audio_stopvoice(handle) {
     var voice = audio_voices[handle]
 
-    if (!voice) return
+    if (!voice) {
+      return
+    }
 
     delete audio_voices[handle]
 
     voice.source.onended = null
     try {
       voice.source.stop(0)
-    } catch (e) {
+    } catch (err) {
       // already stopped
     }
     voice.source.disconnect()
@@ -6447,6 +6767,7 @@
   //
   function I_SetChannels() {}
 
+  // eslint-disable-next-line no-unused-vars
   function I_SetSfxVolume(volume) {
     // Identical to DOS.
     // Basically, this should propagate
@@ -6467,7 +6788,9 @@
   function I_GetSfxLumpNum(sfx) {
     var namebuf = strupr("ds" + I_OldSfxName(sfx.name))
 
-    if (W_CheckNumForName(namebuf) === -1) return W_GetNumForName("DSPISTOL")
+    if (W_CheckNumForName(namebuf) === -1) {
+      return W_GetNumForName("DSPISTOL")
+    }
 
     return W_GetNumForName(namebuf)
   }
@@ -6491,6 +6814,7 @@
   // random pitch of S_StartSoundAtVolume (s_sound.js) makes most sounds up to
   // about 19% faster or slower there.
   //
+  // eslint-disable-next-line no-unused-vars
   function I_StartSound(id, vol, sep, pitch, priority) {
     var context
     var sfx
@@ -6505,21 +6829,29 @@
     // UNUSED
     priority = 0
 
-    handle = audio_nexthandle++
+    handle = audio_nexthandle
+    audio_nexthandle = audio_nexthandle + 1
 
-    if (!audio_isrunning()) return handle // not playing: S_UpdateSounds frees the channel
+    if (!audio_isrunning()) {
+      return handle
+    } // not playing: S_UpdateSounds frees the channel
 
     context = audio_context
 
     sfx = S_sfx[id]
     if (!sfx.data) {
       // JS: not pre-cached (I_InitSound ran before the WAD was loaded?)
-      if (sfx.link) sfx.data = sfx.link.data || audio_getsfx(sfx.link.name)
-      else sfx.data = audio_getsfx(sfx.name)
+      if (sfx.link) {
+        sfx.data = sfx.link.data || audio_getsfx(sfx.link.name)
+      } else {
+        sfx.data = audio_getsfx(sfx.name)
+      }
     }
 
     buffer = audio_getbuffer(context, sfx.data)
-    if (!buffer) return handle
+    if (!buffer) {
+      return handle
+    }
 
     // source -> left gain  -> merger input 0 (left)  -> output
     //        -> right gain -> merger input 1 (right)
@@ -6573,7 +6905,9 @@
   function I_SoundIsPlaying(handle) {
     var voice = audio_voices[handle]
 
-    if (!voice) return 0
+    if (!voice) {
+      return 0
+    }
 
     return audio_context.currentTime < voice.end ? 1 : 0
   }
@@ -6591,6 +6925,7 @@
   //
   // JS: Web Audio mixes the sounds, nothing to do.
   //
+  // eslint-disable-next-line no-unused-vars
   function I_UpdateSound() {}
 
   //
@@ -6605,6 +6940,7 @@
   //
   function I_SubmitSound() {}
 
+  // eslint-disable-next-line no-unused-vars
   function I_UpdateSoundParams(handle, vol, sep, pitch) {
     var voice = audio_voices[handle]
     var gains
@@ -6613,7 +6949,9 @@
     // JS: the C version ignores this ("I fail too see that this is used").
     // Here the gains follow the moving sound. The change is spread over a
     // few milliseconds, to avoid clicks. The pitch is ignored.
-    if (!voice) return
+    if (!voice) {
+      return
+    }
 
     gains = audio_sidevolumes(vol, sep)
     now = audio_context.currentTime
@@ -6627,7 +6965,9 @@
     // Wait till all pending sounds are finished.
     // JS: they are just stopped.
     for (handle in audio_voices) {
-      if (audio_voices.hasOwnProperty(handle)) audio_stopvoice(handle)
+      if (audio_voices.hasOwnProperty(handle)) {
+        audio_stopvoice(handle)
+      }
     }
 
     // JS: no more user gestures to wait for (see I_InitSound).
@@ -6651,8 +6991,9 @@
       typeof navigator !== "undefined" &&
       navigator.userActivation &&
       navigator.userActivation.hasBeenActive
-    )
+    ) {
       audio_create()
+    }
 
     if (typeof window !== "undefined" && window.addEventListener) {
       window.addEventListener("keydown", I_ResumeAudio, true)
@@ -6672,8 +7013,9 @@
         // Previously loaded already?
         // JS: the link (the pistol for the chaingun) comes earlier in
         // S_sfx, so it is loaded already; load it here if it was not.
-        if (!S_sfx[i].link.data)
+        if (!S_sfx[i].link.data) {
           S_sfx[i].link.data = audio_getsfx(S_sfx[i].link.name)
+        }
         S_sfx[i].data = S_sfx[i].link.data
       }
     }
@@ -6809,7 +7151,9 @@
     }
 
     // 32 steps of 0.1875 dB are 6 dB, a factor 2.
-    for (i = 0; i <= OPL_ENV_MAX; i++) OPL_ATTENUATION[i] = Math.pow(2, -i / 32)
+    for (i = 0; i <= OPL_ENV_MAX; i++) {
+      OPL_ATTENUATION[i] = Math.pow(2, -i / 32)
+    }
     OPL_ATTENUATION[OPL_ENV_MAX] = 0
 
     // The effective rate is 4 * rate + key scale offset (0..63), a rate
@@ -6899,7 +7243,9 @@
     this.sampleRate = sampleRate
 
     this.channels = []
-    for (i = 0; i < OPL_NUM_CHANNELS; i++) this.channels.push(new opl_channel_t())
+    for (i = 0; i < OPL_NUM_CHANNELS; i++) {
+      this.channels.push(new opl_channel_t())
+    }
 
     // Resampling from OPL_RATE to sampleRate.
     this.step = OPL_RATE / sampleRate
@@ -6978,14 +7324,18 @@
     var keyscale
     var effective
 
-    if (rate === 0) return 0
+    if (rate === 0) {
+      return 0
+    }
 
     // Octave and the top bit of the F-number (or the next one, with the
     // note select bit), 0..15. Without KSR only its top 2 bits count.
     keyscale =
       (channel.block << 1) |
       ((this.notesel ? channel.fnum >> 8 : channel.fnum >> 9) & 1)
-    if (!op.ksr) keyscale >>= 2
+    if (!op.ksr) {
+      keyscale >>= 2
+    }
 
     effective = rate * 4 + keyscale
     return effective > 63 ? 63 : effective
@@ -7010,8 +7360,11 @@
     if (op.vib) {
       range = fnum >> 7
       shape = OPL_VIBRATO_SHAPE[this.vibratostep]
-      if (shape < 0) fnum -= (-shape * range) >> (this.deepvibrato ? 1 : 2)
-      else fnum += (shape * range) >> (this.deepvibrato ? 1 : 2)
+      if (shape < 0) {
+        fnum -= (-shape * range) >> (this.deepvibrato ? 1 : 2)
+      } else {
+        fnum = fnum + ((shape * range) >> (this.deepvibrato ? 1 : 2))
+      }
     }
     op.increment = (((fnum << channel.block) >> 1) * op.multiply) >> 1
 
@@ -7020,7 +7373,9 @@
     if (op.ksl) {
       ksl =
         Math.round(OPL_KSL_DB[channel.fnum >> 6] / 0.1875) - (7 - channel.block) * 32
-      if (ksl < 0) ksl = 0
+      if (ksl < 0) {
+        ksl = 0
+      }
       ksl >>= OPL_KSL_SHIFT[op.ksl]
     }
     op.level = op.tl * 4 + ksl
@@ -7046,7 +7401,9 @@
   OPL2.prototype.updateAll = function () {
     var i
 
-    for (i = 0; i < OPL_NUM_CHANNELS; i++) this.updateChannel(this.channels[i])
+    for (i = 0; i < OPL_NUM_CHANNELS; i++) {
+      this.updateChannel(this.channels[i])
+    }
   }
 
   //
@@ -7066,7 +7423,9 @@
   }
 
   OPL2.prototype.keyOff = function (op) {
-    if (op.envstate !== OPL_ENV_OFF) op.envstate = OPL_ENV_RELEASE
+    if (op.envstate !== OPL_ENV_OFF) {
+      op.envstate = OPL_ENV_RELEASE
+    }
   }
 
   //
@@ -7100,7 +7459,9 @@
       case 0x80:
       case 0xe0:
         slot = reg & 0x1f
-        if (OPL_SLOT_CHANNEL[slot] < 0) return
+        if (OPL_SLOT_CHANNEL[slot] < 0) {
+          return
+        }
         channel = this.channels[OPL_SLOT_CHANNEL[slot]]
         op = OPL_SLOT_ISCARRIER[slot] ? channel.carrier : channel.modulator
 
@@ -7139,7 +7500,9 @@
           // (rhythm mode, bits 0-5, is not emulated)
           return
         }
-        if ((reg & 0x0f) >= OPL_NUM_CHANNELS) return
+        if ((reg & 0x0f) >= OPL_NUM_CHANNELS) {
+          return
+        }
         channel = this.channels[reg & 0x0f]
         if (reg < 0xb0) {
           // F-number, low 8 bits
@@ -7163,7 +7526,9 @@
         return
 
       case 0xc0:
-        if (reg > 0xc8) return
+        if (reg > 0xc8) {
+          return
+        }
         channel = this.channels[reg - 0xc0]
         channel.feedback = (value >> 1) & 7
         channel.additive = value & 1
@@ -7202,7 +7567,7 @@
       if (state === ENV_ATTACK) {
         // The attack is exponential: every step removes 1/8 of the
         // attenuation, and at least one unit.
-        op.envfrac += op.attacksteps
+        op.envfrac = op.envfrac + op.attacksteps
         while (op.envfrac >= 1) {
           op.envfrac -= 1
           op.env -= (op.env + 8) >> 3
@@ -7215,11 +7580,11 @@
         }
       } else if (state === ENV_DECAY) {
         // Linear in dB, down to the sustain level.
-        op.envfrac += op.decaysteps
+        op.envfrac = op.envfrac + op.decaysteps
         if (op.envfrac >= 1) {
           steps = op.envfrac | 0
           op.envfrac -= steps
-          op.env += steps
+          op.env = op.env + steps
         }
         if (op.env >= op.sustainlevel) {
           op.env = op.sustainlevel
@@ -7229,11 +7594,11 @@
         // The release; a sustaining envelope holds the sustain level
         // until the key is released, the other kind goes on with the
         // release rate.
-        op.envfrac += op.releasesteps
+        op.envfrac = op.envfrac + op.releasesteps
         if (op.envfrac >= 1) {
           steps = op.envfrac | 0
           op.envfrac -= steps
-          op.env += steps
+          op.env = op.env + steps
         }
         if (op.env >= ENV_MAX) {
           op.env = ENV_MAX
@@ -7271,8 +7636,12 @@
           this.vibratostep = (this.counter >> 10) & 7
           for (i = 0; i < NUM_CHANNELS; i++) {
             channel = channels[i]
-            if (channel.modulator.vib) this.updateOperator(channel.modulator)
-            if (channel.carrier.vib) this.updateOperator(channel.carrier)
+            if (channel.modulator.vib) {
+              this.updateOperator(channel.modulator)
+            }
+            if (channel.carrier.vib) {
+              this.updateOperator(channel.carrier)
+            }
           }
         }
 
@@ -7287,7 +7656,9 @@
 
           // Silent channel: nothing to do (a key on resets the
           // phases).
-          if (mod.envstate === ENV_OFF && car.envstate === ENV_OFF) continue
+          if (mod.envstate === ENV_OFF && car.envstate === ENV_OFF) {
+            continue
+          }
 
           envelope(mod)
           envelope(car)
@@ -7295,38 +7666,47 @@
           // Modulator, with feedback: the sum of its last two
           // outputs, from pi/16 (feedback 1) to 4 pi (feedback 7)
           // at full level.
-          if (channel.feedback)
+          if (channel.feedback) {
             feedback =
               (((mod.out + mod.prevout) * (1 << channel.feedback)) / 512) | 0
-          else feedback = 0
+          } else {
+            feedback = 0
+          }
 
           // Output of an operator: waveform sample at the phase (top
           // 10 bits) plus the modulation (in 1/1024 of a cycle),
           // times the attenuation of the envelope, total level, key
           // scale level and tremolo.
           attenuation = mod.env + mod.level + (mod.am ? tremolo : 0)
-          if (attenuation >= ENV_MAX) modout = 0
-          else
+          if (attenuation >= ENV_MAX) {
+            modout = 0
+          } else {
             modout =
               WAVES[mod.waveoffset + (((mod.phase >> 9) + feedback) & 1023)] *
               ATTENUATION[attenuation]
+          }
           mod.prevout = mod.out
           mod.out = modout
 
           attenuation = car.env + car.level + (car.am ? tremolo : 0)
-          if (attenuation >= ENV_MAX) carout = 0
-          else if (channel.additive)
+          if (attenuation >= ENV_MAX) {
+            carout = 0
+          } else if (channel.additive) {
             carout =
               WAVES[car.waveoffset + ((car.phase >> 9) & 1023)] *
               ATTENUATION[attenuation]
-          else
+          } else {
             carout =
               WAVES[car.waveoffset + (((car.phase >> 9) + (modout | 0)) & 1023)] *
               ATTENUATION[attenuation]
+          }
 
           // FM: only the carrier is heard; additive: both are.
-          if (channel.additive) sample += modout + carout
-          else sample += carout
+          if (channel.additive) {
+            sample = sample + (modout + carout)
+          } else {
+            sample = sample + carout
+          }
 
           mod.phase = (mod.phase + mod.increment) & 0x7ffff
           car.phase = (car.phase + car.increment) & 0x7ffff
@@ -7356,14 +7736,16 @@
     position = this.position
     needed = 0
     for (i = 0; i < count; i++) {
-      position += step
+      position = position + step
       while (position >= 1) {
         position -= 1
-        needed++
+        needed = needed + 1
       }
     }
 
-    if (this.buffer.length < needed) this.buffer = new Float32Array(needed + 1024)
+    if (this.buffer.length < needed) {
+      this.buffer = new Float32Array(needed + 1024)
+    }
     buffer = this.buffer
     this.renderChip(buffer, needed)
 
@@ -7371,11 +7753,12 @@
     position = this.position
     next = 0
     for (i = 0; i < count; i++) {
-      position += step
+      position = position + step
       while (position >= 1) {
         position -= 1
         previous = current
-        current = buffer[next++]
+        current = buffer[next]
+        next = next + 1
       }
       output[offset + i] =
         (previous + (current - previous) * position) * OPL_OUTPUT_SCALE
@@ -7399,8 +7782,9 @@
       if (
         channel.modulator.envstate !== OPL_ENV_OFF ||
         channel.carrier.envstate !== OPL_ENV_OFF
-      )
+      ) {
         return false
+      }
     }
     return true
   }
@@ -7544,8 +7928,9 @@
 
   ;(function () {
     var i
-    for (i = 0; i < 128; i++)
+    for (i = 0; i < 128; i++) {
       MUSIC_VOLUME_CURVE[i] = Math.round(127 * Math.sin(((i / 127) * Math.PI) / 2))
+    }
   })()
 
   // Level of the music (the OPL output is quiet, a 16 bit DAC with room for
@@ -7725,10 +8110,11 @@
     }
 
     instruments = []
-    for (i = 0; i < MUSIC_GENMIDI_NUMINSTRS; i++)
+    for (i = 0; i < MUSIC_GENMIDI_NUMINSTRS; i++) {
       instruments.push(
         new genmidi_instrument_t(data, 8 + i * MUSIC_GENMIDI_INSTRSIZE)
       )
+    }
 
     return instruments
   }
@@ -7757,35 +8143,45 @@
     var ended = false
     var i
 
-    if (data.length < 16 || readString(data, 0, 3) !== "MUS" || data[3] !== 0x1a)
+    if (data.length < 16 || readString(data, 0, 3) !== "MUS" || data[3] !== 0x1a) {
       return null
+    }
 
     pos = readUShort(data, 6)
 
     // The note volume of each channel, used when a note has none.
-    for (i = 0; i < MUSIC_NUM_CHANNELS; i++) lastvolume.push(127)
+    for (i = 0; i < MUSIC_NUM_CHANNELS; i++) {
+      lastvolume.push(127)
+    }
 
     while (!ended && pos < data.length) {
-      event = data[pos++]
+      event = data[pos]
+      pos = pos + 1
       type = (event >> 4) & 7
       channel = event & 15
 
       // The MUS percussion channel is 15, MIDI's is 9: swap them.
-      if (channel === MUSIC_MUS_PERCUSSION_CHANNEL)
+      if (channel === MUSIC_MUS_PERCUSSION_CHANNEL) {
         channel = MUSIC_PERCUSSION_CHANNEL
-      else if (channel === MUSIC_PERCUSSION_CHANNEL)
+      } else if (channel === MUSIC_PERCUSSION_CHANNEL) {
         channel = MUSIC_MUS_PERCUSSION_CHANNEL
+      }
 
       switch (type) {
         case 0: // release note
-          note = data[pos++] & 127
+          note = data[pos] & 127
+          pos = pos + 1
           score.add(tick / MUSIC_MUS_TICRATE, MUSIC_EV_NOTEOFF, channel, note, 0)
           break
 
         case 1: // play note (with a volume if bit 7 is set)
-          value = data[pos++]
+          value = data[pos]
+          pos = pos + 1
           note = value & 127
-          if (value & 128) lastvolume[channel] = data[pos++] & 127
+          if (value & 128) {
+            lastvolume[channel] = data[pos] & 127
+            pos = pos + 1
+          }
           score.add(
             tick / MUSIC_MUS_TICRATE,
             MUSIC_EV_NOTEON,
@@ -7796,7 +8192,8 @@
           break
 
         case 2: // pitch wheel: 0..255, 128 is the centre, +-2 semitones
-          value = data[pos++]
+          value = data[pos]
+          pos = pos + 1
           score.add(
             tick / MUSIC_MUS_TICRATE,
             MUSIC_EV_PITCHBEND,
@@ -7807,8 +8204,9 @@
           break
 
         case 3: // system event (10..14)
-          controller = data[pos++] & 127
-          if (controller >= 10 && controller <= 14)
+          controller = data[pos] & 127
+          pos = pos + 1
+          if (controller >= 10 && controller <= 14) {
             score.add(
               tick / MUSIC_MUS_TICRATE,
               MUSIC_EV_CONTROLLER,
@@ -7816,14 +8214,17 @@
               MUSIC_MUS_CONTROLLERS[controller],
               0
             )
+          }
           break
 
         case 4: // change controller (0..9)
-          controller = data[pos++] & 127
-          value = data[pos++]
+          controller = data[pos] & 127
+          pos = pos + 1
+          value = data[pos]
+          pos = pos + 1
           // A controller value above 127 (MUS values have 7 bits) is
           // 127, as in Chocolate Doom's mus2mid.
-          if (controller === 0)
+          if (controller === 0) {
             score.add(
               tick / MUSIC_MUS_TICRATE,
               MUSIC_EV_PROGRAM,
@@ -7831,7 +8232,7 @@
               value & 127,
               0
             )
-          else if (controller <= 9)
+          } else if (controller <= 9) {
             score.add(
               tick / MUSIC_MUS_TICRATE,
               MUSIC_EV_CONTROLLER,
@@ -7839,6 +8240,7 @@
               MUSIC_MUS_CONTROLLERS[controller],
               value & 128 ? 127 : value
             )
+          }
           break
 
         case 6: // score end
@@ -7853,10 +8255,11 @@
       if (!ended && event & 128) {
         delay = 0
         do {
-          value = data[pos++]
+          value = data[pos]
+          pos = pos + 1
           delay = delay * 128 + (value & 127)
         } while (value & 128 && pos < data.length)
-        tick += delay
+        tick = tick + delay
       }
     }
 
@@ -7889,9 +8292,12 @@
     var i
 
     for (i = 0; i < 4 && reader.pos < data.length; i++) {
-      b = data[reader.pos++]
+      b = data[reader.pos]
+      reader.pos = reader.pos + 1
       value = value * 128 + (b & 127)
-      if (!(b & 128)) break
+      if (!(b & 128)) {
+        break
+      }
     }
     return value
   }
@@ -7925,7 +8331,9 @@
     var ev
     var i
 
-    if (data.length < 14 || readString(data, 0, 4) !== "MThd") return null
+    if (data.length < 14 || readString(data, 0, 4) !== "MThd") {
+      return null
+    }
 
     numtracks = music_readBE16(data, 10)
     division = music_readBE16(data, 12)
@@ -7934,9 +8342,15 @@
     // Read every track, with the absolute tick of each event.
     for (track = 0; track < numtracks && chunkpos + 8 <= data.length; track++) {
       // skip the chunks that are not tracks
-      while (chunkpos + 8 <= data.length && readString(data, chunkpos, 4) !== "MTrk")
-        chunkpos += 8 + music_readBE32(data, chunkpos + 4)
-      if (chunkpos + 8 > data.length) break
+      while (
+        chunkpos + 8 <= data.length &&
+        readString(data, chunkpos, 4) !== "MTrk"
+      ) {
+        chunkpos = chunkpos + (8 + music_readBE32(data, chunkpos + 4))
+      }
+      if (chunkpos + 8 > data.length) {
+        break
+      }
 
       chunklen = music_readBE32(data, chunkpos + 4)
       reader.pos = chunkpos + 8
@@ -7947,23 +8361,30 @@
       running = 0
 
       while (reader.pos < end) {
-        tick += music_readVarLen(data, reader)
-        if (reader.pos >= end) break
+        tick = tick + music_readVarLen(data, reader)
+        if (reader.pos >= end) {
+          break
+        }
 
         status = data[reader.pos]
-        if (status & 0x80) reader.pos++
-        else if (running)
-          status = running // running status
-        else break // corrupt track
+        if (status & 0x80) {
+          reader.pos = reader.pos + 1
+        } else if (running) {
+          status = running
+        } // running status
+        else {
+          break
+        } // corrupt track
 
         if (status === 0xff) {
           // meta event
-          type = data[reader.pos++]
+          type = data[reader.pos]
+          reader.pos = reader.pos + 1
           length = music_readVarLen(data, reader)
           if (type === 0x51 && length >= 3) {
             events.push({
               tick: tick,
-              seq: seq++,
+              seq: seq,
               type: MUSIC_EV_TEMPO,
               channel: 0,
               data1: 0,
@@ -7972,22 +8393,25 @@
                 (data[reader.pos + 1] << 8) |
                 data[reader.pos + 2],
             })
+            seq = seq + 1
           }
-          reader.pos += length
-          if (type === 0x2f) break // end of track
+          reader.pos = reader.pos + length
+          if (type === 0x2f) {
+            break
+          } // end of track
           continue
         }
 
         if (status === 0xf0 || status === 0xf7) {
           // system exclusive
           length = music_readVarLen(data, reader)
-          reader.pos += length
+          reader.pos = reader.pos + length
           continue
         }
 
         if (status >= 0xf0) {
           // other system messages (not expected in a file)
-          reader.pos += status === 0xf2 ? 2 : status === 0xf3 ? 1 : 0
+          reader.pos = reader.pos + (status === 0xf2 ? 2 : status === 0xf3 ? 1 : 0)
           continue
         }
 
@@ -7998,68 +8422,75 @@
           case 0x80:
             events.push({
               tick: tick,
-              seq: seq++,
+              seq: seq,
               type: MUSIC_EV_NOTEOFF,
               channel: channel,
               data1: data[reader.pos] & 127,
               data2: 0,
             })
-            reader.pos += 2
+            seq = seq + 1
+            reader.pos = reader.pos + 2
             break
           case 0x90:
             events.push({
               tick: tick,
-              seq: seq++,
+              seq: seq,
               type: data[reader.pos + 1] ? MUSIC_EV_NOTEON : MUSIC_EV_NOTEOFF,
               channel: channel,
               data1: data[reader.pos] & 127,
               data2: data[reader.pos + 1] & 127,
             })
-            reader.pos += 2
+            seq = seq + 1
+            reader.pos = reader.pos + 2
             break
           case 0xb0:
             events.push({
               tick: tick,
-              seq: seq++,
+              seq: seq,
               type: MUSIC_EV_CONTROLLER,
               channel: channel,
               data1: data[reader.pos] & 127,
               data2: data[reader.pos + 1] & 127,
             })
-            reader.pos += 2
+            seq = seq + 1
+            reader.pos = reader.pos + 2
             break
           case 0xc0:
             events.push({
               tick: tick,
-              seq: seq++,
+              seq: seq,
               type: MUSIC_EV_PROGRAM,
               channel: channel,
               data1: data[reader.pos] & 127,
               data2: 0,
             })
-            reader.pos += 1
+            seq = seq + 1
+            reader.pos = reader.pos + 1
             break
           case 0xe0:
             events.push({
               tick: tick,
-              seq: seq++,
+              seq: seq,
               type: MUSIC_EV_PITCHBEND,
               channel: channel,
               data1: 0,
               data2: (data[reader.pos] & 127) | ((data[reader.pos + 1] & 127) << 7),
             })
-            reader.pos += 2
+            seq = seq + 1
+            reader.pos = reader.pos + 2
             break
           case 0xd0: // channel pressure (ignored)
-            reader.pos += 1
+            reader.pos = reader.pos + 1
             break
           default: // 0xa0, key pressure (ignored)
-            reader.pos += 2
+            reader.pos = reader.pos + 2
             break
         }
       }
 
-      if (tick > endtick) endtick = tick
+      if (tick > endtick) {
+        endtick = tick
+      }
     }
 
     // Merge the tracks: by tick, then in file order.
@@ -8080,18 +8511,21 @@
     lasttick = 0
     for (i = 0; i < events.length; i++) {
       ev = events[i]
-      time += (ev.tick - lasttick) * secondspertick
+      time = time + (ev.tick - lasttick) * secondspertick
       lasttick = ev.tick
 
       if (ev.type === MUSIC_EV_TEMPO) {
-        if (!(division & 0x8000))
+        if (!(division & 0x8000)) {
           secondspertick = ev.data2 / 1000000 / (division || 96)
+        }
       } else {
         score.add(time, ev.type, ev.channel, ev.data1, ev.data2)
       }
     }
 
-    if (endtick > lasttick) time += (endtick - lasttick) * secondspertick
+    if (endtick > lasttick) {
+      time = time + (endtick - lasttick) * secondspertick
+    }
     score.add(time, MUSIC_EV_END, 0, 0, 0)
 
     return new music_song_t(score, 100)
@@ -8161,7 +8595,9 @@
 
     if (data.feedback & 1) {
       modlevel = (data.modulator.level & 0x3f) + attenuation
-      if (modlevel > 0x3f) modlevel = 0x3f
+      if (modlevel > 0x3f) {
+        modlevel = 0x3f
+      }
       music_writeReg(0x40 + voice.op1, (data.modulator.scale & 0xc0) | modlevel)
     }
   }
@@ -8181,14 +8617,23 @@
     var block
     var fnum
 
-    if (instrument.flags & MUSIC_GENMIDI_FLAG_FIXED) note = instrument.fixednote
-    else note = voice.note + data.basenoteoffset
+    if (instrument.flags & MUSIC_GENMIDI_FLAG_FIXED) {
+      note = instrument.fixednote
+    } else {
+      note = voice.note + data.basenoteoffset
+    }
 
-    while (note < 0) note += 12
-    while (note > 95) note -= 12
+    while (note < 0) {
+      note = note + 12
+    }
+    while (note > 95) {
+      note -= 12
+    }
 
     semitones = note + ((channel.bend - 8192) / 8192) * channel.bendrange
-    if (voice.instrvoice === 1) semitones += (instrument.finetune - 128) / 64
+    if (voice.instrvoice === 1) {
+      semitones = semitones + (instrument.finetune - 128) / 64
+    }
 
     frequency = MUSIC_NOTE0_FREQUENCY * Math.pow(2, semitones / 12)
 
@@ -8196,10 +8641,12 @@
     block = 0
     fnum = Math.round((frequency * 1048576) / OPL_RATE)
     while (fnum > 1023 && block < 7) {
-      block++
+      block = block + 1
       fnum = Math.round((frequency * (1048576 >> block)) / OPL_RATE)
     }
-    if (fnum > 1023) fnum = 1023
+    if (fnum > 1023) {
+      fnum = 1023
+    }
 
     voice.regb0 = (block << 2) | (fnum >> 8)
     music_writeReg(0xa0 + voice.index, fnum & 0xff)
@@ -8214,7 +8661,8 @@
     if (voice.keyon) {
       voice.keyon = false
       voice.held = false
-      voice.released = music_counter++
+      voice.released = music_counter
+      music_counter = music_counter + 1
       music_writeReg(0xb0 + voice.index, voice.regb0)
     }
   }
@@ -8231,14 +8679,19 @@
 
     for (i = 0; i < OPL_NUM_CHANNELS; i++) {
       voice = music_voices[i]
-      if (!voice.keyon && (best === null || voice.released < best.released))
+      if (!voice.keyon && (best === null || voice.released < best.released)) {
         best = voice
+      }
     }
-    if (best !== null || !steal) return best
+    if (best !== null || !steal) {
+      return best
+    }
 
     for (i = 0; i < OPL_NUM_CHANNELS; i++) {
       voice = music_voices[i]
-      if (best === null || voice.age < best.age) best = voice
+      if (best === null || voice.age < best.age) {
+        best = voice
+      }
     }
     music_keyOff(best)
     return best
@@ -8247,13 +8700,16 @@
   function music_startVoice(channel, note, velocity, instrument, instrvoice) {
     var voice = music_allocVoice(instrvoice === 0)
 
-    if (voice === null) return
+    if (voice === null) {
+      return
+    }
 
     voice.channel = channel
     voice.note = note
     voice.velocity = velocity
     voice.held = false
-    voice.age = music_counter++
+    voice.age = music_counter
+    music_counter = music_counter + 1
 
     if (voice.instrument !== instrument || voice.instrvoice !== instrvoice) {
       voice.instrument = instrument
@@ -8270,10 +8726,14 @@
     var channel = music_channels[channelnum]
     var instrument
 
-    if (!music_instruments) return
+    if (!music_instruments) {
+      return
+    }
 
     if (channelnum === MUSIC_PERCUSSION_CHANNEL) {
-      if (note < MUSIC_PERCUSSION_FIRST || note > MUSIC_PERCUSSION_LAST) return
+      if (note < MUSIC_PERCUSSION_FIRST || note > MUSIC_PERCUSSION_LAST) {
+        return
+      }
       instrument = music_instruments[128 + note - MUSIC_PERCUSSION_FIRST]
     } else {
       instrument = music_instruments[channel.program]
@@ -8285,8 +8745,9 @@
     music_startVoice(channel, note, velocity, instrument, 0)
 
     // The second voice only plays if a voice is free.
-    if (instrument.flags & MUSIC_GENMIDI_FLAG_2VOICE)
+    if (instrument.flags & MUSIC_GENMIDI_FLAG_2VOICE) {
       music_startVoice(channel, note, velocity, instrument, 1)
+    }
   }
 
   function music_releaseNote(channel, note) {
@@ -8295,8 +8756,9 @@
 
     for (i = 0; i < OPL_NUM_CHANNELS; i++) {
       voice = music_voices[i]
-      if (voice.keyon && voice.channel === channel && voice.note === note)
+      if (voice.keyon && voice.channel === channel && voice.note === note) {
         music_keyOff(voice)
+      }
     }
   }
 
@@ -8308,9 +8770,12 @@
     for (i = 0; i < OPL_NUM_CHANNELS; i++) {
       voice = music_voices[i]
       if (voice.keyon && voice.channel === channel && voice.note === note) {
-        if (channel.sustain)
-          voice.held = true // released when the pedal is
-        else music_keyOff(voice)
+        if (channel.sustain) {
+          voice.held = true
+        } // released when the pedal is
+        else {
+          music_keyOff(voice)
+        }
       }
     }
   }
@@ -8326,8 +8791,12 @@
     for (i = 0; i < OPL_NUM_CHANNELS; i++) {
       voice = music_voices[i]
       if (voice.keyon && voice.channel === channel) {
-        if (volume) music_setVolume(voice)
-        if (frequency) music_setFrequency(voice)
+        if (volume) {
+          music_setVolume(voice)
+        }
+        if (frequency) {
+          music_setFrequency(voice)
+        }
       }
     }
   }
@@ -8338,8 +8807,9 @@
 
     for (i = 0; i < OPL_NUM_CHANNELS; i++) {
       voice = music_voices[i]
-      if (voice.keyon && voice.channel === channel && (voice.held || !heldonly))
+      if (voice.keyon && voice.channel === channel && (voice.held || !heldonly)) {
         music_keyOff(voice)
+      }
     }
   }
 
@@ -8364,7 +8834,9 @@
 
       case MUSIC_CTRL_SUSTAIN:
         channel.sustain = value >= 64
-        if (!channel.sustain) music_channelNotesOff(channel, true)
+        if (!channel.sustain) {
+          music_channelNotesOff(channel, true)
+        }
         break
 
       case MUSIC_CTRL_RPN_MSB:
@@ -8416,7 +8888,9 @@
   function music_allNotesOff() {
     var i
 
-    for (i = 0; i < OPL_NUM_CHANNELS; i++) music_keyOff(music_voices[i])
+    for (i = 0; i < OPL_NUM_CHANNELS; i++) {
+      music_keyOff(music_voices[i])
+    }
   }
 
   //
@@ -8460,7 +8934,9 @@
       i = music_eventindex
 
       if (i >= song.count || song.types[i] === MUSIC_EV_END) {
-        if (i < song.count && song.times[i] * rate > music_position) return // the end is not there yet
+        if (i < song.count && song.times[i] * rate > music_position) {
+          return
+        } // the end is not there yet
 
         // End of the song: again from the start, or stop.
         music_allNotesOff()
@@ -8474,9 +8950,11 @@
         return
       }
 
-      if (song.times[i] * rate > music_position) return
+      if (song.times[i] * rate > music_position) {
+        return
+      }
 
-      music_eventindex++
+      music_eventindex = music_eventindex + 1
       channel = song.channels[i]
 
       switch (song.types[i]) {
@@ -8485,8 +8963,11 @@
           break
 
         case MUSIC_EV_NOTEON:
-          if (song.data2[i] === 0) music_noteOff(channel, song.data1[i])
-          else music_noteOn(channel, song.data1[i], song.data2[i])
+          if (song.data2[i] === 0) {
+            music_noteOff(channel, song.data1[i])
+          } else {
+            music_noteOn(channel, song.data1[i], song.data2[i])
+          }
           break
 
         case MUSIC_EV_PITCHBEND:
@@ -8525,7 +9006,9 @@
     var a
 
     if (!music_opl || (!music_playing && music_opl.isSilent())) {
-      for (i = 0; i < count; i++) output[offset + i] = 0
+      for (i = 0; i < count; i++) {
+        output[offset + i] = 0
+      }
       return
     }
 
@@ -8545,16 +9028,22 @@
             next = Math.ceil(
               music_song.times[music_eventindex] * rate - music_position
             )
-            if (next < 1) next = 1
-            if (next < chunk) chunk = next
+            if (next < 1) {
+              next = 1
+            }
+            if (next < chunk) {
+              chunk = next
+            }
           }
         }
       }
 
       music_opl.generate(output, offset, chunk)
 
-      if (advance) music_position += chunk
-      offset += chunk
+      if (advance) {
+        music_position = music_position + chunk
+      }
+      offset = offset + chunk
       count -= chunk
     }
 
@@ -8603,8 +9092,11 @@
   function music_volumeGain() {
     var volume = (music_volume * 127) / MUSIC_MAXVOLUME
 
-    if (volume < 0) volume = 0
-    else if (volume > 127) volume = 127
+    if (volume < 0) {
+      volume = 0
+    } else if (volume > 127) {
+      volume = 127
+    }
     return volume / 127
   }
 
@@ -8622,10 +9114,13 @@
   function music_startOutput() {
     var context = I_GetAudioContext()
 
-    if (!context || music_context) return
+    if (!context || music_context) {
+      return
+    }
 
-    if (!music_opl || music_opl.sampleRate !== context.sampleRate)
+    if (!music_opl || music_opl.sampleRate !== context.sampleRate) {
       music_createSynth(context.sampleRate)
+    }
 
     music_gainnode = context.createGain()
     music_gainnode.gain.value = music_volumeGain()
@@ -8649,13 +9144,19 @@
     var buffer
     var source
 
-    if (!music_context) return
+    if (!music_context) {
+      return
+    }
 
     now = music_context.currentTime
     rate = music_context.sampleRate
 
-    if (music_nexttime < now) music_nexttime = now + MUSIC_RESTART // nothing left to play
-    if (music_nexttime - now >= MUSIC_LOWWATER) return // enough is scheduled
+    if (music_nexttime < now) {
+      music_nexttime = now + MUSIC_RESTART
+    } // nothing left to play
+    if (music_nexttime - now >= MUSIC_LOWWATER) {
+      return
+    } // enough is scheduled
 
     count = Math.round((now + MUSIC_HIGHWATER - music_nexttime) * rate)
     buffer = music_context.createBuffer(1, count, rate)
@@ -8666,7 +9167,7 @@
     source.connect(music_gainnode)
     source.start(music_nexttime)
 
-    music_nexttime += count / rate
+    music_nexttime = music_nexttime + count / rate
   }
 
   //=============================================================================
@@ -8676,7 +9177,9 @@
   //=============================================================================
 
   function I_InitMusic() {
-    if (music_instruments) return
+    if (music_instruments) {
+      return
+    }
 
     music_instruments = music_loadInstruments()
   }
@@ -8699,7 +9202,9 @@
   function I_SetMusicVolume(volume) {
     music_volume = volume
 
-    if (music_gainnode) music_gainnode.gain.value = music_volumeGain()
+    if (music_gainnode) {
+      music_gainnode.gain.value = music_volumeGain()
+    }
   }
 
   //
@@ -8708,13 +9213,16 @@
   function I_PauseSong(handle) {
     if (music_song !== null && music_song === music_songs[handle]) {
       music_paused = true
-      if (music_opl) music_allNotesOff()
+      if (music_opl) {
+        music_allNotesOff()
+      }
     }
   }
 
   function I_ResumeSong(handle) {
-    if (music_song !== null && music_song === music_songs[handle])
+    if (music_song !== null && music_song === music_songs[handle]) {
       music_paused = false
+    }
   }
 
   //
@@ -8726,13 +9234,16 @@
     var handle
 
     song = music_readMus(data)
-    if (!song) song = music_readMidi(data)
+    if (!song) {
+      song = music_readMidi(data)
+    }
     if (!song) {
       printf("I_RegisterSong: unknown music format\n")
       return 0
     }
 
-    handle = music_nexthandle++
+    handle = music_nexthandle
+    music_nexthandle = music_nexthandle + 1
     music_songs[handle] = song
     return handle
   }
@@ -8740,16 +9251,22 @@
   function I_PlaySong(handle, looping) {
     var song = music_songs[handle]
 
-    if (!song) return
+    if (!song) {
+      return
+    }
 
     I_InitMusic()
-    if (!music_instruments) return
+    if (!music_instruments) {
+      return
+    }
 
     // JS: the output may start later (see music_startOutput); the song
     // is set up anyway and starts playing then.
     music_startOutput()
 
-    if (music_opl) music_allNotesOff()
+    if (music_opl) {
+      music_allNotesOff()
+    }
 
     music_song = song
     music_looping = !!looping
@@ -8769,17 +9286,22 @@
       music_playing = false
       music_paused = false
       music_song = null
-      if (music_opl) music_allNotesOff()
+      if (music_opl) {
+        music_allNotesOff()
+      }
     }
   }
 
   function I_UnRegisterSong(handle) {
-    if (music_song !== null && music_song === music_songs[handle]) I_StopSong(handle)
+    if (music_song !== null && music_song === music_songs[handle]) {
+      I_StopSong(handle)
+    }
 
     delete music_songs[handle]
   }
 
   // Is the song playing?
+  // eslint-disable-next-line no-unused-vars
   function I_QrySongPlaying(handle) {
     return music_song !== null && music_song === music_songs[handle] && music_playing
       ? 1
@@ -8877,13 +9399,19 @@
     var slash = Math.max(base.lastIndexOf("/"), base.lastIndexOf("\\"))
     var dot
 
-    if (slash >= 0) base = base.substring(slash + 1)
+    if (slash >= 0) {
+      base = base.substring(slash + 1)
+    }
     dot = base.indexOf(".")
-    if (dot >= 0) base = base.substring(0, dot)
+    if (dot >= 0) {
+      base = base.substring(0, dot)
+    }
     // JS: the C version aborts with I_Error ("Filename base of %s >8 chars").
     // Files picked in a browser often have longer names ("freedoom1.wad"),
     // so the name is cut to eight characters instead.
-    if (base.length > 8) base = base.substring(0, 8)
+    if (base.length > 8) {
+      base = base.substring(0, 8)
+    }
     return strupr(base)
   }
 
@@ -8933,7 +9461,7 @@
       lump.name = ExtractFileBase(file.name)
       lump.data = data
       lumpinfo.push(lump)
-      numlumps++
+      numlumps = numlumps + 1
       return
     }
 
@@ -8966,7 +9494,7 @@
       lump.data = data.subarray(lump.position, lump.position + lump.size)
       lumpinfo.push(lump)
     }
-    numlumps += numfilelumps
+    numlumps = numlumps + numfilelumps
   }
 
   //
@@ -9002,19 +9530,26 @@
     wadfiledata = []
     patchcache = []
 
-    for (i = 0; i < files.length; i++) W_AddFile(files[i])
+    for (i = 0; i < files.length; i++) {
+      W_AddFile(files[i])
+    }
 
-    if (!numlumps) I_Error("W_InitFiles: no files found")
+    if (!numlumps) {
+      I_Error("W_InitFiles: no files found")
+    }
 
     // JS: build the name lookup table.
     lumphash = {}
-    for (i = 0; i < numlumps; i++) lumphash["$" + lumpinfo[i].name] = i
+    for (i = 0; i < numlumps; i++) {
+      lumphash["$" + lumpinfo[i].name] = i
+    }
   }
 
   //
   // W_InitFile
   // Just initialize from a single file.
   //
+  // eslint-disable-next-line no-unused-vars
   function W_InitFile(file) {
     W_InitMultipleFiles([file])
   }
@@ -9022,6 +9557,7 @@
   //
   // W_NumLumps
   //
+  // eslint-disable-next-line no-unused-vars
   function W_NumLumps() {
     return numlumps
   }
@@ -9033,7 +9569,9 @@
   function W_CheckNumForName(name) {
     var key = "$" + strupr(String(name).substring(0, 8))
 
-    if (lumphash.hasOwnProperty(key)) return lumphash[key]
+    if (lumphash.hasOwnProperty(key)) {
+      return lumphash[key]
+    }
 
     // TFB. Not found.
     return -1
@@ -9048,7 +9586,9 @@
 
     i = W_CheckNumForName(name)
 
-    if (i === -1) I_Error("W_GetNumForName: %s not found!", name)
+    if (i === -1) {
+      I_Error("W_GetNumForName: %s not found!", name)
+    }
 
     return i
   }
@@ -9060,8 +9600,9 @@
   function W_LumpLength(lump) {
     // JS: also a negative number, or NaN (see W_CacheLumpNum), where C
     // reads before lumpinfo[]
-    if (!(lump >= 0 && lump < numlumps))
+    if (!(lump >= 0 && lump < numlumps)) {
       I_Error("W_LumpLength: %s >= numlumps", String(lump))
+    }
 
     return lumpinfo[lump].size
   }
@@ -9078,20 +9619,22 @@
     var copy
 
     // JS: also a negative number or NaN (see W_LumpLength)
-    if (!(lump >= 0 && lump < numlumps))
+    if (!(lump >= 0 && lump < numlumps)) {
       I_Error("W_ReadLump: %s >= numlumps", String(lump))
+    }
 
     l = lumpinfo[lump]
 
     // JS: the lump is already in memory: a WAD file cut short gives a
     // shorter view of it (see W_AddFile), where C reads less of the file.
-    if (l.data.length < l.size)
+    if (l.data.length < l.size) {
       I_Error(
         "W_ReadLump: only read %i of %i on lump %i",
         l.data.length,
         l.size,
         lump
       )
+    }
 
     copy = new Uint8Array(l.size)
     copy.set(l.data)
@@ -9104,22 +9647,25 @@
   // JS: returns the lump bytes as a Uint8Array view of the WAD data.
   // Do not modify it: it is shared by every caller. The tag is ignored.
   //
+  // eslint-disable-next-line no-unused-vars
   function W_CacheLumpNum(lump, tag) {
     // JS: C compares the number as unsigned. NaN must stop here too: a
     // PWAD with its own F_START and F_END gives flat numbers past
     // flattranslation[] (R_DrawPlanes), where C reads garbage numbers and
     // stops here.
-    if (!(lump >= 0 && lump < numlumps))
+    if (!(lump >= 0 && lump < numlumps)) {
       I_Error("W_CacheLumpNum: %s >= numlumps", String(lump))
+    }
 
     // JS: the check of W_ReadLump, which C calls here to read the lump
-    if (lumpinfo[lump].data.length < lumpinfo[lump].size)
+    if (lumpinfo[lump].data.length < lumpinfo[lump].size) {
       I_Error(
         "W_ReadLump: only read %i of %i on lump %i",
         lumpinfo[lump].data.length,
         lumpinfo[lump].size,
         lump
       )
+    }
 
     return lumpinfo[lump].data
   }
@@ -9327,8 +9873,8 @@
 
     for (; height > 0; height--) {
       destscreen.set(srcscreen.subarray(src, src + width), dest)
-      src += SCREENWIDTH
-      dest += SCREENWIDTH
+      src = src + SCREENWIDTH
+      dest = dest + SCREENWIDTH
     }
   }
 
@@ -9364,14 +9910,16 @@
       return
     }
 
-    if (!scrn) V_MarkRect(x, y, patch.width, patch.height)
+    if (!scrn) {
+      V_MarkRect(x, y, patch.width, patch.height)
+    }
 
     col = 0
     desttop = y * SCREENWIDTH + x
 
     w = patch.width
 
-    for (; col < w; x++, col++, desttop++) {
+    for (; col < w; x = x + 1, col = col + 1, desttop = desttop + 1) {
       // JS: "column" is the offset of the current post in the lump.
       column = patch.columnofs[col]
 
@@ -9386,9 +9934,11 @@
         dest = desttop + data[column] * SCREENWIDTH
         count = data[column + 1]
 
-        while (count--) {
-          screen[dest] = data[source++]
-          dest += SCREENWIDTH
+        while (count) {
+          count = count - 1
+          screen[dest] = data[source]
+          source = source + 1
+          dest = dest + SCREENWIDTH
         }
         column = column + data[column + 1] + 4
       }
@@ -9426,14 +9976,16 @@
       I_Error("Bad V_DrawPatch in V_DrawPatchFlipped")
     }
 
-    if (!scrn) V_MarkRect(x, y, patch.width, patch.height)
+    if (!scrn) {
+      V_MarkRect(x, y, patch.width, patch.height)
+    }
 
     col = 0
     desttop = y * SCREENWIDTH + x
 
     w = patch.width
 
-    for (; col < w; x++, col++, desttop++) {
+    for (; col < w; x = x + 1, col = col + 1, desttop = desttop + 1) {
       column = patch.columnofs[w - 1 - col]
 
       // step through the posts in a column
@@ -9443,9 +9995,11 @@
         dest = desttop + data[column] * SCREENWIDTH
         count = data[column + 1]
 
-        while (count--) {
-          screen[dest] = data[source++]
-          dest += SCREENWIDTH
+        while (count) {
+          count = count - 1
+          screen[dest] = data[source]
+          source = source + 1
+          dest = dest + SCREENWIDTH
         }
         column = column + data[column + 1] + 4
       }
@@ -9488,10 +10042,11 @@
 
     dest = y * SCREENWIDTH + x
 
-    while (height--) {
+    while (height) {
+      height = height - 1
       screen.set(src.subarray(s, s + width), dest)
-      s += width
-      dest += SCREENWIDTH
+      s = s + width
+      dest = dest + SCREENWIDTH
     }
   }
 
@@ -9502,6 +10057,7 @@
   // JS: "dest" is a Uint8Array; "destofs" (optional, JS only) is the offset
   // where the first pixel goes.
   //
+  // eslint-disable-next-line no-unused-vars
   function V_GetBlock(x, y, scrn, width, height, dest, destofs) {
     var src
     var screen = screens[scrn]
@@ -9520,10 +10076,11 @@
 
     src = y * SCREENWIDTH + x
 
-    while (height--) {
+    while (height) {
+      height = height - 1
       dest.set(screen.subarray(src, src + width), d)
-      src += SCREENWIDTH
-      d += width
+      src = src + SCREENWIDTH
+      d = d + width
     }
   }
 
@@ -9535,7 +10092,9 @@
 
     // stick these in low dos memory on PCs
     // JS: one buffer per screen.
-    for (i = 0; i < 4; i++) screens[i] = new Uint8Array(SCREENWIDTH * SCREENHEIGHT)
+    for (i = 0; i < 4; i++) {
+      screens[i] = new Uint8Array(SCREENWIDTH * SCREENHEIGHT)
+    }
   }
 
   //### f_wipe.js ###############################################################
@@ -9558,8 +10117,10 @@
   //
 
   // wipe types
+  // eslint-disable-next-line no-unused-vars
   var wipe_ColorXForm = 0 // simple gradual pixel change for 8-bit only
   var wipe_Melt = 1 // weird screen melt
+  // eslint-disable-next-line no-unused-vars
   var wipe_NUMWIPES = 2
 
   // when zero, stop the wipe
@@ -9585,12 +10146,16 @@
 
     dest = new Int16Array(width * height)
 
-    for (y = 0; y < height; y++)
-      for (x = 0; x < width; x++) dest[x * height + y] = array[y * width + x]
+    for (y = 0; y < height; y++) {
+      for (x = 0; x < width; x++) {
+        dest[x * height + y] = array[y * width + x]
+      }
+    }
 
     array.set(dest)
   }
 
+  // eslint-disable-next-line no-unused-vars
   function wipe_initColorXForm(width, height, ticks) {
     wipe_scr.set(wipe_scr_start.subarray(0, width * height))
     return 0
@@ -9606,17 +10171,23 @@
     changed = false
 
     // JS: "w" and "e" are indices into wipe_scr and wipe_scr_end.
-    for (w = 0, e = 0; w !== end; w++, e++) {
+    for (w = 0, e = 0; w !== end; w = w + 1, e = e + 1) {
       if (wipe_scr[w] !== wipe_scr_end[e]) {
         if (wipe_scr[w] > wipe_scr_end[e]) {
           newval = wipe_scr[w] - ticks
-          if (newval < wipe_scr_end[e]) wipe_scr[w] = wipe_scr_end[e]
-          else wipe_scr[w] = newval
+          if (newval < wipe_scr_end[e]) {
+            wipe_scr[w] = wipe_scr_end[e]
+          } else {
+            wipe_scr[w] = newval
+          }
           changed = true
         } else if (wipe_scr[w] < wipe_scr_end[e]) {
           newval = wipe_scr[w] + ticks
-          if (newval > wipe_scr_end[e]) wipe_scr[w] = wipe_scr_end[e]
-          else wipe_scr[w] = newval
+          if (newval > wipe_scr_end[e]) {
+            wipe_scr[w] = wipe_scr_end[e]
+          } else {
+            wipe_scr[w] = newval
+          }
           changed = true
         }
       }
@@ -9625,6 +10196,7 @@
     return !changed
   }
 
+  // eslint-disable-next-line no-unused-vars
   function wipe_exitColorXForm(width, height, ticks) {
     return 0
   }
@@ -9632,6 +10204,7 @@
   // JS: was "static int* y" in C (renamed, "y" is too generic for a global)
   var wipe_y = null
 
+  // eslint-disable-next-line no-unused-vars
   function wipe_initMelt(width, height, ticks) {
     var i
     var r
@@ -9651,8 +10224,11 @@
     for (i = 1; i < width; i++) {
       r = (M_Random() % 3) - 1
       wipe_y[i] = wipe_y[i - 1] + r
-      if (wipe_y[i] > 0) wipe_y[i] = 0
-      else if (wipe_y[i] === -16) wipe_y[i] = -15
+      if (wipe_y[i] > 0) {
+        wipe_y[i] = 0
+      } else if (wipe_y[i] === -16) {
+        wipe_y[i] = -15
+      }
     }
 
     return 0
@@ -9673,31 +10249,36 @@
 
     width = width / 2
 
-    while (ticks--) {
+    while (ticks) {
+      ticks = ticks - 1
       for (i = 0; i < width; i++) {
         if (y[i] < 0) {
-          y[i]++
+          y[i] = y[i] + 1
           done = false
         } else if (y[i] < height) {
           dy = y[i] < 16 ? y[i] + 1 : 8
-          if (y[i] + dy >= height) dy = height - y[i]
+          if (y[i] + dy >= height) {
+            dy = height - y[i]
+          }
 
           // JS: "s" and "d" are indices into the short views.
           s = i * height + y[i]
           d = y[i] * width + i
           idx = 0
           for (j = dy; j; j--) {
-            scr[d + idx] = scrEnd[s++]
-            idx += width
+            scr[d + idx] = scrEnd[s]
+            s = s + 1
+            idx = idx + width
           }
-          y[i] += dy
+          y[i] = y[i] + dy
 
           s = i * height
           d = y[i] * width + i
           idx = 0
           for (j = height - y[i]; j; j--) {
-            scr[d + idx] = scrStart[s++]
-            idx += width
+            scr[d + idx] = scrStart[s]
+            s = s + 1
+            idx = idx + width
           }
           done = false
         }
@@ -9707,11 +10288,13 @@
     return done
   }
 
+  // eslint-disable-next-line no-unused-vars
   function wipe_exitMelt(width, height, ticks) {
     wipe_y = null
     return 0
   }
 
+  // eslint-disable-next-line no-unused-vars
   function wipe_StartScreen(x, y, width, height) {
     wipe_scr_start = screens[2]
     I_ReadScreen(wipe_scr_start)
@@ -9735,6 +10318,7 @@
     wipe_exitMelt,
   ]
 
+  // eslint-disable-next-line no-unused-vars
   function wipe_ScreenWipe(wipeno, x, y, width, height, ticks) {
     var rc
 
@@ -9870,8 +10454,11 @@
   var lastflat = 0
   var numflats = 0
 
+  // eslint-disable-next-line no-unused-vars
   var firstpatch = 0
+  // eslint-disable-next-line no-unused-vars
   var lastpatch = 0
+  // eslint-disable-next-line no-unused-vars
   var numpatches = 0
 
   var firstspritelump = 0
@@ -9950,13 +10537,17 @@
       position = originy + source[patchofs]
 
       if (position < 0) {
-        count += position
+        count = count + position
         position = 0
       }
 
-      if (position + count > cacheheight) count = cacheheight - position
+      if (position + count > cacheheight) {
+        count = cacheheight - position
+      }
 
-      if (count > 0) memcpy(cache, cacheofs + position, source, patchofs + 3, count)
+      if (count > 0) {
+        memcpy(cache, cacheofs + position, source, patchofs + 3, count)
+      }
 
       patchofs = patchofs + source[patchofs + 1] + 4
     }
@@ -9998,14 +10589,21 @@
       x1 = patch.originx
       x2 = x1 + realpatch.width
 
-      if (x1 < 0) x = 0
-      else x = x1
+      if (x1 < 0) {
+        x = 0
+      } else {
+        x = x1
+      }
 
-      if (x2 > texture.width) x2 = texture.width
+      if (x2 > texture.width) {
+        x2 = texture.width
+      }
 
       for (; x < x2; x++) {
         // Column does not have multiple patches?
-        if (collump[x] >= 0) continue
+        if (collump[x] >= 0) {
+          continue
+        }
 
         R_DrawColumnInCache(
           realpatch.data,
@@ -10060,12 +10658,17 @@
       x1 = patch.originx
       x2 = x1 + realpatch.width
 
-      if (x1 < 0) x = 0
-      else x = x1
+      if (x1 < 0) {
+        x = 0
+      } else {
+        x = x1
+      }
 
-      if (x2 > texture.width) x2 = texture.width
+      if (x2 > texture.width) {
+        x2 = texture.width
+      }
       for (; x < x2; x++) {
-        patchcount[x]++
+        patchcount[x] = patchcount[x] + 1
         collump[x] = patch.patch
         colofs[x] = realpatch.columnofs[x - x1] + 3
       }
@@ -10096,7 +10699,7 @@
           I_Error("R_GenerateLookup: texture %i is >64k", texnum)
         }
 
-        texturecompositesize[texnum] += texture.height
+        texturecompositesize[texnum] = texturecompositesize[texnum] + texture.height
       }
     }
   }
@@ -10120,7 +10723,9 @@
       return W_CacheLumpNum(lump, PU_CACHE)
     }
 
-    if (!texturecomposite[tex]) R_GenerateComposite(tex)
+    if (!texturecomposite[tex]) {
+      R_GenerateComposite(tex)
+    }
 
     getcolumnofs = ofs
     return texturecomposite[tex]
@@ -10145,6 +10750,7 @@
 
     var maptex
     var maptex2
+    // eslint-disable-next-line no-unused-vars
     var maptex1
 
     var name
@@ -10210,13 +10816,19 @@
     temp2 = W_GetNumForName("S_END") - 1
     temp3 = idiv(temp2 - temp1 + 63, 64) + idiv(numtextures + 63, 64)
     printf("[")
-    for (i = 0; i < temp3; i++) printf(" ")
+    for (i = 0; i < temp3; i++) {
+      printf(" ")
+    }
     printf("         ]")
-    for (i = 0; i < temp3; i++) printf("\x08")
+    for (i = 0; i < temp3; i++) {
+      printf("\x08")
+    }
     printf("\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08")
 
-    for (i = 0; i < numtextures; i++, directory += 4) {
-      if (!(i & 63)) printf(".")
+    for (i = 0; i < numtextures; i = i + 1, directory = directory + 4) {
+      if (!(i & 63)) {
+        printf(".")
+      }
 
       if (i === numtextures1) {
         // Start looking in second texture file.
@@ -10227,7 +10839,9 @@
 
       offset = readLong(maptex, directory)
 
-      if (offset > maxoff) I_Error("R_InitTextures: bad texture directory")
+      if (offset > maxoff) {
+        I_Error("R_InitTextures: bad texture directory")
+      }
 
       mtexture = offset
 
@@ -10242,13 +10856,18 @@
       // JS: a negative width or height (a damaged TEXTURE1/2) would make
       // arrays of a negative size here and in R_GenerateLookup. C gives
       // it to Z_Malloc, and its memory goes wrong; the port stops.
-      if (texture.width < 0 || texture.height < 0)
+      if (texture.width < 0 || texture.height < 0) {
         I_Error("R_InitTextures: bad size of texture %s", texture.name)
+      }
 
       texture.patches = new Array(texture.patchcount > 0 ? texture.patchcount : 0)
       mpatch = mtexture + MAPTEXTURE_SIZE
 
-      for (j = 0; j < texture.patchcount; j++, mpatch += MAPPATCH_SIZE) {
+      for (
+        j = 0;
+        j < texture.patchcount;
+        j = j + 1, mpatch = mpatch + MAPPATCH_SIZE
+      ) {
         patch = texture.patches[j] = new texpatch_t()
         patch.originx = readShort(maptex, mpatch)
         patch.originy = readShort(maptex, mpatch + 2)
@@ -10263,12 +10882,14 @@
       texturecolumnofs[i] = new Uint16Array(texture.width)
 
       j = 1
-      while (j * 2 <= texture.width) j <<= 1
+      while (j * 2 <= texture.width) {
+        j <<= 1
+      }
 
       texturewidthmask[i] = j - 1
       textureheight[i] = texture.height << FRACBITS
 
-      totalwidth += texture.width
+      totalwidth = totalwidth + texture.width
     }
 
     // (JS: Z_Free (maptex1/maptex2) dropped.)
@@ -10278,16 +10899,22 @@
     texturehash = {}
     for (i = 0; i < numtextures; i++) {
       name = "$" + strupr(textures[i].name)
-      if (!texturehash.hasOwnProperty(name)) texturehash[name] = i
+      if (!texturehash.hasOwnProperty(name)) {
+        texturehash[name] = i
+      }
     }
 
     // Precalculate whatever possible.
-    for (i = 0; i < numtextures; i++) R_GenerateLookup(i)
+    for (i = 0; i < numtextures; i++) {
+      R_GenerateLookup(i)
+    }
 
     // Create translation table for global animation.
     texturetranslation = new Int32Array(numtextures + 1)
 
-    for (i = 0; i < numtextures; i++) texturetranslation[i] = i
+    for (i = 0; i < numtextures; i++) {
+      texturetranslation[i] = i
+    }
   }
 
   //
@@ -10303,7 +10930,9 @@
     // Create translation table for global animation.
     flattranslation = new Int32Array(numflats + 1)
 
-    for (i = 0; i < numflats; i++) flattranslation[i] = i
+    for (i = 0; i < numflats; i++) {
+      flattranslation[i] = i
+    }
   }
 
   //
@@ -10325,7 +10954,9 @@
     spritetopoffset = new Int32Array(numspritelumps)
 
     for (i = 0; i < numspritelumps; i++) {
-      if (!(i & 63)) printf(".")
+      if (!(i & 63)) {
+        printf(".")
+      }
 
       patch = W_CachePatchNum(firstspritelump + i, PU_CACHE)
       spritewidth[i] = patch.width << FRACBITS
@@ -10350,8 +10981,9 @@
     colormaps = W_ReadLump(lump)
 
     colormapviews = []
-    for (i = 0; (i + 1) * 256 <= colormaps.length; i++)
+    for (i = 0; (i + 1) * 256 <= colormaps.length; i++) {
       colormapviews.push(colormaps.subarray(i * 256, (i + 1) * 256))
+    }
   }
 
   //
@@ -10380,8 +11012,9 @@
 
     i = W_CheckNumForName(name)
 
-    if (i === -1)
+    if (i === -1) {
       I_Error("R_FlatNumForName: %s not found", String(name).substring(0, 8))
+    }
 
     return i - firstflat
   }
@@ -10404,11 +11037,15 @@
     var key
 
     // "NoTexture" marker.
-    if (name.charAt(0) === "-") return 0
+    if (name.charAt(0) === "-") {
+      return 0
+    }
 
     key = "$" + strupr(name.substring(0, 8))
 
-    if (texturehash.hasOwnProperty(key)) return texturehash[key]
+    if (texturehash.hasOwnProperty(key)) {
+      return texturehash[key]
+    }
 
     return -1
   }
@@ -10454,7 +11091,9 @@
     var th
     var sf
 
-    if (demoplayback) return
+    if (demoplayback) {
+      return
+    }
 
     // Precache flats.
     flatpresent = new Uint8Array(numflats)
@@ -10469,7 +11108,7 @@
     for (i = 0; i < numflats; i++) {
       if (flatpresent[i]) {
         lump = firstflat + i
-        flatmemory += lumpinfo[lump].size
+        flatmemory = flatmemory + lumpinfo[lump].size
         W_CacheLumpNum(lump, PU_CACHE)
       }
     }
@@ -10493,13 +11132,15 @@
 
     texturememory = 0
     for (i = 0; i < numtextures; i++) {
-      if (!texturepresent[i]) continue
+      if (!texturepresent[i]) {
+        continue
+      }
 
       texture = textures[i]
 
       for (j = 0; j < texture.patchcount; j++) {
         lump = texture.patches[j].patch
-        texturememory += lumpinfo[lump].size
+        texturememory = texturememory + lumpinfo[lump].size
         W_CacheLumpNum(lump, PU_CACHE)
       }
     }
@@ -10508,18 +11149,22 @@
     spritepresent = new Uint8Array(numsprites)
 
     for (th = thinkercap.next; th !== thinkercap; th = th.next) {
-      if (th.func === P_MobjThinker) spritepresent[th.sprite] = 1
+      if (th.func === P_MobjThinker) {
+        spritepresent[th.sprite] = 1
+      }
     }
 
     spritememory = 0
     for (i = 0; i < numsprites; i++) {
-      if (!spritepresent[i]) continue
+      if (!spritepresent[i]) {
+        continue
+      }
 
       for (j = 0; j < sprites[i].numframes; j++) {
         sf = sprites[i].spriteframes[j]
         for (k = 0; k < 8; k++) {
           lump = firstspritelump + sf.lump[k]
-          spritememory += lumpinfo[lump].size
+          spritememory = spritememory + lumpinfo[lump].size
           W_CacheLumpNum(lump, PU_CACHE)
         }
       }
@@ -10606,6 +11251,7 @@
   //  and the total size == width*height*depth/8.,
   //
 
+  // eslint-disable-next-line no-unused-vars
   var viewimage = null // (unused)
   var viewwidth = 0
   var scaledviewwidth = 0
@@ -10619,6 +11265,7 @@
   //  translate a limited part to another
   //  (color ramps used for  suit colors).
   // (Not used, see translationtables.)
+  // eslint-disable-next-line no-unused-vars
   var translations = makeArray(3, function () {
     return new Uint8Array(256)
   })
@@ -10640,6 +11287,7 @@
   var dc_sourceofs = 0
 
   // just for profiling
+  // eslint-disable-next-line no-unused-vars
   var dccount = 0
 
   //
@@ -10664,14 +11312,22 @@
     var colormap = dc_colormap
 
     // JS: was RANGECHECK, see above.
-    if (dc_x >>> 0 >= viewwidth) return
-    if (dc_yl < 0) dc_yl = 0
-    if (dc_yh >= viewheight) dc_yh = viewheight - 1
+    if (dc_x >>> 0 >= viewwidth) {
+      return
+    }
+    if (dc_yl < 0) {
+      dc_yl = 0
+    }
+    if (dc_yh >= viewheight) {
+      dc_yh = viewheight - 1
+    }
 
     count = dc_yh - dc_yl
 
     // Zero length, column does not exceed a pixel.
-    if (count < 0) return
+    if (count < 0) {
+      return
+    }
 
     // Framebuffer destination address.
     // Use ylookup LUT to avoid multiply with ScreenWidth.
@@ -10696,9 +11352,10 @@
       //  using a lighting/special effects LUT.
       screen[dest] = colormap[source[sourceofs + ((frac >> FRACBITS) & 127)]]
 
-      dest += SCREENWIDTH
+      dest = dest + SCREENWIDTH
       frac = (frac + fracstep) | 0
-    } while (count--)
+      count = count - 1
+    } while (count >= 0)
   }
 
   // (An unused, loop unrolled version of R_DrawColumn was here.)
@@ -10716,14 +11373,22 @@
     var colormap = dc_colormap
 
     // JS: was RANGECHECK, see R_DrawColumn.
-    if (dc_x >>> 0 >= viewwidth) return
-    if (dc_yl < 0) dc_yl = 0
-    if (dc_yh >= viewheight) dc_yh = viewheight - 1
+    if (dc_x >>> 0 >= viewwidth) {
+      return
+    }
+    if (dc_yl < 0) {
+      dc_yl = 0
+    }
+    if (dc_yh >= viewheight) {
+      dc_yh = viewheight - 1
+    }
 
     count = dc_yh - dc_yl
 
     // Zero length.
-    if (count < 0) return
+    if (count < 0) {
+      return
+    }
 
     //  dccount++;
     // Blocky mode, need to multiply by 2.
@@ -10744,10 +11409,11 @@
       // Hack. Does not work corretly.
       screen[dest2] = screen[dest] =
         colormap[source[sourceofs + ((frac >> FRACBITS) & 127)]]
-      dest += SCREENWIDTH
-      dest2 += SCREENWIDTH
+      dest = dest + SCREENWIDTH
+      dest2 = dest2 + SCREENWIDTH
       frac = (frac + fracstep) | 0
-    } while (count--)
+      count = count - 1
+    } while (count >= 0)
   }
 
   //
@@ -10827,22 +11493,34 @@
     var screen = screens[0]
 
     // Adjust borders. Low...
-    if (!dc_yl) dc_yl = 1
+    if (!dc_yl) {
+      dc_yl = 1
+    }
 
     // .. and high.
-    if (dc_yh === viewheight - 1) dc_yh = viewheight - 2
+    if (dc_yh === viewheight - 1) {
+      dc_yh = viewheight - 2
+    }
 
     // JS: was RANGECHECK, see R_DrawColumn. (The fuzz effect reads one
     // row above and below, so the column is kept inside rows
     // 1 .. viewheight-2.)
-    if (dc_x >>> 0 >= viewwidth) return
-    if (dc_yl < 1) dc_yl = 1
-    if (dc_yh > viewheight - 2) dc_yh = viewheight - 2
+    if (dc_x >>> 0 >= viewwidth) {
+      return
+    }
+    if (dc_yl < 1) {
+      dc_yl = 1
+    }
+    if (dc_yh > viewheight - 2) {
+      dc_yh = viewheight - 2
+    }
 
     count = dc_yh - dc_yl
 
     // Zero length.
-    if (count < 0) return
+    if (count < 0) {
+      return
+    }
 
     // Keep till detailshift bug in blocky mode fixed,
     //  or blocky mode removed.
@@ -10866,12 +11544,16 @@
       screen[dest] = colormaps[6 * 256 + screen[dest + fuzzoffset[fuzzpos]]]
 
       // Clamp table lookup index.
-      if (++fuzzpos === FUZZTABLE) fuzzpos = 0
+      fuzzpos = fuzzpos + 1
+      if (fuzzpos === FUZZTABLE) {
+        fuzzpos = 0
+      }
 
-      dest += SCREENWIDTH
+      dest = dest + SCREENWIDTH
 
       frac = (frac + fracstep) | 0
-    } while (count--)
+      count = count - 1
+    } while (count >= 0)
   }
 
   //
@@ -10905,12 +11587,20 @@
     var translation = dc_translation
 
     // JS: was RANGECHECK, see R_DrawColumn.
-    if (dc_x >>> 0 >= viewwidth) return
-    if (dc_yl < 0) dc_yl = 0
-    if (dc_yh >= viewheight) dc_yh = viewheight - 1
+    if (dc_x >>> 0 >= viewwidth) {
+      return
+    }
+    if (dc_yl < 0) {
+      dc_yl = 0
+    }
+    if (dc_yh >= viewheight) {
+      dc_yh = viewheight - 1
+    }
 
     count = dc_yh - dc_yl
-    if (count < 0) return
+    if (count < 0) {
+      return
+    }
 
     // WATCOM VGA specific.
     // (An unused piece of WATCOM VGA code was here.)
@@ -10930,10 +11620,11 @@
       // Thus the "green" ramp of the player 0 sprite
       //  is mapped to gray, red, black/indigo.
       screen[dest] = colormap[translation[source[sourceofs + (frac >> FRACBITS)]]]
-      dest += SCREENWIDTH
+      dest = dest + SCREENWIDTH
 
       frac = (frac + fracstep) | 0
-    } while (count--)
+      count = count - 1
+    } while (count >= 0)
   }
 
   //
@@ -11001,6 +11692,7 @@
   var ds_source = null
 
   // just for profiling
+  // eslint-disable-next-line no-unused-vars
   var dscount = 0
 
   //
@@ -11020,8 +11712,14 @@
     var colormap = ds_colormap
 
     // JS: was RANGECHECK, see above.
-    if (ds_x2 < ds_x1 || ds_x1 < 0 || ds_x2 >= viewwidth || ds_y >>> 0 >= viewheight)
+    if (
+      ds_x2 < ds_x1 ||
+      ds_x1 < 0 ||
+      ds_x2 >= viewwidth ||
+      ds_y >>> 0 >= viewheight
+    ) {
       return
+    }
     //  dscount++;
 
     xfrac = ds_xfrac
@@ -11038,12 +11736,14 @@
 
       // Lookup pixel from flat texture tile,
       //  re-index using light/colormap.
-      screen[dest++] = colormap[source[spot]]
+      screen[dest] = colormap[source[spot]]
+      dest = dest + 1
 
       // Next step in u,v.
       xfrac = (xfrac + ds_xstep) | 0
       yfrac = (yfrac + ds_ystep) | 0
-    } while (count--)
+      count = count - 1
+    } while (count >= 0)
   }
 
   // (An unused, loop unrolled version of R_DrawSpan was here.)
@@ -11062,8 +11762,14 @@
     var colormap = ds_colormap
 
     // JS: was RANGECHECK, see R_DrawSpan.
-    if (ds_x2 < ds_x1 || ds_x1 < 0 || ds_x2 >= viewwidth || ds_y >>> 0 >= viewheight)
+    if (
+      ds_x2 < ds_x1 ||
+      ds_x1 < 0 ||
+      ds_x2 >= viewwidth ||
+      ds_y >>> 0 >= viewheight
+    ) {
       return
+    }
     //  dscount++;
 
     xfrac = ds_xfrac
@@ -11084,12 +11790,15 @@
       spot = ((yfrac >> (16 - 6)) & (63 * 64)) + ((xfrac >> 16) & 63)
       // Lowres/blocky mode does it twice,
       //  while scale is adjusted appropriately.
-      screen[dest++] = colormap[source[spot]]
-      screen[dest++] = colormap[source[spot]]
+      screen[dest] = colormap[source[spot]]
+      dest = dest + 1
+      screen[dest] = colormap[source[spot]]
+      dest = dest + 1
 
       xfrac = (xfrac + ds_xstep) | 0
       yfrac = (yfrac + ds_ystep) | 0
-    } while (count--)
+      count = count - 1
+    } while (count >= 0)
   }
 
   //
@@ -11108,15 +11817,22 @@
     viewwindowx = (SCREENWIDTH - width) >> 1
 
     // Column offset. For windows.
-    for (i = 0; i < width; i++) columnofs[i] = viewwindowx + i
+    for (i = 0; i < width; i++) {
+      columnofs[i] = viewwindowx + i
+    }
 
     // Samw with base row offset.
-    if (width === SCREENWIDTH) viewwindowy = 0
-    else viewwindowy = (SCREENHEIGHT - SBARHEIGHT - height) >> 1
+    if (width === SCREENWIDTH) {
+      viewwindowy = 0
+    } else {
+      viewwindowy = (SCREENHEIGHT - SBARHEIGHT - height) >> 1
+    }
 
     // Preclaculate all row offsets.
     // JS: offsets into screens[0].
-    for (i = 0; i < height; i++) ylookup[i] = (i + viewwindowy) * SCREENWIDTH
+    for (i = 0; i < height; i++) {
+      ylookup[i] = (i + viewwindowy) * SCREENWIDTH
+    }
   }
 
   //
@@ -11141,10 +11857,15 @@
 
     var name
 
-    if (scaledviewwidth === 320) return
+    if (scaledviewwidth === 320) {
+      return
+    }
 
-    if (gamemode === commercial) name = name2
-    else name = name1
+    if (gamemode === commercial) {
+      name = name2
+    } else {
+      name = name1
+    }
 
     src = W_CacheLumpName(name, PU_CACHE)
     dest = screens[1]
@@ -11153,31 +11874,35 @@
     for (y = 0; y < SCREENHEIGHT - SBARHEIGHT; y++) {
       for (x = 0; x < SCREENWIDTH / 64; x++) {
         memcpy(dest, destofs, src, (y & 63) << 6, 64)
-        destofs += 64
+        destofs = destofs + 64
       }
 
       if (SCREENWIDTH & 63) {
         memcpy(dest, destofs, src, (y & 63) << 6, SCREENWIDTH & 63)
-        destofs += SCREENWIDTH & 63
+        destofs = destofs + (SCREENWIDTH & 63)
       }
     }
 
     patch = W_CachePatchName("brdr_t", PU_CACHE)
 
-    for (x = 0; x < scaledviewwidth; x += 8)
+    for (x = 0; x < scaledviewwidth; x = x + 8) {
       V_DrawPatch(viewwindowx + x, viewwindowy - 8, 1, patch)
+    }
     patch = W_CachePatchName("brdr_b", PU_CACHE)
 
-    for (x = 0; x < scaledviewwidth; x += 8)
+    for (x = 0; x < scaledviewwidth; x = x + 8) {
       V_DrawPatch(viewwindowx + x, viewwindowy + viewheight, 1, patch)
+    }
     patch = W_CachePatchName("brdr_l", PU_CACHE)
 
-    for (y = 0; y < viewheight; y += 8)
+    for (y = 0; y < viewheight; y = y + 8) {
       V_DrawPatch(viewwindowx - 8, viewwindowy + y, 1, patch)
+    }
     patch = W_CachePatchName("brdr_r", PU_CACHE)
 
-    for (y = 0; y < viewheight; y += 8)
+    for (y = 0; y < viewheight; y = y + 8) {
       V_DrawPatch(viewwindowx + scaledviewwidth, viewwindowy + y, 1, patch)
+    }
 
     // Draw beveled edge.
     V_DrawPatch(
@@ -11232,7 +11957,9 @@
     var ofs
     var i
 
-    if (scaledviewwidth === SCREENWIDTH) return
+    if (scaledviewwidth === SCREENWIDTH) {
+      return
+    }
 
     top = idiv(SCREENHEIGHT - SBARHEIGHT - viewheight, 2)
     side = idiv(SCREENWIDTH - scaledviewwidth, 2)
@@ -11250,7 +11977,7 @@
 
     for (i = 1; i < viewheight; i++) {
       R_VideoErase(ofs, side)
-      ofs += SCREENWIDTH
+      ofs = ofs + SCREENWIDTH
     }
 
     // ?
@@ -11323,7 +12050,9 @@
   var framecount = 0
 
   var sscount = 0
+  // eslint-disable-next-line no-unused-vars
   var linecount = 0
+  // eslint-disable-next-line no-unused-vars
   var loopcount = 0
 
   var viewx = 0
@@ -11386,6 +12115,7 @@
   var colfunc = null
   var basecolfunc = null
   var fuzzcolfunc = null
+  // eslint-disable-next-line no-unused-vars
   var transcolfunc = null
   var spanfunc = null
 
@@ -11394,11 +12124,20 @@
   // Expand a given bbox
   // so that it encloses a given point.
   //
+  // eslint-disable-next-line no-unused-vars
   function R_AddPointToBox(x, y, box) {
-    if (x < box[BOXLEFT]) box[BOXLEFT] = x
-    if (x > box[BOXRIGHT]) box[BOXRIGHT] = x
-    if (y < box[BOXBOTTOM]) box[BOXBOTTOM] = y
-    if (y > box[BOXTOP]) box[BOXTOP] = y
+    if (x < box[BOXLEFT]) {
+      box[BOXLEFT] = x
+    }
+    if (x > box[BOXRIGHT]) {
+      box[BOXRIGHT] = x
+    }
+    if (y < box[BOXBOTTOM]) {
+      box[BOXBOTTOM] = y
+    }
+    if (y > box[BOXTOP]) {
+      box[BOXTOP] = y
+    }
   }
 
   //
@@ -11416,12 +12155,16 @@
     var right
 
     if (!node.dx) {
-      if (x <= node.x) return node.dy > 0 ? 1 : 0
+      if (x <= node.x) {
+        return node.dy > 0 ? 1 : 0
+      }
 
       return node.dy < 0 ? 1 : 0
     }
     if (!node.dy) {
-      if (y <= node.y) return node.dx < 0 ? 1 : 0
+      if (y <= node.y) {
+        return node.dx < 0 ? 1 : 0
+      }
 
       return node.dx > 0 ? 1 : 0
     }
@@ -11467,12 +12210,16 @@
     ldy = (line.v2.y - ly) | 0
 
     if (!ldx) {
-      if (x <= lx) return ldy > 0 ? 1 : 0
+      if (x <= lx) {
+        return ldy > 0 ? 1 : 0
+      }
 
       return ldy < 0 ? 1 : 0
     }
     if (!ldy) {
-      if (y <= ly) return ldx < 0 ? 1 : 0
+      if (y <= ly) {
+        return ldx < 0 ? 1 : 0
+      }
 
       return ldx > 0 ? 1 : 0
     }
@@ -11515,7 +12262,9 @@
     x = (x - viewx) | 0
     y = (y - viewy) | 0
 
-    if (!x && !y) return 0
+    if (!x && !y) {
+      return 0
+    }
 
     if (x >= 0) {
       // x >=0
@@ -11643,9 +12392,14 @@
     if (den > num >> 16) {
       scale = FixedDiv(num, den)
 
-      if (scale > 64 * FRACUNIT) scale = 64 * FRACUNIT
-      else if (scale < 256) scale = 256
-    } else scale = 64 * FRACUNIT
+      if (scale > 64 * FRACUNIT) {
+        scale = 64 * FRACUNIT
+      } else if (scale < 256) {
+        scale = 256
+      }
+    } else {
+      scale = 64 * FRACUNIT
+    }
 
     return scale
   }
@@ -11678,14 +12432,19 @@
     )
 
     for (i = 0; i < FINEANGLES / 2; i++) {
-      if (finetangent[i] > FRACUNIT * 2) t = -1
-      else if (finetangent[i] < -FRACUNIT * 2) t = viewwidth + 1
-      else {
+      if (finetangent[i] > FRACUNIT * 2) {
+        t = -1
+      } else if (finetangent[i] < -FRACUNIT * 2) {
+        t = viewwidth + 1
+      } else {
         t = FixedMul(finetangent[i], focallength)
         t = (centerxfrac - t + FRACUNIT - 1) >> FRACBITS
 
-        if (t < -1) t = -1
-        else if (t > viewwidth + 1) t = viewwidth + 1
+        if (t < -1) {
+          t = -1
+        } else if (t > viewwidth + 1) {
+          t = viewwidth + 1
+        }
       }
       viewangletox[i] = t
     }
@@ -11695,7 +12454,9 @@
     //  that maps to x.
     for (x = 0; x <= viewwidth; x++) {
       i = 0
-      while (viewangletox[i] > x) i++
+      while (viewangletox[i] > x) {
+        i = i + 1
+      }
       xtoviewangle[x] = ((i << ANGLETOFINESHIFT) - ANG90) >>> 0
     }
 
@@ -11704,8 +12465,11 @@
       t = FixedMul(finetangent[i], focallength)
       t = centerx - t
 
-      if (viewangletox[i] === -1) viewangletox[i] = 0
-      else if (viewangletox[i] === viewwidth + 1) viewangletox[i] = viewwidth
+      if (viewangletox[i] === -1) {
+        viewangletox[i] = 0
+      } else if (viewangletox[i] === viewwidth + 1) {
+        viewangletox[i] = viewwidth
+      }
     }
 
     clipangle = xtoviewangle[0]
@@ -11734,9 +12498,13 @@
         scale >>= LIGHTSCALESHIFT
         level = startmap - idiv(scale, DISTMAP)
 
-        if (level < 0) level = 0
+        if (level < 0) {
+          level = 0
+        }
 
-        if (level >= NUMCOLORMAPS) level = NUMCOLORMAPS - 1
+        if (level >= NUMCOLORMAPS) {
+          level = NUMCOLORMAPS - 1
+        }
 
         // JS: C "colormaps + level*256"
         zlight[i][j] = colormapviews[level]
@@ -11811,7 +12579,9 @@
     pspriteiscale = idiv(FRACUNIT * SCREENWIDTH, viewwidth)
 
     // thing clipping
-    for (i = 0; i < viewwidth; i++) screenheightarray[i] = viewheight
+    for (i = 0; i < viewwidth; i++) {
+      screenheightarray[i] = viewheight
+    }
 
     // planes
     for (i = 0; i < viewheight; i++) {
@@ -11833,9 +12603,13 @@
         level =
           startmap - idiv(idiv(j * SCREENWIDTH, viewwidth << detailshift), DISTMAP)
 
-        if (level < 0) level = 0
+        if (level < 0) {
+          level = 0
+        }
 
-        if (level >= NUMCOLORMAPS) level = NUMCOLORMAPS - 1
+        if (level >= NUMCOLORMAPS) {
+          level = NUMCOLORMAPS - 1
+        }
 
         // JS: C "colormaps + level*256"
         scalelight[i][j] = colormapviews[level]
@@ -11879,7 +12653,9 @@
     var nodenum
 
     // single subsector is a special case
-    if (!numnodes) return subsectors[0]
+    if (!numnodes) {
+      return subsectors[0]
+    }
 
     nodenum = numnodes - 1
 
@@ -11917,11 +12693,15 @@
 
       walllights = scalelightfixed
 
-      for (i = 0; i < MAXLIGHTSCALE; i++) scalelightfixed[i] = fixedcolormap
-    } else fixedcolormap = null
+      for (i = 0; i < MAXLIGHTSCALE; i++) {
+        scalelightfixed[i] = fixedcolormap
+      }
+    } else {
+      fixedcolormap = null
+    }
 
-    framecount++
-    validcount++
+    framecount = framecount + 1
+    validcount = validcount + 1
   }
 
   //
@@ -12038,7 +12818,9 @@
     // Find the first range that touches the range
     //  (adjacent pixels are touching).
     start = 0
-    while (solidsegs[start].last < first - 1) start++
+    while (solidsegs[start].last < first - 1) {
+      start = start + 1
+    }
 
     if (first < solidsegs[start].first) {
       if (last < solidsegs[start].first - 1) {
@@ -12046,14 +12828,16 @@
         //  so insert a new clippost.
         R_StoreWallRange(first, last)
         next = newend
-        newend++
+        newend = newend + 1
 
         // JS: grow the array instead of overflowing it.
-        if (newend === solidsegs.length) solidsegs.push(new cliprange_t())
+        if (newend === solidsegs.length) {
+          solidsegs.push(new cliprange_t())
+        }
 
         while (next !== start) {
           solidsegs[next].copyFrom(solidsegs[next - 1])
-          next--
+          next = next - 1
         }
         solidsegs[next].first = first
         solidsegs[next].last = last
@@ -12067,7 +12851,9 @@
     }
 
     // Bottom contained in start?
-    if (last <= solidsegs[start].last) return
+    if (last <= solidsegs[start].last) {
+      return
+    }
 
     // JS: "goto crunch" is "break crunch" out of this block.
     crunch: {
@@ -12075,7 +12861,7 @@
       while (last >= solidsegs[next + 1].first - 1) {
         // There is a fragment between two posts.
         R_StoreWallRange(solidsegs[next].last + 1, solidsegs[next + 1].first - 1)
-        next++
+        next = next + 1
 
         if (last <= solidsegs[next].last) {
           // Bottom is contained in next.
@@ -12099,9 +12885,11 @@
       return
     }
 
-    while (next++ !== newend) {
+    while (next !== newend) {
+      next = next + 1
       // Remove a post.
-      solidsegs[++start].copyFrom(solidsegs[next])
+      start = start + 1
+      solidsegs[start].copyFrom(solidsegs[next])
     }
 
     newend = start + 1
@@ -12120,7 +12908,9 @@
     // Find the first range that touches the range
     //  (adjacent pixels are touching).
     start = 0
-    while (solidsegs[start].last < first - 1) start++
+    while (solidsegs[start].last < first - 1) {
+      start = start + 1
+    }
 
     if (first < solidsegs[start].first) {
       if (last < solidsegs[start].first - 1) {
@@ -12134,14 +12924,18 @@
     }
 
     // Bottom contained in start?
-    if (last <= solidsegs[start].last) return
+    if (last <= solidsegs[start].last) {
+      return
+    }
 
     while (last >= solidsegs[start + 1].first - 1) {
       // There is a fragment between two posts.
       R_StoreWallRange(solidsegs[start].last + 1, solidsegs[start + 1].first - 1)
-      start++
+      start = start + 1
 
-      if (last <= solidsegs[start].last) return
+      if (last <= solidsegs[start].last) {
+        return
+      }
     }
 
     // There is a fragment after *next.
@@ -12185,7 +12979,9 @@
     span = (angle1 - angle2) >>> 0
 
     // Back side? I.e. backface culling?
-    if (span >= ANG180) return
+    if (span >= ANG180) {
+      return
+    }
 
     // Global angle needed by segcalc.
     rw_angle1 = angle1 | 0 // (an int in C)
@@ -12197,7 +12993,9 @@
       tspan = (tspan - 2 * clipangle) >>> 0
 
       // Totally off the left edge?
-      if (tspan >= span) return
+      if (tspan >= span) {
+        return
+      }
 
       angle1 = clipangle
     }
@@ -12206,7 +13004,9 @@
       tspan = (tspan - 2 * clipangle) >>> 0
 
       // Totally off the left edge?
-      if (tspan >= span) return
+      if (tspan >= span) {
+        return
+      }
       angle2 = -clipangle >>> 0
     }
 
@@ -12218,7 +13018,9 @@
     x2 = viewangletox[angle2]
 
     // Does not cross a pixel?
-    if (x1 === x2) return
+    if (x1 === x2) {
+      return
+    }
 
     backsector = line.backsector
 
@@ -12313,16 +13115,26 @@
 
     // Find the corners of the box
     // that define the edges from current viewpoint.
-    if (viewx <= bspcoord[BOXLEFT]) boxx = 0
-    else if (viewx < bspcoord[BOXRIGHT]) boxx = 1
-    else boxx = 2
+    if (viewx <= bspcoord[BOXLEFT]) {
+      boxx = 0
+    } else if (viewx < bspcoord[BOXRIGHT]) {
+      boxx = 1
+    } else {
+      boxx = 2
+    }
 
-    if (viewy >= bspcoord[BOXTOP]) boxy = 0
-    else if (viewy > bspcoord[BOXBOTTOM]) boxy = 1
-    else boxy = 2
+    if (viewy >= bspcoord[BOXTOP]) {
+      boxy = 0
+    } else if (viewy > bspcoord[BOXBOTTOM]) {
+      boxy = 1
+    } else {
+      boxy = 2
+    }
 
     boxpos = (boxy << 2) + boxx
-    if (boxpos === 5) return true
+    if (boxpos === 5) {
+      return true
+    }
 
     x1 = bspcoord[checkcoord[boxpos][0]]
     y1 = bspcoord[checkcoord[boxpos][1]]
@@ -12336,7 +13148,9 @@
     span = (angle1 - angle2) >>> 0
 
     // Sitting on a line?
-    if (span >= ANG180) return true
+    if (span >= ANG180) {
+      return true
+    }
 
     tspan = (angle1 + clipangle) >>> 0
 
@@ -12344,7 +13158,9 @@
       tspan = (tspan - 2 * clipangle) >>> 0
 
       // Totally off the left edge?
-      if (tspan >= span) return false
+      if (tspan >= span) {
+        return false
+      }
 
       angle1 = clipangle
     }
@@ -12353,7 +13169,9 @@
       tspan = (tspan - 2 * clipangle) >>> 0
 
       // Totally off the left edge?
-      if (tspan >= span) return false
+      if (tspan >= span) {
+        return false
+      }
 
       angle2 = -clipangle >>> 0
     }
@@ -12367,11 +13185,15 @@
     sx2 = viewangletox[angle2]
 
     // Does not cross a pixel.
-    if (sx1 === sx2) return false
-    sx2--
+    if (sx1 === sx2) {
+      return false
+    }
+    sx2 = sx2 - 1
 
     start = 0
-    while (solidsegs[start].last < sx2) start++
+    while (solidsegs[start].last < sx2) {
+      start = start + 1
+    }
 
     if (sx1 >= solidsegs[start].first && sx2 <= solidsegs[start].last) {
       // The clippost contains the new span.
@@ -12393,10 +13215,11 @@
     var sub
 
     // RANGECHECK
-    if (num >= numsubsectors)
+    if (num >= numsubsectors) {
       I_Error("R_Subsector: ss %i with numss = %i", num, numsubsectors)
+    }
 
-    sscount++
+    sscount = sscount + 1
     sub = subsectors[num]
     frontsector = sub.sector
     count = sub.numlines
@@ -12408,7 +13231,9 @@
         frontsector.floorpic,
         frontsector.lightlevel
       )
-    } else floorplane = null
+    } else {
+      floorplane = null
+    }
 
     if (frontsector.ceilingheight > viewz || frontsector.ceilingpic === skyflatnum) {
       ceilingplane = R_FindPlane(
@@ -12416,13 +13241,16 @@
         frontsector.ceilingpic,
         frontsector.lightlevel
       )
-    } else ceilingplane = null
+    } else {
+      ceilingplane = null
+    }
 
     R_AddSprites(frontsector)
 
-    while (count--) {
+    while (count) {
+      count = count - 1
       R_AddLine(segs[line])
-      line++
+      line = line + 1
     }
   }
 
@@ -12438,8 +13266,11 @@
 
     // Found a subsector?
     if (bspnum & NF_SUBSECTOR) {
-      if (bspnum === -1) R_Subsector(0)
-      else R_Subsector(bspnum & ~NF_SUBSECTOR)
+      if (bspnum === -1) {
+        R_Subsector(0)
+      } else {
+        R_Subsector(bspnum & ~NF_SUBSECTOR)
+      }
       return
     }
 
@@ -12452,7 +13283,9 @@
     R_RenderBSPNode(bsp.children[side])
 
     // Possibly divide back space.
-    if (R_CheckBBox(bsp.bbox[side ^ 1])) R_RenderBSPNode(bsp.children[side ^ 1])
+    if (R_CheckBBox(bsp.bbox[side ^ 1])) {
+      R_RenderBSPNode(bsp.children[side ^ 1])
+    }
   }
 
   //### r_segs.js ###############################################################
@@ -12549,12 +13382,19 @@
 
     lightnum = (frontsector.lightlevel >> LIGHTSEGSHIFT) + extralight
 
-    if (curline.v1.y === curline.v2.y) lightnum--
-    else if (curline.v1.x === curline.v2.x) lightnum++
+    if (curline.v1.y === curline.v2.y) {
+      lightnum = lightnum - 1
+    } else if (curline.v1.x === curline.v2.x) {
+      lightnum = lightnum + 1
+    }
 
-    if (lightnum < 0) walllights = scalelight[0]
-    else if (lightnum >= LIGHTLEVELS) walllights = scalelight[LIGHTLEVELS - 1]
-    else walllights = scalelight[lightnum]
+    if (lightnum < 0) {
+      walllights = scalelight[0]
+    } else if (lightnum >= LIGHTLEVELS) {
+      walllights = scalelight[LIGHTLEVELS - 1]
+    } else {
+      walllights = scalelight[lightnum]
+    }
 
     maskedtexturecol = ds.maskedtexturecol
     maskedtexturecolofs = ds.maskedtexturecolofs
@@ -12582,7 +13422,9 @@
     }
     dc_texturemid = (dc_texturemid + curline.sidedef.rowoffset) | 0
 
-    if (fixedcolormap) dc_colormap = fixedcolormap
+    if (fixedcolormap) {
+      dc_colormap = fixedcolormap
+    }
 
     // draw the columns
     for (dc_x = x1; dc_x <= x2; dc_x++) {
@@ -12592,7 +13434,9 @@
           // (index is unsigned in C)
           index = (spryscale >> LIGHTSCALESHIFT) >>> 0
 
-          if (index >= MAXLIGHTSCALE) index = MAXLIGHTSCALE - 1
+          if (index >= MAXLIGHTSCALE) {
+            index = MAXLIGHTSCALE - 1
+          }
 
           dc_colormap = walllights[index]
         }
@@ -12644,13 +13488,17 @@
       yl = (topfrac + HEIGHTUNIT - 1) >> HEIGHTBITS
 
       // no space above wall?
-      if (yl < ceilingclip[rw_x] + 1) yl = ceilingclip[rw_x] + 1
+      if (yl < ceilingclip[rw_x] + 1) {
+        yl = ceilingclip[rw_x] + 1
+      }
 
       if (markceiling) {
         top = ceilingclip[rw_x] + 1
         bottom = yl - 1
 
-        if (bottom >= floorclip[rw_x]) bottom = floorclip[rw_x] - 1
+        if (bottom >= floorclip[rw_x]) {
+          bottom = floorclip[rw_x] - 1
+        }
 
         if (top <= bottom) {
           ceilingplane.top[rw_x + 1] = top
@@ -12660,12 +13508,16 @@
 
       yh = bottomfrac >> HEIGHTBITS
 
-      if (yh >= floorclip[rw_x]) yh = floorclip[rw_x] - 1
+      if (yh >= floorclip[rw_x]) {
+        yh = floorclip[rw_x] - 1
+      }
 
       if (markfloor) {
         top = yh + 1
         bottom = floorclip[rw_x] - 1
-        if (top <= ceilingclip[rw_x]) top = ceilingclip[rw_x] + 1
+        if (top <= ceilingclip[rw_x]) {
+          top = ceilingclip[rw_x] + 1
+        }
         if (top <= bottom) {
           floorplane.top[rw_x + 1] = top
           floorplane.bottom[rw_x + 1] = bottom
@@ -12685,7 +13537,9 @@
         // (index is unsigned in C)
         index = (rw_scale >> LIGHTSCALESHIFT) >>> 0
 
-        if (index >= MAXLIGHTSCALE) index = MAXLIGHTSCALE - 1
+        if (index >= MAXLIGHTSCALE) {
+          index = MAXLIGHTSCALE - 1
+        }
 
         dc_colormap = walllights[index]
         dc_x = rw_x
@@ -12711,7 +13565,9 @@
           mid = pixhigh >> HEIGHTBITS
           pixhigh = (pixhigh + pixhighstep) | 0
 
-          if (mid >= floorclip[rw_x]) mid = floorclip[rw_x] - 1
+          if (mid >= floorclip[rw_x]) {
+            mid = floorclip[rw_x] - 1
+          }
 
           if (mid >= yl) {
             dc_yl = yl
@@ -12721,10 +13577,14 @@
             dc_sourceofs = getcolumnofs
             colfunc()
             ceilingclip[rw_x] = mid
-          } else ceilingclip[rw_x] = yl - 1
+          } else {
+            ceilingclip[rw_x] = yl - 1
+          }
         } else {
           // no top wall
-          if (markceiling) ceilingclip[rw_x] = yl - 1
+          if (markceiling) {
+            ceilingclip[rw_x] = yl - 1
+          }
         }
 
         if (bottomtexture) {
@@ -12733,7 +13593,9 @@
           pixlow = (pixlow + pixlowstep) | 0
 
           // no space above wall?
-          if (mid <= ceilingclip[rw_x]) mid = ceilingclip[rw_x] + 1
+          if (mid <= ceilingclip[rw_x]) {
+            mid = ceilingclip[rw_x] + 1
+          }
 
           if (mid <= yh) {
             dc_yl = mid
@@ -12743,10 +13605,14 @@
             dc_sourceofs = getcolumnofs
             colfunc()
             floorclip[rw_x] = mid
-          } else floorclip[rw_x] = yh + 1
+          } else {
+            floorclip[rw_x] = yh + 1
+          }
         } else {
           // no bottom wall
-          if (markfloor) floorclip[rw_x] = yh + 1
+          if (markfloor) {
+            floorclip[rw_x] = yh + 1
+          }
         }
 
         if (maskedtexture) {
@@ -12784,11 +13650,14 @@
     // &drawsegs[MAXDRAWSEGS]) return;), which leaves holes in the view.
     // The array grows instead, so maps made for limit removing ports
     // render correctly.
-    if (ds_p === drawsegs.length) drawsegs.push(new drawseg_t())
+    if (ds_p === drawsegs.length) {
+      drawsegs.push(new drawseg_t())
+    }
 
     // RANGECHECK
-    if (start >= viewwidth || start > stop)
+    if (start >= viewwidth || start > stop) {
       I_Error("Bad R_RenderWallRange: %i to %i", start, stop)
+    }
 
     ds = drawsegs[ds_p]
 
@@ -12803,7 +13672,9 @@
     // (abs() of the difference taken as an int, like in C)
     offsetangle = abs32((rw_normalangle - rw_angle1) | 0) >>> 0
 
-    if (offsetangle > ANG90) offsetangle = ANG90
+    if (offsetangle > ANG90) {
+      offsetangle = ANG90
+    }
 
     distangle = (ANG90 - offsetangle) >>> 0
     hyp = R_PointToDist(curline.v1.x, curline.v1.y)
@@ -12962,7 +13833,9 @@
           // top of texture at top
           rw_bottomtexturemid = worldtop
         } // top of texture at top
-        else rw_bottomtexturemid = worldlow
+        else {
+          rw_bottomtexturemid = worldlow
+        }
       }
       rw_toptexturemid = (rw_toptexturemid + sidedef.rowoffset) | 0
       rw_bottomtexturemid = (rw_bottomtexturemid + sidedef.rowoffset) | 0
@@ -12974,7 +13847,7 @@
         R_CheckOpenings(rw_stopx - rw_x) // JS: see r_plane.js
         ds.maskedtexturecol = maskedtexturecol = openings
         ds.maskedtexturecolofs = maskedtexturecolofs = lastopening - rw_x
-        lastopening += rw_stopx - rw_x
+        lastopening = lastopening + (rw_stopx - rw_x)
       }
     }
 
@@ -12985,14 +13858,20 @@
     if (segtextured) {
       offsetangle = (rw_normalangle - rw_angle1) >>> 0
 
-      if (offsetangle > ANG180) offsetangle = -offsetangle >>> 0
+      if (offsetangle > ANG180) {
+        offsetangle = -offsetangle >>> 0
+      }
 
-      if (offsetangle > ANG90) offsetangle = ANG90
+      if (offsetangle > ANG90) {
+        offsetangle = ANG90
+      }
 
       sineval = finesine[offsetangle >>> ANGLETOFINESHIFT]
       rw_offset = FixedMul(hyp, sineval)
 
-      if ((rw_normalangle - rw_angle1) >>> 0 < ANG180) rw_offset = -rw_offset | 0
+      if ((rw_normalangle - rw_angle1) >>> 0 < ANG180) {
+        rw_offset = -rw_offset | 0
+      }
 
       rw_offset = (rw_offset + sidedef.textureoffset + curline.offset) | 0
       rw_centerangle = (ANG90 + viewangle - rw_normalangle) >>> 0
@@ -13004,12 +13883,19 @@
       if (!fixedcolormap) {
         lightnum = (frontsector.lightlevel >> LIGHTSEGSHIFT) + extralight
 
-        if (curline.v1.y === curline.v2.y) lightnum--
-        else if (curline.v1.x === curline.v2.x) lightnum++
+        if (curline.v1.y === curline.v2.y) {
+          lightnum = lightnum - 1
+        } else if (curline.v1.x === curline.v2.x) {
+          lightnum = lightnum + 1
+        }
 
-        if (lightnum < 0) walllights = scalelight[0]
-        else if (lightnum >= LIGHTLEVELS) walllights = scalelight[LIGHTLEVELS - 1]
-        else walllights = scalelight[lightnum]
+        if (lightnum < 0) {
+          walllights = scalelight[0]
+        } else if (lightnum >= LIGHTLEVELS) {
+          walllights = scalelight[LIGHTLEVELS - 1]
+        } else {
+          walllights = scalelight[lightnum]
+        }
       }
     }
 
@@ -13056,9 +13942,13 @@
     }
 
     // render it
-    if (markceiling) ceilingplane = R_CheckPlane(ceilingplane, rw_x, rw_stopx - 1)
+    if (markceiling) {
+      ceilingplane = R_CheckPlane(ceilingplane, rw_x, rw_stopx - 1)
+    }
 
-    if (markfloor) floorplane = R_CheckPlane(floorplane, rw_x, rw_stopx - 1)
+    if (markfloor) {
+      floorplane = R_CheckPlane(floorplane, rw_x, rw_stopx - 1)
+    }
 
     R_RenderSegLoop()
 
@@ -13068,7 +13958,7 @@
       memcpy(openings, lastopening, ceilingclip, start, rw_stopx - start)
       ds.sprtopclip = openings
       ds.sprtopclipofs = lastopening - start
-      lastopening += rw_stopx - start
+      lastopening = lastopening + (rw_stopx - start)
     }
 
     if ((ds.silhouette & SIL_BOTTOM || maskedtexture) && ds.sprbottomclip === null) {
@@ -13076,7 +13966,7 @@
       memcpy(openings, lastopening, floorclip, start, rw_stopx - start)
       ds.sprbottomclip = openings
       ds.sprbottomclipofs = lastopening - start
-      lastopening += rw_stopx - start
+      lastopening = lastopening + (rw_stopx - start)
     }
 
     if (maskedtexture && !(ds.silhouette & SIL_TOP)) {
@@ -13087,7 +13977,7 @@
       ds.silhouette |= SIL_BOTTOM
       ds.bsilheight = MAXINT
     }
-    ds_p++
+    ds_p = ds_p + 1
   }
 
   //### r_plane.js ##############################################################
@@ -13114,7 +14004,9 @@
   //-----------------------------------------------------------------------------
 
   // (typedef void (*planefunction_t) (int top, int bottom);)
+  // eslint-disable-next-line no-unused-vars
   var floorfunc = null
+  // eslint-disable-next-line no-unused-vars
   var ceilingfunc = null
 
   //
@@ -13151,6 +14043,7 @@
   // initialized to 0 at start
   //
   var spanstart = new Int32Array(SCREENHEIGHT)
+  // eslint-disable-next-line no-unused-vars
   var spanstop = new Int32Array(SCREENHEIGHT)
 
   //
@@ -13188,10 +14081,14 @@
   function R_CheckOpenings(count) {
     var size
 
-    if (lastopening + count <= openings.length) return
+    if (lastopening + count <= openings.length) {
+      return
+    }
 
     size = openings.length * 2
-    while (size < count) size *= 2
+    while (size < count) {
+      size *= 2
+    }
 
     openings = new Int16Array(size)
     lastopening = 0
@@ -13237,12 +14134,15 @@
     ds_xfrac = (viewx + FixedMul(finecosine[angle], length)) | 0
     ds_yfrac = (-viewy - FixedMul(finesine[angle], length)) | 0
 
-    if (fixedcolormap) ds_colormap = fixedcolormap
-    else {
+    if (fixedcolormap) {
+      ds_colormap = fixedcolormap
+    } else {
       // (index is unsigned in C)
       index = (distance >> LIGHTZSHIFT) >>> 0
 
-      if (index >= MAXLIGHTZ) index = MAXLIGHTZ - 1
+      if (index >= MAXLIGHTZ) {
+        index = MAXLIGHTZ - 1
+      }
 
       ds_colormap = planezlight[index]
     }
@@ -13306,15 +14206,19 @@
       }
     }
 
-    if (i < lastvisplane) return check
+    if (i < lastvisplane) {
+      return check
+    }
 
     // JS: was "if (lastvisplane - visplanes == MAXVISPLANES)
     // I_Error ("R_FindPlane: no more visplanes");". The array grows
     // instead, so maps made for limit removing ports still render.
-    if (lastvisplane === visplanes.length) visplanes.push(new visplane_t())
+    if (lastvisplane === visplanes.length) {
+      visplanes.push(new visplane_t())
+    }
 
     check = visplanes[lastvisplane]
-    lastvisplane++
+    lastvisplane = lastvisplane + 1
 
     check.height = height
     check.picnum = picnum
@@ -13353,7 +14257,11 @@
       intrh = stop
     }
 
-    for (x = intrl; x <= intrh; x++) if (pl.top[x + 1] !== 0xff) break
+    for (x = intrl; x <= intrh; x++) {
+      if (pl.top[x + 1] !== 0xff) {
+        break
+      }
+    }
 
     if (x > intrh) {
       pl.minx = unionl
@@ -13366,13 +14274,16 @@
     // make a new visplane
     // JS: vanilla does not check for an overflow here at all (it writes
     // past the end of visplanes[]); the array grows instead.
-    if (lastvisplane === visplanes.length) visplanes.push(new visplane_t())
+    if (lastvisplane === visplanes.length) {
+      visplanes.push(new visplane_t())
+    }
 
     visplanes[lastvisplane].height = pl.height
     visplanes[lastvisplane].picnum = pl.picnum
     visplanes[lastvisplane].lightlevel = pl.lightlevel
 
-    pl = visplanes[lastvisplane++]
+    pl = visplanes[lastvisplane]
+    lastvisplane = lastvisplane + 1
     pl.minx = start
     pl.maxx = stop
 
@@ -13387,20 +14298,20 @@
   function R_MakeSpans(x, t1, b1, t2, b2) {
     while (t1 < t2 && t1 <= b1) {
       R_MapPlane(t1, spanstart[t1], x - 1)
-      t1++
+      t1 = t1 + 1
     }
     while (b1 > b2 && b1 >= t1) {
       R_MapPlane(b1, spanstart[b1], x - 1)
-      b1--
+      b1 = b1 - 1
     }
 
     while (t2 < t1 && t2 <= b2) {
       spanstart[t2] = x
-      t2++
+      t2 = t2 + 1
     }
     while (b2 > b1 && b2 >= t2) {
       spanstart[b2] = x
-      b2--
+      b2 = b2 - 1
     }
   }
 
@@ -13424,7 +14335,9 @@
     for (i = 0; i < lastvisplane; i++) {
       pl = visplanes[i]
 
-      if (pl.minx > pl.maxx) continue
+      if (pl.minx > pl.maxx) {
+        continue
+      }
 
       // sky flat
       if (pl.picnum === skyflatnum) {
@@ -13457,9 +14370,13 @@
       planeheight = abs32((pl.height - viewz) | 0)
       light = (pl.lightlevel >> LIGHTSEGSHIFT) + extralight
 
-      if (light >= LIGHTLEVELS) light = LIGHTLEVELS - 1
+      if (light >= LIGHTLEVELS) {
+        light = LIGHTLEVELS - 1
+      }
 
-      if (light < 0) light = 0
+      if (light < 0) {
+        light = 0
+      }
 
       planezlight = zlight[light]
 
@@ -13508,6 +14425,7 @@
   //void R_DrawFuzzColumn (void);
 
   // (not used)
+  // eslint-disable-next-line no-unused-vars
   function maskdraw_t() {
     this.x1 = 0
     this.x2 = 0
@@ -13560,26 +14478,31 @@
     var r
 
     // (frame and rotation are unsigned in C)
-    if (frame >>> 0 >= 29 || rotation >>> 0 > 8)
+    if (frame >>> 0 >= 29 || rotation >>> 0 > 8) {
       I_Error("R_InstallSpriteLump: " + "Bad frame characters in lump %i", lump)
+    }
 
-    if (frame > maxframe) maxframe = frame
+    if (frame > maxframe) {
+      maxframe = frame
+    }
 
     if (rotation === 0) {
       // the lump should be used for all rotations
-      if (sprtemp[frame].rotate === false)
+      if (sprtemp[frame].rotate === false) {
         I_Error(
           "R_InitSprites: Sprite %s frame %c has " + "multip rot=0 lump",
           spritename,
           65 + frame
         )
+      }
 
-      if (sprtemp[frame].rotate === true)
+      if (sprtemp[frame].rotate === true) {
         I_Error(
           "R_InitSprites: Sprite %s frame %c has rotations " + "and a rot=0 lump",
           spritename,
           65 + frame
         )
+      }
 
       sprtemp[frame].rotate = false
       for (r = 0; r < 8; r++) {
@@ -13590,24 +14513,26 @@
     }
 
     // the lump is only used for one rotation
-    if (sprtemp[frame].rotate === false)
+    if (sprtemp[frame].rotate === false) {
       I_Error(
         "R_InitSprites: Sprite %s frame %c has rotations " + "and a rot=0 lump",
         spritename,
         65 + frame
       )
+    }
 
     sprtemp[frame].rotate = true
 
     // make 0 based
-    rotation--
-    if (sprtemp[frame].lump[rotation] !== -1)
+    rotation = rotation - 1
+    if (sprtemp[frame].lump[rotation] !== -1) {
       I_Error(
         "R_InitSprites: Sprite %s : %c : %c " + "has two lumps mapped to it",
         spritename,
         65 + frame,
         49 + rotation
       )
+    }
 
     sprtemp[frame].lump[rotation] = lump - firstspritelump
     sprtemp[frame].flip[rotation] = flipped ? 1 : 0
@@ -13646,11 +14571,15 @@
 
     // count the number of sprite names
     check = 0
-    while (check < namelist.length && namelist[check] !== null) check++
+    while (check < namelist.length && namelist[check] !== null) {
+      check = check + 1
+    }
 
     numsprites = check
 
-    if (!numsprites) return
+    if (!numsprites) {
+      return
+    }
 
     sprites = makeArray(numsprites, function () {
       return new spritedef_t()
@@ -13688,8 +14617,11 @@
           frame = lumpname.charCodeAt(4) - 65 // 'A'
           rotation = lumpname.charCodeAt(5) - 48 // '0'
 
-          if (modifiedgame) patched = W_GetNumForName(lumpinfo[l].name)
-          else patched = l
+          if (modifiedgame) {
+            patched = W_GetNumForName(lumpinfo[l].name)
+          } else {
+            patched = l
+          }
 
           R_InstallSpriteLump(patched, frame, rotation, false)
 
@@ -13707,7 +14639,7 @@
         continue
       }
 
-      maxframe++
+      maxframe = maxframe + 1
 
       for (frame = 0; frame < maxframe; frame++) {
         switch (sprtemp[frame].rotate) {
@@ -13726,13 +14658,15 @@
 
           case true:
             // must have all 8 frames
-            for (rotation = 0; rotation < 8; rotation++)
-              if (sprtemp[frame].lump[rotation] === -1)
+            for (rotation = 0; rotation < 8; rotation++) {
+              if (sprtemp[frame].lump[rotation] === -1) {
                 I_Error(
                   "R_InitSprites: Sprite %s frame %c " + "is missing rotations",
                   namelist[i],
                   frame + 65
                 )
+              }
+            }
             break
         }
       }
@@ -13756,6 +14690,7 @@
     return new vissprite_t()
   })
   var vissprite_p = 0 // JS: index of the next free entry of vissprites[]
+  // eslint-disable-next-line no-unused-vars
   var newvissprite = 0
 
   //
@@ -13783,6 +14718,7 @@
   //
   // R_NewVisSprite
   //
+  // eslint-disable-next-line no-unused-vars
   var overflowsprite = new vissprite_t() // (JS: no longer used)
 
   function R_NewVisSprite() {
@@ -13790,9 +14726,11 @@
     // return &overflowsprite;", which drops the sprites over the limit.
     // The array grows instead, so maps made for limit removing ports
     // render correctly.
-    if (vissprite_p === vissprites.length) vissprites.push(new vissprite_t())
+    if (vissprite_p === vissprites.length) {
+      vissprites.push(new vissprite_t())
+    }
 
-    vissprite_p++
+    vissprite_p = vissprite_p + 1
     return vissprites[vissprite_p - 1]
   }
 
@@ -13837,10 +14775,12 @@
       dc_yl = (topscreen + FRACUNIT - 1) >> FRACBITS
       dc_yh = (bottomscreen - 1) >> FRACBITS
 
-      if (dc_yh >= mfloorclip[mfloorclipofs + dc_x])
+      if (dc_yh >= mfloorclip[mfloorclipofs + dc_x]) {
         dc_yh = mfloorclip[mfloorclipofs + dc_x] - 1
-      if (dc_yl <= mceilingclip[mceilingclipofs + dc_x])
+      }
+      if (dc_yl <= mceilingclip[mceilingclipofs + dc_x]) {
         dc_yl = mceilingclip[mceilingclipofs + dc_x] + 1
+      }
 
       if (dc_yl <= dc_yh) {
         dc_source = column
@@ -13862,6 +14802,7 @@
   // R_DrawVisSprite
   //  mfloorclip and mceilingclip should also be set.
   //
+  // eslint-disable-next-line no-unused-vars
   function R_DrawVisSprite(vis, x1, x2) {
     var texturecolumn
     var frac
@@ -13888,11 +14829,16 @@
     spryscale = vis.scale
     sprtopscreen = (centeryfrac - FixedMul(dc_texturemid, spryscale)) | 0
 
-    for (dc_x = vis.x1; dc_x <= vis.x2; dc_x++, frac = (frac + vis.xiscale) | 0) {
+    for (
+      dc_x = vis.x1;
+      dc_x <= vis.x2;
+      dc_x = dc_x + 1, frac = (frac + vis.xiscale) | 0
+    ) {
       texturecolumn = frac >> FRACBITS
       // RANGECHECK
-      if (texturecolumn < 0 || texturecolumn >= patch.width)
+      if (texturecolumn < 0 || texturecolumn >= patch.width) {
         I_Error("R_DrawSpriteRange: bad texturecolumn")
+      }
       R_DrawMaskedColumn(patch.data, patch.columnofs[texturecolumn])
     }
 
@@ -13943,7 +14889,9 @@
     tz = (gxt - gyt) | 0
 
     // thing is behind view plane?
-    if (tz < MINZ) return
+    if (tz < MINZ) {
+      return
+    }
 
     xscale = FixedDiv(projection, tz)
 
@@ -13952,20 +14900,24 @@
     tx = -(gyt + gxt) | 0
 
     // too far off the side?
-    if (abs32(tx) > tz << 2) return
+    if (abs32(tx) > tz << 2) {
+      return
+    }
 
     // decide which patch to use for sprite relative to player
     // RANGECHECK
-    if (thing.sprite >>> 0 >= numsprites)
+    if (thing.sprite >>> 0 >= numsprites) {
       I_Error("R_ProjectSprite: invalid sprite number %i ", thing.sprite)
+    }
     sprdef = sprites[thing.sprite]
     // RANGECHECK
-    if ((thing.frame & FF_FRAMEMASK) >= sprdef.numframes)
+    if ((thing.frame & FF_FRAMEMASK) >= sprdef.numframes) {
       I_Error(
         "R_ProjectSprite: invalid sprite frame %i : %i ",
         thing.sprite,
         thing.frame
       )
+    }
     sprframe = sprdef.spriteframes[thing.frame & FF_FRAMEMASK]
 
     if (sprframe.rotate) {
@@ -13986,13 +14938,17 @@
     x1 = (centerxfrac + FixedMul(tx, xscale)) >> FRACBITS
 
     // off the right side?
-    if (x1 > viewwidth) return
+    if (x1 > viewwidth) {
+      return
+    }
 
     tx = (tx + spritewidth[lump]) | 0
     x2 = ((centerxfrac + FixedMul(tx, xscale)) >> FRACBITS) - 1
 
     // off the left side
-    if (x2 < 0) return
+    if (x2 < 0) {
+      return
+    }
 
     // store information in a vissprite
     vis = R_NewVisSprite()
@@ -14015,8 +14971,9 @@
       vis.xiscale = iscale
     }
 
-    if (vis.x1 > x1)
+    if (vis.x1 > x1) {
       vis.startfrac = (vis.startfrac + imul32(vis.xiscale, vis.x1 - x1)) | 0
+    }
     vis.patch = lump
 
     // get light level
@@ -14033,7 +14990,9 @@
       // diminished light
       index = xscale >> (LIGHTSCALESHIFT - detailshift)
 
-      if (index >= MAXLIGHTSCALE) index = MAXLIGHTSCALE - 1
+      if (index >= MAXLIGHTSCALE) {
+        index = MAXLIGHTSCALE - 1
+      }
 
       vis.colormap = spritelights[index]
     }
@@ -14051,19 +15010,27 @@
     // A sector might have been split into several
     //  subsectors during BSP building.
     // Thus we check whether its already added.
-    if (sec.validcount === validcount) return
+    if (sec.validcount === validcount) {
+      return
+    }
 
     // Well, now it will be done.
     sec.validcount = validcount
 
     lightnum = (sec.lightlevel >> LIGHTSEGSHIFT) + extralight
 
-    if (lightnum < 0) spritelights = scalelight[0]
-    else if (lightnum >= LIGHTLEVELS) spritelights = scalelight[LIGHTLEVELS - 1]
-    else spritelights = scalelight[lightnum]
+    if (lightnum < 0) {
+      spritelights = scalelight[0]
+    } else if (lightnum >= LIGHTLEVELS) {
+      spritelights = scalelight[LIGHTLEVELS - 1]
+    } else {
+      spritelights = scalelight[lightnum]
+    }
 
     // Handle all things in sector.
-    for (thing = sec.thinglist; thing; thing = thing.snext) R_ProjectSprite(thing)
+    for (thing = sec.thinglist; thing; thing = thing.snext) {
+      R_ProjectSprite(thing)
+    }
   }
 
   //
@@ -14084,16 +15051,18 @@
 
     // decide which patch to use
     // RANGECHECK
-    if (psp.state.sprite >>> 0 >= numsprites)
+    if (psp.state.sprite >>> 0 >= numsprites) {
       I_Error("R_ProjectSprite: invalid sprite number %i ", psp.state.sprite)
+    }
     sprdef = sprites[psp.state.sprite]
     // RANGECHECK
-    if ((psp.state.frame & FF_FRAMEMASK) >= sprdef.numframes)
+    if ((psp.state.frame & FF_FRAMEMASK) >= sprdef.numframes) {
       I_Error(
         "R_ProjectSprite: invalid sprite frame %i : %i ",
         psp.state.sprite,
         psp.state.frame
       )
+    }
     sprframe = sprdef.spriteframes[psp.state.frame & FF_FRAMEMASK]
 
     lump = sprframe.lump[0]
@@ -14106,13 +15075,17 @@
     x1 = (centerxfrac + FixedMul(tx, pspritescale)) >> FRACBITS
 
     // off the right side
-    if (x1 > viewwidth) return
+    if (x1 > viewwidth) {
+      return
+    }
 
     tx = (tx + spritewidth[lump]) | 0
     x2 = ((centerxfrac + FixedMul(tx, pspritescale)) >> FRACBITS) - 1
 
     // off the left side
-    if (x2 < 0) return
+    if (x2 < 0) {
+      return
+    }
 
     // store information in a vissprite
     vis = avis
@@ -14132,8 +15105,9 @@
       vis.startfrac = 0
     }
 
-    if (vis.x1 > x1)
+    if (vis.x1 > x1) {
       vis.startfrac = (vis.startfrac + imul32(vis.xiscale, vis.x1 - x1)) | 0
+    }
 
     vis.patch = lump
 
@@ -14169,9 +15143,13 @@
     lightnum =
       (viewplayer.mo.subsector.sector.lightlevel >> LIGHTSEGSHIFT) + extralight
 
-    if (lightnum < 0) spritelights = scalelight[0]
-    else if (lightnum >= LIGHTLEVELS) spritelights = scalelight[LIGHTLEVELS - 1]
-    else spritelights = scalelight[lightnum]
+    if (lightnum < 0) {
+      spritelights = scalelight[0]
+    } else if (lightnum >= LIGHTLEVELS) {
+      spritelights = scalelight[LIGHTLEVELS - 1]
+    } else {
+      spritelights = scalelight[lightnum]
+    }
 
     // clip to screen bounds
     mfloorclip = screenheightarray
@@ -14182,7 +15160,9 @@
     // add all active psprites
     for (i = 0; i < NUMPSPRITES; i++) {
       psp = viewplayer.psprites[i]
-      if (psp.state) R_DrawPSprite(psp)
+      if (psp.state) {
+        R_DrawPSprite(psp)
+      }
     }
   }
 
@@ -14206,7 +15186,9 @@
 
     unsorted.next = unsorted.prev = unsorted
 
-    if (!count) return
+    if (!count) {
+      return
+    }
 
     // (C: ds->next = ds+1; ds->prev = ds-1; the ends are set below)
     for (i = 0; i < count; i++) {
@@ -14258,7 +15240,9 @@
     var lowscale
     var silhouette
 
-    for (x = spr.x1; x <= spr.x2; x++) clipbot[x] = cliptop[x] = -2
+    for (x = spr.x1; x <= spr.x2; x++) {
+      clipbot[x] = cliptop[x] = -2
+    }
 
     // Scan drawsegs from end to start for obscuring segs.
     // The first drawseg that has a greater scale
@@ -14292,7 +15276,9 @@
         (lowscale < spr.scale && !R_PointOnSegSide(spr.gx, spr.gy, ds.curline))
       ) {
         // masked mid texture?
-        if (ds.maskedtexturecol !== null) R_RenderMaskedSegRange(ds, r1, r2)
+        if (ds.maskedtexturecol !== null) {
+          R_RenderMaskedSegRange(ds, r1, r2)
+        }
         // seg is behind sprite
         continue
       }
@@ -14300,25 +15286,37 @@
       // clip this piece of the sprite
       silhouette = ds.silhouette
 
-      if (spr.gz >= ds.bsilheight) silhouette &= ~SIL_BOTTOM
+      if (spr.gz >= ds.bsilheight) {
+        silhouette &= ~SIL_BOTTOM
+      }
 
-      if (spr.gzt <= ds.tsilheight) silhouette &= ~SIL_TOP
+      if (spr.gzt <= ds.tsilheight) {
+        silhouette &= ~SIL_TOP
+      }
 
       if (silhouette === 1) {
         // bottom sil
-        for (x = r1; x <= r2; x++)
-          if (clipbot[x] === -2)
+        for (x = r1; x <= r2; x++) {
+          if (clipbot[x] === -2) {
             clipbot[x] = ds.sprbottomclip[ds.sprbottomclipofs + x]
+          }
+        }
       } else if (silhouette === 2) {
         // top sil
-        for (x = r1; x <= r2; x++)
-          if (cliptop[x] === -2) cliptop[x] = ds.sprtopclip[ds.sprtopclipofs + x]
+        for (x = r1; x <= r2; x++) {
+          if (cliptop[x] === -2) {
+            cliptop[x] = ds.sprtopclip[ds.sprtopclipofs + x]
+          }
+        }
       } else if (silhouette === 3) {
         // both
         for (x = r1; x <= r2; x++) {
-          if (clipbot[x] === -2)
+          if (clipbot[x] === -2) {
             clipbot[x] = ds.sprbottomclip[ds.sprbottomclipofs + x]
-          if (cliptop[x] === -2) cliptop[x] = ds.sprtopclip[ds.sprtopclipofs + x]
+          }
+          if (cliptop[x] === -2) {
+            cliptop[x] = ds.sprtopclip[ds.sprtopclipofs + x]
+          }
         }
       }
     }
@@ -14327,9 +15325,13 @@
 
     // check for unclipped columns
     for (x = spr.x1; x <= spr.x2; x++) {
-      if (clipbot[x] === -2) clipbot[x] = viewheight
+      if (clipbot[x] === -2) {
+        clipbot[x] = viewheight
+      }
 
-      if (cliptop[x] === -2) cliptop[x] = -1
+      if (cliptop[x] === -2) {
+        cliptop[x] = -1
+      }
     }
 
     mfloorclip = clipbot
@@ -14359,12 +15361,16 @@
     // render any remaining masked mid textures
     for (i = ds_p - 1; i >= 0; i--) {
       ds = drawsegs[i]
-      if (ds.maskedtexturecol !== null) R_RenderMaskedSegRange(ds, ds.x1, ds.x2)
+      if (ds.maskedtexturecol !== null) {
+        R_RenderMaskedSegRange(ds, ds.x1, ds.x2)
+      }
     }
 
     // draw the psprites on top of everything
     //  but does not draw on side views
-    if (!viewangleoffset) R_DrawPlayerSprites()
+    if (!viewangleoffset) {
+      R_DrawPlayerSprites()
+    }
   }
 
   //#############################################################################
@@ -14495,6 +15501,7 @@
   // Player cheat. ???
   var MF_NOCLIP = 0x1000
   // Player: keep info about sliding along walls.
+  // eslint-disable-next-line no-unused-vars
   var MF_SLIDE = 0x2000
   // Allow moves to any height, no gravity.
   // For active floaters, e.g. cacodemons, pain elementals.
@@ -14655,6 +15662,7 @@
   var MAPBLOCKUNITS = 128
   var MAPBLOCKSIZE = MAPBLOCKUNITS * FRACUNIT
   var MAPBLOCKSHIFT = FRACBITS + 7
+  // eslint-disable-next-line no-unused-vars
   var MAPBMASK = MAPBLOCKSIZE - 1
   var MAPBTOFRAC = MAPBLOCKSHIFT - FRACBITS
 
@@ -14689,6 +15697,7 @@
   // P_SetMobjState
   // Returns true if the mobj is still present.
   //
+  // eslint-disable-next-line no-unused-vars
   var test = 0 // (unused)
 
   function P_SetMobjState(mobj, state) {
@@ -14710,7 +15719,9 @@
 
       // Modified handling.
       // Call action functions when the state is set
-      if (st.action) st.action(mobj)
+      if (st.action) {
+        st.action(mobj)
+      }
 
       state = st.nextstate
     } while (!mobj.tics)
@@ -14728,11 +15739,15 @@
 
     mo.tics -= P_Random() & 3
 
-    if (mo.tics < 1) mo.tics = 1
+    if (mo.tics < 1) {
+      mo.tics = 1
+    }
 
     mo.flags &= ~MF_MISSILE
 
-    if (mo.info.deathsound) S_StartSound(mo, mo.info.deathsound)
+    if (mo.info.deathsound) {
+      S_StartSound(mo, mo.info.deathsound)
+    }
   }
 
   //
@@ -14761,11 +15776,17 @@
 
     player = mo.player
 
-    if (mo.momx > MAXMOVE) mo.momx = MAXMOVE
-    else if (mo.momx < -MAXMOVE) mo.momx = -MAXMOVE
+    if (mo.momx > MAXMOVE) {
+      mo.momx = MAXMOVE
+    } else if (mo.momx < -MAXMOVE) {
+      mo.momx = -MAXMOVE
+    }
 
-    if (mo.momy > MAXMOVE) mo.momy = MAXMOVE
-    else if (mo.momy < -MAXMOVE) mo.momy = -MAXMOVE
+    if (mo.momy > MAXMOVE) {
+      mo.momy = MAXMOVE
+    } else if (mo.momy < -MAXMOVE) {
+      mo.momy = -MAXMOVE
+    }
 
     xmove = mo.momx
     ymove = mo.momy
@@ -14814,9 +15835,13 @@
       return
     }
 
-    if (mo.flags & (MF_MISSILE | MF_SKULLFLY)) return // no friction for missiles ever
+    if (mo.flags & (MF_MISSILE | MF_SKULLFLY)) {
+      return
+    } // no friction for missiles ever
 
-    if (mo.z > mo.floorz) return // no friction when airborne
+    if (mo.z > mo.floorz) {
+      return
+    } // no friction when airborne
 
     if (mo.flags & MF_CORPSE) {
       // do not stop sliding
@@ -14827,7 +15852,9 @@
         mo.momy > FRACUNIT / 4 ||
         mo.momy < -FRACUNIT / 4
       ) {
-        if (mo.floorz !== mo.subsector.sector.floorheight) return
+        if (mo.floorz !== mo.subsector.sector.floorheight) {
+          return
+        }
       }
     }
 
@@ -14840,8 +15867,9 @@
     ) {
       // if in a walking frame, stop moving
       // JS: "player->mo->state - states" is the state number, state.index.
-      if (player && (player.mo.state.index - S_PLAY_RUN1) >>> 0 < 4)
+      if (player && (player.mo.state.index - S_PLAY_RUN1) >>> 0 < 4) {
         P_SetMobjState(player.mo, S_PLAY)
+      }
 
       mo.momx = 0
       mo.momy = 0
@@ -14875,9 +15903,11 @@
 
         delta = (mo.target.z + (mo.height >> 1) - mo.z) | 0
 
-        if (delta < 0 && dist < (-(delta * 3) | 0)) mo.z = (mo.z - FLOATSPEED) | 0
-        else if (delta > 0 && dist < ((delta * 3) | 0))
+        if (delta < 0 && dist < (-(delta * 3) | 0)) {
+          mo.z = (mo.z - FLOATSPEED) | 0
+        } else if (delta > 0 && dist < ((delta * 3) | 0)) {
           mo.z = (mo.z + FLOATSPEED) | 0
+        }
       }
     }
 
@@ -14911,13 +15941,18 @@
         return
       }
     } else if (!(mo.flags & MF_NOGRAVITY)) {
-      if (mo.momz === 0) mo.momz = -GRAVITY * 2
-      else mo.momz = (mo.momz - GRAVITY) | 0
+      if (mo.momz === 0) {
+        mo.momz = -GRAVITY * 2
+      } else {
+        mo.momz = (mo.momz - GRAVITY) | 0
+      }
     }
 
     if (((mo.z + mo.height) | 0) > mo.ceilingz) {
       // hit the ceiling
-      if (mo.momz > 0) mo.momz = 0
+      if (mo.momz > 0) {
+        mo.momz = 0
+      }
       {
         mo.z = (mo.ceilingz - mo.height) | 0
       }
@@ -14949,7 +15984,9 @@
     y = mobj.spawnpoint.y << FRACBITS
 
     // somthing is occupying it's position?
-    if (!P_CheckPosition(mobj, x, y)) return // no respwan
+    if (!P_CheckPosition(mobj, x, y)) {
+      return
+    } // no respwan
 
     // spawn a teleport fog at old spot
     // because of removal of the body?
@@ -14968,15 +16005,20 @@
     mthing = mobj.spawnpoint
 
     // spawn it
-    if (mobj.info.flags & MF_SPAWNCEILING) z = ONCEILINGZ
-    else z = ONFLOORZ
+    if (mobj.info.flags & MF_SPAWNCEILING) {
+      z = ONCEILINGZ
+    } else {
+      z = ONFLOORZ
+    }
 
     // inherit attributes from deceased one
     mo = P_SpawnMobj(x, y, z, mobj.type)
     mo.spawnpoint.copyFrom(mobj.spawnpoint) // struct copy
     mo.angle = (ANG45 * idiv(mthing.angle, 45)) >>> 0
 
-    if (mthing.options & MTF_AMBUSH) mo.flags |= MF_AMBUSH
+    if (mthing.options & MTF_AMBUSH) {
+      mo.flags |= MF_AMBUSH
+    }
 
     mo.reactiontime = 18
 
@@ -14993,35 +16035,53 @@
       P_XYMovement(mobj)
 
       // FIXME: decent NOP/NULL/Nil function pointer please.
-      if (mobj.func === THINKER_REMOVED) return // mobj was removed
+      if (mobj.func === THINKER_REMOVED) {
+        return
+      } // mobj was removed
     }
     if (mobj.z !== mobj.floorz || mobj.momz) {
       P_ZMovement(mobj)
 
       // FIXME: decent NOP/NULL/Nil function pointer please.
-      if (mobj.func === THINKER_REMOVED) return // mobj was removed
+      if (mobj.func === THINKER_REMOVED) {
+        return
+      } // mobj was removed
     }
 
     // cycle through states,
     // calling action functions at transitions
     if (mobj.tics !== -1) {
-      mobj.tics--
+      mobj.tics = mobj.tics - 1
 
       // you can cycle through multiple states in a tic
-      if (!mobj.tics) if (!P_SetMobjState(mobj, mobj.state.nextstate)) return // freed itself
+      if (!mobj.tics) {
+        if (!P_SetMobjState(mobj, mobj.state.nextstate)) {
+          return
+        }
+      } // freed itself
     } else {
       // check for nightmare respawn
-      if (!(mobj.flags & MF_COUNTKILL)) return
+      if (!(mobj.flags & MF_COUNTKILL)) {
+        return
+      }
 
-      if (!respawnmonsters) return
+      if (!respawnmonsters) {
+        return
+      }
 
-      mobj.movecount++
+      mobj.movecount = mobj.movecount + 1
 
-      if (mobj.movecount < 12 * 35) return
+      if (mobj.movecount < 12 * 35) {
+        return
+      }
 
-      if (leveltime & 31) return
+      if (leveltime & 31) {
+        return
+      }
 
-      if (P_Random() > 4) return
+      if (P_Random() > 4) {
+        return
+      }
 
       P_NightmareRespawn(mobj)
     }
@@ -15048,7 +16108,9 @@
     mobj.flags = info.flags
     mobj.health = info.spawnhealth
 
-    if (gameskill !== sk_nightmare) mobj.reactiontime = info.reactiontime
+    if (gameskill !== sk_nightmare) {
+      mobj.reactiontime = info.reactiontime
+    }
 
     mobj.lastlook = P_Random() % MAXPLAYERS
     // do not set the state with P_SetMobjState,
@@ -15066,9 +16128,13 @@
     mobj.floorz = mobj.subsector.sector.floorheight
     mobj.ceilingz = mobj.subsector.sector.ceilingheight
 
-    if (z === ONFLOORZ) mobj.z = mobj.floorz
-    else if (z === ONCEILINGZ) mobj.z = (mobj.ceilingz - mobj.info.height) | 0
-    else mobj.z = z
+    if (z === ONFLOORZ) {
+      mobj.z = mobj.floorz
+    } else if (z === ONCEILINGZ) {
+      mobj.z = (mobj.ceilingz - mobj.info.height) | 0
+    } else {
+      mobj.z = z
+    }
 
     mobj.func = P_MobjThinker
 
@@ -15101,7 +16167,9 @@
       iquehead = (iquehead + 1) & (ITEMQUESIZE - 1)
 
       // lose one off the end?
-      if (iquehead === iquetail) iquetail = (iquetail + 1) & (ITEMQUESIZE - 1)
+      if (iquehead === iquetail) {
+        iquetail = (iquetail + 1) & (ITEMQUESIZE - 1)
+      }
     }
 
     // unlink from sector and block lists
@@ -15129,13 +16197,19 @@
     var i
 
     // only respawn items in deathmatch
-    if (deathmatch !== 2) return
+    if (deathmatch !== 2) {
+      return
+    }
 
     // nothing left to respawn?
-    if (iquehead === iquetail) return
+    if (iquehead === iquetail) {
+      return
+    }
 
     // wait at least 30 seconds
-    if (leveltime - itemrespawntime[iquetail] < 30 * 35) return
+    if (leveltime - itemrespawntime[iquetail] < 30 * 35) {
+      return
+    }
 
     mthing = itemrespawnque[iquetail]
 
@@ -15149,12 +16223,17 @@
 
     // find which type to spawn
     for (i = 0; i < NUMMOBJTYPES; i++) {
-      if (mthing.type === mobjinfo[i].doomednum) break
+      if (mthing.type === mobjinfo[i].doomednum) {
+        break
+      }
     }
 
     // spawn it
-    if (mobjinfo[i].flags & MF_SPAWNCEILING) z = ONCEILINGZ
-    else z = ONFLOORZ
+    if (mobjinfo[i].flags & MF_SPAWNCEILING) {
+      z = ONCEILINGZ
+    } else {
+      z = ONFLOORZ
+    }
 
     mo = P_SpawnMobj(x, y, z, i)
     mo.spawnpoint.copyFrom(mthing) // struct copy
@@ -15181,11 +16260,15 @@
     var i
 
     // not playing?
-    if (!playeringame[mthing.type - 1]) return
+    if (!playeringame[mthing.type - 1]) {
+      return
+    }
 
     p = players[mthing.type - 1]
 
-    if (p.playerstate === PST_REBORN) G_PlayerReborn(mthing.type - 1)
+    if (p.playerstate === PST_REBORN) {
+      G_PlayerReborn(mthing.type - 1)
+    }
 
     x = mthing.x << FRACBITS
     y = mthing.y << FRACBITS
@@ -15193,7 +16276,9 @@
     mobj = P_SpawnMobj(x, y, z, MT_PLAYER)
 
     // set color translations for player sprites
-    if (mthing.type > 1) mobj.flags |= (mthing.type - 1) << MF_TRANSSHIFT
+    if (mthing.type > 1) {
+      mobj.flags |= (mthing.type - 1) << MF_TRANSSHIFT
+    }
 
     mobj.angle = (ANG45 * idiv(mthing.angle, 45)) >>> 0
     mobj.player = p
@@ -15213,7 +16298,11 @@
     P_SetupPsprites(p)
 
     // give all cards in death match mode
-    if (deathmatch) for (i = 0; i < NUMCARDS; i++) p.cards[i] = true
+    if (deathmatch) {
+      for (i = 0; i < NUMCARDS; i++) {
+        p.cards[i] = true
+      }
+    }
 
     if (mthing.type - 1 === consoleplayer) {
       // wake up the status bar
@@ -15242,7 +16331,7 @@
       // in C), so "&deathmatchstarts[10]" is 10.
       if (deathmatch_p < 10) {
         deathmatchstarts[deathmatch_p].copyFrom(mthing) // memcpy
-        deathmatch_p++
+        deathmatch_p = deathmatch_p + 1
       }
       return
     }
@@ -15250,40 +16339,58 @@
     // JS: thing type 0 (or a negative type) makes the C code below write
     // outside playerstarts[] (undefined behaviour, the original executable
     // ignores such things). Here that would crash, so they are skipped.
-    if (mthing.type <= 0) return
+    if (mthing.type <= 0) {
+      return
+    }
 
     // check for players specially
     if (mthing.type <= 4) {
       // save spots for respawning in network games
       playerstarts[mthing.type - 1].copyFrom(mthing) // struct copy
-      if (!deathmatch) P_SpawnPlayer(mthing)
+      if (!deathmatch) {
+        P_SpawnPlayer(mthing)
+      }
 
       return
     }
 
     // check for apropriate skill level
-    if (!netgame && mthing.options & 16) return
+    if (!netgame && mthing.options & 16) {
+      return
+    }
 
-    if (gameskill === sk_baby) bit = 1
-    else if (gameskill === sk_nightmare) bit = 4
-    else bit = 1 << (gameskill - 1)
+    if (gameskill === sk_baby) {
+      bit = 1
+    } else if (gameskill === sk_nightmare) {
+      bit = 4
+    } else {
+      bit = 1 << (gameskill - 1)
+    }
 
-    if (!(mthing.options & bit)) return
+    if (!(mthing.options & bit)) {
+      return
+    }
 
     // find which type to spawn
-    for (i = 0; i < NUMMOBJTYPES; i++)
-      if (mthing.type === mobjinfo[i].doomednum) break
+    for (i = 0; i < NUMMOBJTYPES; i++) {
+      if (mthing.type === mobjinfo[i].doomednum) {
+        break
+      }
+    }
 
-    if (i === NUMMOBJTYPES)
+    if (i === NUMMOBJTYPES) {
       I_Error(
         "P_SpawnMapThing: Unknown type %i at (%i, %i)",
         mthing.type,
         mthing.x,
         mthing.y
       )
+    }
 
     // don't spawn keycards and players in deathmatch
-    if (deathmatch && mobjinfo[i].flags & MF_NOTDMATCH) return
+    if (deathmatch && mobjinfo[i].flags & MF_NOTDMATCH) {
+      return
+    }
 
     // don't spawn any monsters if -nomonsters
     if (nomonsters && (i === MT_SKULL || mobjinfo[i].flags & MF_COUNTKILL)) {
@@ -15294,18 +16401,29 @@
     x = mthing.x << FRACBITS
     y = mthing.y << FRACBITS
 
-    if (mobjinfo[i].flags & MF_SPAWNCEILING) z = ONCEILINGZ
-    else z = ONFLOORZ
+    if (mobjinfo[i].flags & MF_SPAWNCEILING) {
+      z = ONCEILINGZ
+    } else {
+      z = ONFLOORZ
+    }
 
     mobj = P_SpawnMobj(x, y, z, i)
     mobj.spawnpoint.copyFrom(mthing) // struct copy
 
-    if (mobj.tics > 0) mobj.tics = 1 + (P_Random() % mobj.tics)
-    if (mobj.flags & MF_COUNTKILL) totalkills++
-    if (mobj.flags & MF_COUNTITEM) totalitems++
+    if (mobj.tics > 0) {
+      mobj.tics = 1 + (P_Random() % mobj.tics)
+    }
+    if (mobj.flags & MF_COUNTKILL) {
+      totalkills = totalkills + 1
+    }
+    if (mobj.flags & MF_COUNTITEM) {
+      totalitems = totalitems + 1
+    }
 
     mobj.angle = (ANG45 * idiv(mthing.angle, 45)) >>> 0
-    if (mthing.options & MTF_AMBUSH) mobj.flags |= MF_AMBUSH
+    if (mthing.options & MTF_AMBUSH) {
+      mobj.flags |= MF_AMBUSH
+    }
   }
 
   //
@@ -15328,10 +16446,14 @@
     th.momz = FRACUNIT
     th.tics -= P_Random() & 3
 
-    if (th.tics < 1) th.tics = 1
+    if (th.tics < 1) {
+      th.tics = 1
+    }
 
     // don't make punches spark on the wall
-    if (attackrange === MELEERANGE) P_SetMobjState(th, S_PUFF3)
+    if (attackrange === MELEERANGE) {
+      P_SetMobjState(th, S_PUFF3)
+    }
   }
 
   //
@@ -15345,10 +16467,15 @@
     th.momz = FRACUNIT * 2
     th.tics -= P_Random() & 3
 
-    if (th.tics < 1) th.tics = 1
+    if (th.tics < 1) {
+      th.tics = 1
+    }
 
-    if (damage <= 12 && damage >= 9) P_SetMobjState(th, S_BLOOD2)
-    else if (damage < 9) P_SetMobjState(th, S_BLOOD3)
+    if (damage <= 12 && damage >= 9) {
+      P_SetMobjState(th, S_BLOOD2)
+    } else if (damage < 9) {
+      P_SetMobjState(th, S_BLOOD3)
+    }
   }
 
   //
@@ -15358,7 +16485,9 @@
   //
   function P_CheckMissileSpawn(th) {
     th.tics -= P_Random() & 3
-    if (th.tics < 1) th.tics = 1
+    if (th.tics < 1) {
+      th.tics = 1
+    }
 
     // move a little forward so an angle can
     // be computed if it immediately explodes
@@ -15366,7 +16495,9 @@
     th.y = (th.y + (th.momy >> 1)) | 0
     th.z = (th.z + (th.momz >> 1)) | 0
 
-    if (!P_TryMove(th, th.x, th.y)) P_ExplodeMissile(th)
+    if (!P_TryMove(th, th.x, th.y)) {
+      P_ExplodeMissile(th)
+    }
   }
 
   //
@@ -15383,7 +16514,9 @@
 
   function P_SubstNullMobj(mobj) {
     if (mobj === null) {
-      if (p_dummymobj === null) p_dummymobj = new mobj_t()
+      if (p_dummymobj === null) {
+        p_dummymobj = new mobj_t()
+      }
       p_dummymobj.x = 0
       p_dummymobj.y = 0
       p_dummymobj.z = 0
@@ -15403,13 +16536,17 @@
 
     th = P_SpawnMobj(source.x, source.y, (source.z + 4 * 8 * FRACUNIT) | 0, type)
 
-    if (th.info.seesound) S_StartSound(th, th.info.seesound)
+    if (th.info.seesound) {
+      S_StartSound(th, th.info.seesound)
+    }
 
     th.target = source // where it came from
     an = R_PointToAngle2(source.x, source.y, dest.x, dest.y)
 
     // fuzzy player
-    if (dest.flags & MF_SHADOW) an = (an + ((P_Random() - P_Random()) << 20)) >>> 0
+    if (dest.flags & MF_SHADOW) {
+      an = (an + ((P_Random() - P_Random()) << 20)) >>> 0
+    }
 
     th.angle = an
     an = an >>> ANGLETOFINESHIFT
@@ -15419,7 +16556,9 @@
     dist = P_AproxDistance((dest.x - source.x) | 0, (dest.y - source.y) | 0)
     dist = idiv(dist, th.info.speed)
 
-    if (dist < 1) dist = 1
+    if (dist < 1) {
+      dist = 1
+    }
 
     th.momz = idiv((dest.z - source.z) | 0, dist)
     P_CheckMissileSpawn(th)
@@ -15465,7 +16604,9 @@
 
     th = P_SpawnMobj(x, y, z, type)
 
-    if (th.info.seesound) S_StartSound(th, th.info.seesound)
+    if (th.info.seesound) {
+      S_StartSound(th, th.info.seesound)
+    }
 
     th.target = source
     th.angle = an
@@ -15559,6 +16700,7 @@
   // P_AllocateThinker
   // Allocates memory and adds a new thinker at the end of the list.
   //
+  // eslint-disable-next-line no-unused-vars
   function P_AllocateThinker(thinker) {}
 
   //
@@ -15580,7 +16722,9 @@
         // when removed. In C the freed memory is given out again by
         // Z_Malloc, and such a pointer then sees the new object.
       } else {
-        if (currentthinker.func) currentthinker.func(currentthinker)
+        if (currentthinker.func) {
+          currentthinker.func(currentthinker)
+        }
       }
       currentthinker = currentthinker.next
     }
@@ -15594,7 +16738,9 @@
     var i
 
     // run the tic
-    if (paused) return
+    if (paused) {
+      return
+    }
 
     // pause if in menu and at least one tic has been run
     if (
@@ -15606,14 +16752,18 @@
       return
     }
 
-    for (i = 0; i < MAXPLAYERS; i++) if (playeringame[i]) P_PlayerThink(players[i])
+    for (i = 0; i < MAXPLAYERS; i++) {
+      if (playeringame[i]) {
+        P_PlayerThink(players[i])
+      }
+    }
 
     P_RunThinkers()
     P_UpdateSpecials()
     P_RespawnSpecials()
 
     // for par times
-    leveltime++
+    leveltime = leveltime + 1
   }
 
   //### p_maputl.js #############################################################
@@ -15683,7 +16833,9 @@
   function P_AproxDistance(dx, dy) {
     dx = abs32(dx)
     dy = abs32(dy)
-    if (dx < dy) return (dx + dy - (dx >> 1)) | 0
+    if (dx < dy) {
+      return (dx + dy - (dx >> 1)) | 0
+    }
     return (dx + dy - (dy >> 1)) | 0
   }
 
@@ -15701,12 +16853,16 @@
     var right
 
     if (!line.dx) {
-      if (x <= line.v1.x) return line.dy > 0 ? 1 : 0
+      if (x <= line.v1.x) {
+        return line.dy > 0 ? 1 : 0
+      }
 
       return line.dy < 0 ? 1 : 0
     }
     if (!line.dy) {
-      if (y <= line.v1.y) return line.dx < 0 ? 1 : 0
+      if (y <= line.v1.y) {
+        return line.dx < 0 ? 1 : 0
+      }
 
       return line.dx > 0 ? 1 : 0
     }
@@ -15717,7 +16873,9 @@
     left = FixedMul(line.dy >> FRACBITS, dx)
     right = FixedMul(dy, line.dx >> FRACBITS)
 
-    if (right < left) return 0 // front side
+    if (right < left) {
+      return 0
+    } // front side
     return 1 // back side
   }
 
@@ -15760,7 +16918,9 @@
         break
     }
 
-    if (p1 === p2) return p1
+    if (p1 === p2) {
+      return p1
+    }
     return -1
   }
 
@@ -15775,12 +16935,16 @@
     var right
 
     if (!line.dx) {
-      if (x <= line.x) return line.dy > 0 ? 1 : 0
+      if (x <= line.x) {
+        return line.dy > 0 ? 1 : 0
+      }
 
       return line.dy < 0 ? 1 : 0
     }
     if (!line.dy) {
-      if (y <= line.y) return line.dx < 0 ? 1 : 0
+      if (y <= line.y) {
+        return line.dx < 0 ? 1 : 0
+      }
 
       return line.dx > 0 ? 1 : 0
     }
@@ -15790,14 +16954,18 @@
 
     // try to quickly decide by looking at sign bits
     if ((line.dy ^ line.dx ^ dx ^ dy) & 0x80000000) {
-      if ((line.dy ^ dx) & 0x80000000) return 1 // (left is negative)
+      if ((line.dy ^ dx) & 0x80000000) {
+        return 1
+      } // (left is negative)
       return 0
     }
 
     left = FixedMul(line.dy >> 8, dx >> 8)
     right = FixedMul(dy >> 8, line.dx >> 8)
 
-    if (right < left) return 0 // front side
+    if (right < left) {
+      return 0
+    } // front side
     return 1 // back side
   }
 
@@ -15827,7 +16995,9 @@
 
     den = (FixedMul(v1.dy >> 8, v2.dx) - FixedMul(v1.dx >> 8, v2.dy)) | 0
 
-    if (den === 0) return 0
+    if (den === 0) {
+      return 0
+    }
     //  I_Error ("P_InterceptVector: parallel");
 
     num =
@@ -15849,6 +17019,7 @@
   var openrange = 0
   var lowfloor = 0
 
+  // eslint-disable-next-line no-shadow
   function P_LineOpening(linedef) {
     var front
     var back
@@ -15862,8 +17033,11 @@
     front = linedef.frontsector
     back = linedef.backsector
 
-    if (front.ceilingheight < back.ceilingheight) opentop = front.ceilingheight
-    else opentop = back.ceilingheight
+    if (front.ceilingheight < back.ceilingheight) {
+      opentop = front.ceilingheight
+    } else {
+      opentop = back.ceilingheight
+    }
 
     if (front.floorheight > back.floorheight) {
       openbottom = front.floorheight
@@ -15894,16 +17068,23 @@
     if (!(thing.flags & MF_NOSECTOR)) {
       // inert things don't need to be in blockmap?
       // unlink from subsector
-      if (thing.snext) thing.snext.sprev = thing.sprev
+      if (thing.snext) {
+        thing.snext.sprev = thing.sprev
+      }
 
-      if (thing.sprev) thing.sprev.snext = thing.snext
-      else thing.subsector.sector.thinglist = thing.snext
+      if (thing.sprev) {
+        thing.sprev.snext = thing.snext
+      } else {
+        thing.subsector.sector.thinglist = thing.snext
+      }
     }
 
     if (!(thing.flags & MF_NOBLOCKMAP)) {
       // inert things don't need to be in blockmap
       // unlink from block map
-      if (thing.bnext) thing.bnext.bprev = thing.bprev
+      if (thing.bnext) {
+        thing.bnext.bprev = thing.bprev
+      }
 
       if (thing.bprev) {
         thing.bprev.bnext = thing.bnext
@@ -15947,7 +17128,9 @@
       thing.sprev = null
       thing.snext = sec.thinglist
 
-      if (sec.thinglist) sec.thinglist.sprev = thing
+      if (sec.thinglist) {
+        sec.thinglist.sprev = thing
+      }
 
       sec.thinglist = thing
     }
@@ -15962,7 +17145,9 @@
         link = blocky * bmapwidth + blockx
         thing.bprev = null
         thing.bnext = blocklinks[link]
-        if (blocklinks[link]) blocklinks[link].bprev = thing
+        if (blocklinks[link]) {
+          blocklinks[link].bprev = thing
+        }
 
         blocklinks[link] = thing
       } else {
@@ -16012,13 +17197,19 @@
     ) {
       ld = lines[blockmaplump[list]]
 
-      if (ld === undefined) continue
+      if (ld === undefined) {
+        continue
+      }
 
-      if (ld.validcount === validcount) continue // line has already been checked
+      if (ld.validcount === validcount) {
+        continue
+      } // line has already been checked
 
       ld.validcount = validcount
 
-      if (!func(ld)) return false
+      if (!func(ld)) {
+        return false
+      }
     }
     return true // everything was checked
   }
@@ -16034,7 +17225,9 @@
     }
 
     for (mobj = blocklinks[y * bmapwidth + x]; mobj; mobj = mobj.bnext) {
-      if (!func(mobj)) return false
+      if (!func(mobj)) {
+        return false
+      }
     }
     return true
   }
@@ -16057,6 +17250,7 @@
 
   var trace = new divline_t()
   var earlyout = false
+  // eslint-disable-next-line no-unused-vars
   var ptflags = 0
 
   //
@@ -16067,10 +17261,12 @@
   function P_NewIntercept() {
     var in_
 
-    if (intercept_p === intercepts.length) intercepts.push(new intercept_t())
+    if (intercept_p === intercepts.length) {
+      intercepts.push(new intercept_t())
+    }
 
     in_ = intercepts[intercept_p]
-    intercept_p++
+    intercept_p = intercept_p + 1
     return in_
   }
 
@@ -16105,14 +17301,18 @@
       s2 = P_PointOnLineSide((trace.x + trace.dx) | 0, (trace.y + trace.dy) | 0, ld)
     }
 
-    if (s1 === s2) return true // line isn't crossed
+    if (s1 === s2) {
+      return true
+    } // line isn't crossed
 
     // hit the line
     dl = new divline_t()
     P_MakeDivline(ld, dl)
     frac = P_InterceptVector(trace, dl)
 
-    if (frac < 0) return true // behind source
+    if (frac < 0) {
+      return true
+    } // behind source
 
     // try to early out the check
     if (earlyout && frac < FRACUNIT && !ld.backsector) {
@@ -16167,7 +17367,9 @@
     s1 = P_PointOnDivlineSide(x1, y1, trace)
     s2 = P_PointOnDivlineSide(x2, y2, trace)
 
-    if (s1 === s2) return true // line isn't crossed
+    if (s1 === s2) {
+      return true
+    } // line isn't crossed
 
     dl = new divline_t()
     dl.x = x1
@@ -16177,7 +17379,9 @@
 
     frac = P_InterceptVector(trace, dl)
 
-    if (frac < 0) return true // behind source
+    if (frac < 0) {
+      return true
+    } // behind source
 
     in_ = P_NewIntercept()
     in_.frac = frac
@@ -16205,7 +17409,8 @@
 
     in_ = null // shut up compiler warning
 
-    while (count--) {
+    while (count) {
+      count = count - 1
       dist = MAXINT
       for (scan = 0; scan < intercept_p; scan++) {
         if (intercepts[scan].frac < dist) {
@@ -16214,7 +17419,9 @@
         }
       }
 
-      if (dist > maxfrac) return true // checked everything in range
+      if (dist > maxfrac) {
+        return true
+      } // checked everything in range
 
       // (#if 0, UNUSED in C)
       // {
@@ -16227,7 +17434,9 @@
       //     return false;
       // }
 
-      if (!func(in_)) return false // don't bother going farther
+      if (!func(in_)) {
+        return false
+      } // don't bother going farther
 
       in_.frac = MAXINT
     }
@@ -16266,12 +17475,16 @@
 
     earlyout = (flags & PT_EARLYOUT) !== 0
 
-    validcount++
+    validcount = validcount + 1
     intercept_p = 0 // intercepts
 
-    if (((x1 - bmaporgx) & (MAPBLOCKSIZE - 1)) === 0) x1 = (x1 + FRACUNIT) | 0 // don't side exactly on a line
+    if (((x1 - bmaporgx) & (MAPBLOCKSIZE - 1)) === 0) {
+      x1 = (x1 + FRACUNIT) | 0
+    } // don't side exactly on a line
 
-    if (((y1 - bmaporgy) & (MAPBLOCKSIZE - 1)) === 0) y1 = (y1 + FRACUNIT) | 0 // don't side exactly on a line
+    if (((y1 - bmaporgy) & (MAPBLOCKSIZE - 1)) === 0) {
+      y1 = (y1 + FRACUNIT) | 0
+    } // don't side exactly on a line
 
     trace.x = x1
     trace.y = y1
@@ -16327,11 +17540,15 @@
 
     for (count = 0; count < 64; count++) {
       if (flags & PT_ADDLINES) {
-        if (!P_BlockLinesIterator(mapx, mapy, PIT_AddLineIntercepts)) return false // early out
+        if (!P_BlockLinesIterator(mapx, mapy, PIT_AddLineIntercepts)) {
+          return false
+        } // early out
       }
 
       if (flags & PT_ADDTHINGS) {
-        if (!P_BlockThingsIterator(mapx, mapy, PIT_AddThingIntercepts)) return false // early out
+        if (!P_BlockThingsIterator(mapx, mapy, PIT_AddThingIntercepts)) {
+          return false
+        } // early out
       }
 
       if (mapx === xt2 && mapy === yt2) {
@@ -16340,10 +17557,10 @@
 
       if (yintercept >> FRACBITS === mapy) {
         yintercept = (yintercept + ystep) | 0
-        mapx += mapxstep
+        mapx = mapx + mapxstep
       } else if (xintercept >> FRACBITS === mapx) {
         xintercept = (xintercept + xstep) | 0
-        mapy += mapystep
+        mapy = mapy + mapystep
       }
     }
     // go through the sorted list
@@ -16406,7 +17623,9 @@
   function PIT_StompThing(thing) {
     var blockdist
 
-    if (!(thing.flags & MF_SHOOTABLE)) return true
+    if (!(thing.flags & MF_SHOOTABLE)) {
+      return true
+    }
 
     blockdist = (thing.radius + tmthing.radius) | 0
 
@@ -16419,10 +17638,14 @@
     }
 
     // don't clip against self
-    if (thing === tmthing) return true
+    if (thing === tmthing) {
+      return true
+    }
 
     // monsters don't stomp things except on boss level
-    if (!tmthing.player && gamemap !== 30) return false
+    if (!tmthing.player && gamemap !== 30) {
+      return false
+    }
 
     P_DamageMobj(thing, tmthing, tmthing, 10000)
 
@@ -16464,7 +17687,7 @@
     tmfloorz = tmdropoffz = newsubsec.sector.floorheight
     tmceilingz = newsubsec.sector.ceilingheight
 
-    validcount++
+    validcount = validcount + 1
     numspechit = 0
 
     // stomp on any things contacted
@@ -16473,9 +17696,13 @@
     yl = (tmbbox[BOXBOTTOM] - bmaporgy - MAXRADIUS) >> MAPBLOCKSHIFT
     yh = (tmbbox[BOXTOP] - bmaporgy + MAXRADIUS) >> MAPBLOCKSHIFT
 
-    for (bx = xl; bx <= xh; bx++)
-      for (by = yl; by <= yh; by++)
-        if (!P_BlockThingsIterator(bx, by, PIT_StompThing)) return false
+    for (bx = xl; bx <= xh; bx++) {
+      for (by = yl; by <= yh; by++) {
+        if (!P_BlockThingsIterator(bx, by, PIT_StompThing)) {
+          return false
+        }
+      }
+    }
 
     // the move is ok,
     // so link the thing into its new position
@@ -16505,10 +17732,13 @@
       tmbbox[BOXLEFT] >= ld.bbox[BOXRIGHT] ||
       tmbbox[BOXTOP] <= ld.bbox[BOXBOTTOM] ||
       tmbbox[BOXBOTTOM] >= ld.bbox[BOXTOP]
-    )
+    ) {
       return true
+    }
 
-    if (P_BoxOnLineSide(tmbbox, ld) !== -1) return true
+    if (P_BoxOnLineSide(tmbbox, ld) !== -1) {
+      return true
+    }
 
     // A line has been hit
 
@@ -16521,12 +17751,18 @@
     // so two special lines that are only 8 pixels apart
     // could be crossed in either order.
 
-    if (!ld.backsector) return false // one sided line
+    if (!ld.backsector) {
+      return false
+    } // one sided line
 
     if (!(tmthing.flags & MF_MISSILE)) {
-      if (ld.flags & ML_BLOCKING) return false // explicitly blocking everything
+      if (ld.flags & ML_BLOCKING) {
+        return false
+      } // explicitly blocking everything
 
-      if (!tmthing.player && ld.flags & ML_BLOCKMONSTERS) return false // block monsters only
+      if (!tmthing.player && ld.flags & ML_BLOCKMONSTERS) {
+        return false
+      } // block monsters only
     }
 
     // set openrange, opentop, openbottom
@@ -16538,14 +17774,18 @@
       ceilingline = ld
     }
 
-    if (openbottom > tmfloorz) tmfloorz = openbottom
+    if (openbottom > tmfloorz) {
+      tmfloorz = openbottom
+    }
 
-    if (lowfloor < tmdropoffz) tmdropoffz = lowfloor
+    if (lowfloor < tmdropoffz) {
+      tmdropoffz = lowfloor
+    }
 
     // if contacted a special line, add it to the list
     if (ld.special) {
       spechit[numspechit] = ld
-      numspechit++
+      numspechit = numspechit + 1
     }
 
     return true
@@ -16559,7 +17799,9 @@
     var solid
     var damage
 
-    if (!(thing.flags & (MF_SOLID | MF_SPECIAL | MF_SHOOTABLE))) return true
+    if (!(thing.flags & (MF_SOLID | MF_SPECIAL | MF_SHOOTABLE))) {
+      return true
+    }
 
     blockdist = (thing.radius + tmthing.radius) | 0
 
@@ -16572,7 +17814,9 @@
     }
 
     // don't clip against self
-    if (thing === tmthing) return true
+    if (thing === tmthing) {
+      return true
+    }
 
     // check for skulls slamming into things
     if (tmthing.flags & MF_SKULLFLY) {
@@ -16591,8 +17835,12 @@
     // missiles can hit other things
     if (tmthing.flags & MF_MISSILE) {
       // see if it went over / under
-      if (tmthing.z > ((thing.z + thing.height) | 0)) return true // overhead
-      if (((tmthing.z + tmthing.height) | 0) < thing.z) return true // underneath
+      if (tmthing.z > ((thing.z + thing.height) | 0)) {
+        return true
+      } // overhead
+      if (((tmthing.z + tmthing.height) | 0) < thing.z) {
+        return true
+      } // underneath
 
       if (
         tmthing.target &&
@@ -16601,7 +17849,9 @@
           (tmthing.target.type === MT_BRUISER && thing.type === MT_KNIGHT))
       ) {
         // Don't hit same species as originator.
-        if (thing === tmthing.target) return true
+        if (thing === tmthing.target) {
+          return true
+        }
 
         if (thing.type !== MT_PLAYER) {
           // Explode, but do no damage.
@@ -16694,10 +17944,12 @@
     tmfloorz = tmdropoffz = newsubsec.sector.floorheight
     tmceilingz = newsubsec.sector.ceilingheight
 
-    validcount++
+    validcount = validcount + 1
     numspechit = 0
 
-    if (tmflags & MF_NOCLIP) return true
+    if (tmflags & MF_NOCLIP) {
+      return true
+    }
 
     // Check things first, possibly picking things up.
     // The bounding box is extended by MAXRADIUS
@@ -16709,9 +17961,13 @@
     yl = (tmbbox[BOXBOTTOM] - bmaporgy - MAXRADIUS) >> MAPBLOCKSHIFT
     yh = (tmbbox[BOXTOP] - bmaporgy + MAXRADIUS) >> MAPBLOCKSHIFT
 
-    for (bx = xl; bx <= xh; bx++)
-      for (by = yl; by <= yh; by++)
-        if (!P_BlockThingsIterator(bx, by, PIT_CheckThing)) return false
+    for (bx = xl; bx <= xh; bx++) {
+      for (by = yl; by <= yh; by++) {
+        if (!P_BlockThingsIterator(bx, by, PIT_CheckThing)) {
+          return false
+        }
+      }
+    }
 
     // check lines
     xl = (tmbbox[BOXLEFT] - bmaporgx) >> MAPBLOCKSHIFT
@@ -16719,9 +17975,13 @@
     yl = (tmbbox[BOXBOTTOM] - bmaporgy) >> MAPBLOCKSHIFT
     yh = (tmbbox[BOXTOP] - bmaporgy) >> MAPBLOCKSHIFT
 
-    for (bx = xl; bx <= xh; bx++)
-      for (by = yl; by <= yh; by++)
-        if (!P_BlockLinesIterator(bx, by, PIT_CheckLine)) return false
+    for (bx = xl; bx <= xh; bx++) {
+      for (by = yl; by <= yh; by++) {
+        if (!P_BlockLinesIterator(bx, by, PIT_CheckLine)) {
+          return false
+        }
+      }
+    }
 
     return true
   }
@@ -16739,27 +17999,37 @@
     var ld
 
     floatok = false
-    if (!P_CheckPosition(thing, x, y)) return false // solid wall or thing
+    if (!P_CheckPosition(thing, x, y)) {
+      return false
+    } // solid wall or thing
 
     if (!(thing.flags & MF_NOCLIP)) {
-      if (((tmceilingz - tmfloorz) | 0) < thing.height) return false // doesn't fit
+      if (((tmceilingz - tmfloorz) | 0) < thing.height) {
+        return false
+      } // doesn't fit
 
       floatok = true
 
       if (
         !(thing.flags & MF_TELEPORT) &&
         ((tmceilingz - thing.z) | 0) < thing.height
-      )
-        return false // mobj must lower itself to fit
+      ) {
+        return false
+      } // mobj must lower itself to fit
 
-      if (!(thing.flags & MF_TELEPORT) && ((tmfloorz - thing.z) | 0) > 24 * FRACUNIT)
-        return false // too big a step up
+      if (
+        !(thing.flags & MF_TELEPORT) &&
+        ((tmfloorz - thing.z) | 0) > 24 * FRACUNIT
+      ) {
+        return false
+      } // too big a step up
 
       if (
         !(thing.flags & (MF_DROPOFF | MF_FLOAT)) &&
         ((tmfloorz - tmdropoffz) | 0) > 24 * FRACUNIT
-      )
-        return false // don't stand over a dropoff
+      ) {
+        return false
+      } // don't stand over a dropoff
     }
 
     // the move is ok,
@@ -16777,15 +18047,19 @@
 
     // if any special lines were hit, do the effect
     if (!(thing.flags & (MF_TELEPORT | MF_NOCLIP))) {
-      while (numspechit--) {
+      while (numspechit) {
+        numspechit = numspechit - 1
         // see if the line was crossed
         ld = spechit[numspechit]
         side = P_PointOnLineSide(thing.x, thing.y, ld)
         oldside = P_PointOnLineSide(oldx, oldy, ld)
         if (side !== oldside) {
-          if (ld.special) P_CrossSpecialLine(ld.index, oldside, thing) // ld-lines
+          if (ld.special) {
+            P_CrossSpecialLine(ld.index, oldside, thing)
+          } // ld-lines
         }
       }
+      numspechit = numspechit - 1 // JS: -1 after the loop, as in C
     }
 
     return true
@@ -16817,11 +18091,14 @@
       thing.z = thing.floorz
     } else {
       // don't adjust a floating monster unless forced to
-      if (((thing.z + thing.height) | 0) > thing.ceilingz)
+      if (((thing.z + thing.height) | 0) > thing.ceilingz) {
         thing.z = (thing.ceilingz - thing.height) | 0
+      }
     }
 
-    if (((thing.ceilingz - thing.floorz) | 0) < thing.height) return false
+    if (((thing.ceilingz - thing.floorz) | 0) < thing.height) {
+      return false
+    }
 
     return true
   }
@@ -16831,9 +18108,11 @@
   // Allows the player to slide along any angled walls.
   //
   var bestslidefrac = 0
+  // eslint-disable-next-line no-unused-vars
   var secondslidefrac = 0
 
   var bestslideline = null
+  // eslint-disable-next-line no-unused-vars
   var secondslideline = null
 
   var slidemo = null
@@ -16870,12 +18149,16 @@
 
     lineangle = R_PointToAngle2(0, 0, ld.dx, ld.dy)
 
-    if (side === 1) lineangle = (lineangle + ANG180) >>> 0
+    if (side === 1) {
+      lineangle = (lineangle + ANG180) >>> 0
+    }
 
     moveangle = R_PointToAngle2(0, 0, tmxmove, tmymove)
     deltaangle = (moveangle - lineangle) >>> 0
 
-    if (deltaangle > ANG180) deltaangle = (deltaangle + ANG180) >>> 0
+    if (deltaangle > ANG180) {
+      deltaangle = (deltaangle + ANG180) >>> 0
+    }
     //  I_Error ("SlideLine: ang>ANG180");
 
     lineangle = lineangle >>> ANGLETOFINESHIFT
@@ -16897,7 +18180,9 @@
   function PTR_SlideTraverse(in_) {
     var li
 
-    if (!in_.isaline) I_Error("PTR_SlideTraverse: not a line?")
+    if (!in_.isaline) {
+      I_Error("PTR_SlideTraverse: not a line?")
+    }
 
     li = in_.line
 
@@ -16913,11 +18198,17 @@
       // set openrange, opentop, openbottom
       P_LineOpening(li)
 
-      if (openrange < slidemo.height) break isblocking // doesn't fit
+      if (openrange < slidemo.height) {
+        break isblocking
+      } // doesn't fit
 
-      if (((opentop - slidemo.z) | 0) < slidemo.height) break isblocking // mobj is too high
+      if (((opentop - slidemo.z) | 0) < slidemo.height) {
+        break isblocking
+      } // mobj is too high
 
-      if (((openbottom - slidemo.z) | 0) > 24 * FRACUNIT) break isblocking // too big a step up
+      if (((openbottom - slidemo.z) | 0) > 24 * FRACUNIT) {
+        break isblocking
+      } // too big a step up
 
       // this line doesn't block movement
       return true
@@ -16963,7 +18254,10 @@
 
     retry: for (;;) {
       stairstep: {
-        if (++hitcount === 3) break stairstep // don't loop forever
+        hitcount = hitcount + 1
+        if (hitcount === 3) {
+          break stairstep
+        } // don't loop forever
 
         // trace along the three leading corners
         if (mo.momx > 0) {
@@ -17021,16 +18315,22 @@
           newx = FixedMul(mo.momx, bestslidefrac)
           newy = FixedMul(mo.momy, bestslidefrac)
 
-          if (!P_TryMove(mo, (mo.x + newx) | 0, (mo.y + newy) | 0)) break stairstep
+          if (!P_TryMove(mo, (mo.x + newx) | 0, (mo.y + newy) | 0)) {
+            break stairstep
+          }
         }
 
         // Now continue along the wall.
         // First calculate remainder.
         bestslidefrac = (FRACUNIT - (bestslidefrac + 0x800)) | 0
 
-        if (bestslidefrac > FRACUNIT) bestslidefrac = FRACUNIT
+        if (bestslidefrac > FRACUNIT) {
+          bestslidefrac = FRACUNIT
+        }
 
-        if (bestslidefrac <= 0) return
+        if (bestslidefrac <= 0) {
+          return
+        }
 
         tmxmove = FixedMul(mo.momx, bestslidefrac)
         tmymove = FixedMul(mo.momy, bestslidefrac)
@@ -17047,8 +18347,9 @@
       }
 
       // stairstep:
-      if (!P_TryMove(mo, mo.x, (mo.y + mo.momy) | 0))
+      if (!P_TryMove(mo, mo.x, (mo.y + mo.momy) | 0)) {
         P_TryMove(mo, (mo.x + mo.momx) | 0, mo.y)
+      }
       return
     }
   }
@@ -17086,52 +18387,74 @@
     if (in_.isaline) {
       li = in_.line
 
-      if (!(li.flags & ML_TWOSIDED)) return false // stop
+      if (!(li.flags & ML_TWOSIDED)) {
+        return false
+      } // stop
 
       // Crosses a two sided line.
       // A two sided line will restrict
       // the possible target ranges.
       P_LineOpening(li)
 
-      if (openbottom >= opentop) return false // stop
+      if (openbottom >= opentop) {
+        return false
+      } // stop
 
       dist = FixedMul(attackrange, in_.frac)
 
       if (li.frontsector.floorheight !== li.backsector.floorheight) {
         slope = FixedDiv((openbottom - shootz) | 0, dist)
-        if (slope > bottomslope) bottomslope = slope
+        if (slope > bottomslope) {
+          bottomslope = slope
+        }
       }
 
       if (li.frontsector.ceilingheight !== li.backsector.ceilingheight) {
         slope = FixedDiv((opentop - shootz) | 0, dist)
-        if (slope < topslope) topslope = slope
+        if (slope < topslope) {
+          topslope = slope
+        }
       }
 
-      if (topslope <= bottomslope) return false // stop
+      if (topslope <= bottomslope) {
+        return false
+      } // stop
 
       return true // shot continues
     }
 
     // shoot a thing
     th = in_.thing
-    if (th === shootthing) return true // can't shoot self
+    if (th === shootthing) {
+      return true
+    } // can't shoot self
 
-    if (!(th.flags & MF_SHOOTABLE)) return true // corpse or something
+    if (!(th.flags & MF_SHOOTABLE)) {
+      return true
+    } // corpse or something
 
     // check angles to see if the thing can be aimed at
     dist = FixedMul(attackrange, in_.frac)
     thingtopslope = FixedDiv((th.z + th.height - shootz) | 0, dist)
 
-    if (thingtopslope < bottomslope) return true // shot over the thing
+    if (thingtopslope < bottomslope) {
+      return true
+    } // shot over the thing
 
     thingbottomslope = FixedDiv((th.z - shootz) | 0, dist)
 
-    if (thingbottomslope > topslope) return true // shot under the thing
+    if (thingbottomslope > topslope) {
+      return true
+    } // shot under the thing
 
     // this thing can be hit!
-    if (thingtopslope > topslope) thingtopslope = topslope
+    if (thingtopslope > topslope) {
+      thingtopslope = topslope
+    }
 
-    if (thingbottomslope < bottomslope) thingbottomslope = bottomslope
+    if (thingbottomslope < bottomslope) {
+      thingbottomslope = bottomslope
+    }
 
     aimslope = idiv((thingtopslope + thingbottomslope) | 0, 2)
     linetarget = th
@@ -17162,10 +18485,14 @@
     if (in_.isaline) {
       li = in_.line
 
-      if (li.special) P_ShootSpecialLine(shootthing, li)
+      if (li.special) {
+        P_ShootSpecialLine(shootthing, li)
+      }
 
       hitline: {
-        if (!(li.flags & ML_TWOSIDED)) break hitline
+        if (!(li.flags & ML_TWOSIDED)) {
+          break hitline
+        }
 
         // crosses a two sided line
         P_LineOpening(li)
@@ -17174,12 +18501,16 @@
 
         if (li.frontsector.floorheight !== li.backsector.floorheight) {
           slope = FixedDiv((openbottom - shootz) | 0, dist)
-          if (slope > aimslope) break hitline
+          if (slope > aimslope) {
+            break hitline
+          }
         }
 
         if (li.frontsector.ceilingheight !== li.backsector.ceilingheight) {
           slope = FixedDiv((opentop - shootz) | 0, dist)
-          if (slope < aimslope) break hitline
+          if (slope < aimslope) {
+            break hitline
+          }
         }
 
         // shot continues
@@ -17196,10 +18527,14 @@
 
       if (li.frontsector.ceilingpic === skyflatnum) {
         // don't shoot the sky!
-        if (z > li.frontsector.ceilingheight) return false
+        if (z > li.frontsector.ceilingheight) {
+          return false
+        }
 
         // it's a sky hack wall
-        if (li.backsector && li.backsector.ceilingpic === skyflatnum) return false
+        if (li.backsector && li.backsector.ceilingpic === skyflatnum) {
+          return false
+        }
       }
 
       // Spawn bullet puffs.
@@ -17211,19 +18546,27 @@
 
     // shoot a thing
     th = in_.thing
-    if (th === shootthing) return true // can't shoot self
+    if (th === shootthing) {
+      return true
+    } // can't shoot self
 
-    if (!(th.flags & MF_SHOOTABLE)) return true // corpse or something
+    if (!(th.flags & MF_SHOOTABLE)) {
+      return true
+    } // corpse or something
 
     // check angles to see if the thing can be aimed at
     dist = FixedMul(attackrange, in_.frac)
     thingtopslope = FixedDiv((th.z + th.height - shootz) | 0, dist)
 
-    if (thingtopslope < aimslope) return true // shot over the thing
+    if (thingtopslope < aimslope) {
+      return true
+    } // shot over the thing
 
     thingbottomslope = FixedDiv((th.z - shootz) | 0, dist)
 
-    if (thingbottomslope > aimslope) return true // shot under the thing
+    if (thingbottomslope > aimslope) {
+      return true
+    } // shot under the thing
 
     // hit thing
     // position a bit closer
@@ -17235,10 +18578,15 @@
 
     // Spawn bullet puffs or blod spots,
     // depending on target type.
-    if (in_.thing.flags & MF_NOBLOOD) P_SpawnPuff(x, y, z)
-    else P_SpawnBlood(x, y, z, la_damage)
+    if (in_.thing.flags & MF_NOBLOOD) {
+      P_SpawnPuff(x, y, z)
+    } else {
+      P_SpawnBlood(x, y, z, la_damage)
+    }
 
-    if (la_damage) P_DamageMobj(th, shootthing, shootthing, la_damage)
+    if (la_damage) {
+      P_DamageMobj(th, shootthing, shootthing, la_damage)
+    }
 
     // don't go any farther
     return false
@@ -17269,7 +18617,9 @@
 
     P_PathTraverse(t1.x, t1.y, x2, y2, PT_ADDLINES | PT_ADDTHINGS, PTR_AimTraverse)
 
-    if (linetarget) return aimslope
+    if (linetarget) {
+      return aimslope
+    }
 
     return 0
   }
@@ -17316,7 +18666,9 @@
     }
 
     side = 0
-    if (P_PointOnLineSide(usething.x, usething.y, in_.line) === 1) side = 1
+    if (P_PointOnLineSide(usething.x, usething.y, in_.line) === 1) {
+      side = 1
+    }
 
     //  return false;       // don't use back side
 
@@ -17366,11 +18718,15 @@
     var dy
     var dist
 
-    if (!(thing.flags & MF_SHOOTABLE)) return true
+    if (!(thing.flags & MF_SHOOTABLE)) {
+      return true
+    }
 
     // Boss spider and cyborg
     // take no damage from concussion.
-    if (thing.type === MT_CYBORG || thing.type === MT_SPIDER) return true
+    if (thing.type === MT_CYBORG || thing.type === MT_SPIDER) {
+      return true
+    }
 
     dx = abs32((thing.x - bombspot.x) | 0)
     dy = abs32((thing.y - bombspot.y) | 0)
@@ -17378,9 +18734,13 @@
     dist = dx > dy ? dx : dy
     dist = (dist - thing.radius) >> FRACBITS
 
-    if (dist < 0) dist = 0
+    if (dist < 0) {
+      dist = 0
+    }
 
-    if (dist >= bombdamage) return true // out of range
+    if (dist >= bombdamage) {
+      return true
+    } // out of range
 
     if (P_CheckSight(thing, bombspot)) {
       // must be in direct path
@@ -17416,8 +18776,11 @@
     bombsource = source
     bombdamage = damage
 
-    for (y = yl; y <= yh; y++)
-      for (x = xl; x <= xh; x++) P_BlockThingsIterator(x, y, PIT_RadiusAttack)
+    for (y = yl; y <= yh; y++) {
+      for (x = xl; x <= xh; x++) {
+        P_BlockThingsIterator(x, y, PIT_RadiusAttack)
+      }
+    }
   }
 
   //
@@ -17504,9 +18867,11 @@
     crushchange = crunch
 
     // re-check heights for all things near the moving sector
-    for (x = sector.blockbox[BOXLEFT]; x <= sector.blockbox[BOXRIGHT]; x++)
-      for (y = sector.blockbox[BOXBOTTOM]; y <= sector.blockbox[BOXTOP]; y++)
+    for (x = sector.blockbox[BOXLEFT]; x <= sector.blockbox[BOXRIGHT]; x++) {
+      for (y = sector.blockbox[BOXBOTTOM]; y <= sector.blockbox[BOXTOP]; y++) {
         P_BlockThingsIterator(x, y, PIT_ChangeSector)
+      }
+    }
 
     return nofit
   }
@@ -17553,18 +18918,26 @@
     var right
 
     if (!node.dx) {
-      if (x === node.x) return 2
+      if (x === node.x) {
+        return 2
+      }
 
-      if (x <= node.x) return node.dy > 0 ? 1 : 0
+      if (x <= node.x) {
+        return node.dy > 0 ? 1 : 0
+      }
 
       return node.dy < 0 ? 1 : 0
     }
 
     if (!node.dy) {
       // (sic: the original compares x with node->y)
-      if (x === node.y) return 2
+      if (x === node.y) {
+        return 2
+      }
 
-      if (y <= node.y) return node.dx < 0 ? 1 : 0
+      if (y <= node.y) {
+        return node.dx < 0 ? 1 : 0
+      }
 
       return node.dx > 0 ? 1 : 0
     }
@@ -17575,9 +18948,13 @@
     left = imul32(node.dy >> FRACBITS, dx >> FRACBITS)
     right = imul32(dy >> FRACBITS, node.dx >> FRACBITS)
 
-    if (right < left) return 0 // front side
+    if (right < left) {
+      return 0
+    } // front side
 
-    if (left === right) return 2
+    if (left === right) {
+      return 2
+    }
     return 1 // back side
   }
 
@@ -17594,7 +18971,9 @@
 
     den = (FixedMul(v1.dy >> 8, v2.dx) - FixedMul(v1.dx >> 8, v2.dy)) | 0
 
-    if (den === 0) return 0
+    if (den === 0) {
+      return 0
+    }
     //  I_Error ("P_InterceptVector: parallel");
 
     num =
@@ -17618,7 +18997,9 @@
     var sub
     var front
     var back
+    // eslint-disable-next-line no-shadow
     var opentop
+    // eslint-disable-next-line no-shadow
     var openbottom
     var divl = new divline_t()
     var v1
@@ -17637,11 +19018,13 @@
     count = sub.numlines
     seg = sub.firstline
 
-    for (; count; seg++, count--) {
+    for (; count; seg = seg + 1, count = count - 1) {
       line = segs[seg].linedef
 
       // allready checked other side?
-      if (line.validcount === validcount) continue
+      if (line.validcount === validcount) {
+        continue
+      }
 
       line.validcount = validcount
 
@@ -17651,7 +19034,9 @@
       s2 = P_DivlineSide(v2.x, v2.y, strace)
 
       // line isn't crossed?
-      if (s1 === s2) continue
+      if (s1 === s2) {
+        continue
+      }
 
       divl.x = v1.x
       divl.y = v1.y
@@ -17661,11 +19046,15 @@
       s2 = P_DivlineSide(t2x, t2y, divl)
 
       // line isn't crossed?
-      if (s1 === s2) continue
+      if (s1 === s2) {
+        continue
+      }
 
       // stop because it is not two sided anyway
       // might do this after updating validcount?
-      if (!(line.flags & ML_TWOSIDED)) return false
+      if (!(line.flags & ML_TWOSIDED)) {
+        return false
+      }
 
       // crosses a two sided line
       front = segs[seg].frontsector
@@ -17675,34 +19064,49 @@
       if (
         front.floorheight === back.floorheight &&
         front.ceilingheight === back.ceilingheight
-      )
+      ) {
         continue
+      }
 
       // possible occluder
       // because of ceiling height differences
-      if (front.ceilingheight < back.ceilingheight) opentop = front.ceilingheight
-      else opentop = back.ceilingheight
+      if (front.ceilingheight < back.ceilingheight) {
+        opentop = front.ceilingheight
+      } else {
+        opentop = back.ceilingheight
+      }
 
       // because of ceiling height differences
-      if (front.floorheight > back.floorheight) openbottom = front.floorheight
-      else openbottom = back.floorheight
+      if (front.floorheight > back.floorheight) {
+        openbottom = front.floorheight
+      } else {
+        openbottom = back.floorheight
+      }
 
       // quick test for totally closed doors
-      if (openbottom >= opentop) return false // stop
+      if (openbottom >= opentop) {
+        return false
+      } // stop
 
       frac = P_InterceptVector2(strace, divl)
 
       if (front.floorheight !== back.floorheight) {
         slope = FixedDiv((openbottom - sightzstart) | 0, frac)
-        if (slope > bottomslope) bottomslope = slope
+        if (slope > bottomslope) {
+          bottomslope = slope
+        }
       }
 
       if (front.ceilingheight !== back.ceilingheight) {
         slope = FixedDiv((opentop - sightzstart) | 0, frac)
-        if (slope < topslope) topslope = slope
+        if (slope < topslope) {
+          topslope = slope
+        }
       }
 
-      if (topslope <= bottomslope) return false // stop
+      if (topslope <= bottomslope) {
+        return false
+      } // stop
     }
     // passed the subsector ok
     return true
@@ -17718,8 +19122,11 @@
     var side
 
     if (bspnum & NF_SUBSECTOR) {
-      if (bspnum === -1) return P_CrossSubsector(0)
-      else return P_CrossSubsector(bspnum & ~NF_SUBSECTOR)
+      if (bspnum === -1) {
+        return P_CrossSubsector(0)
+      } else {
+        return P_CrossSubsector(bspnum & ~NF_SUBSECTOR)
+      }
     }
 
     bsp = nodes[bspnum]
@@ -17728,10 +19135,14 @@
     // JS: "(divline_t *)bsp": a node_t starts with the x, y, dx, dy fields
     // of a divline_t, so the node itself is passed.
     side = P_DivlineSide(strace.x, strace.y, bsp)
-    if (side === 2) side = 0 // an "on" should cross both sides
+    if (side === 2) {
+      side = 0
+    } // an "on" should cross both sides
 
     // cross the starting side
-    if (!P_CrossBSPNode(bsp.children[side])) return false
+    if (!P_CrossBSPNode(bsp.children[side])) {
+      return false
+    }
 
     // the partition plane is crossed here
     if (side === P_DivlineSide(t2x, t2y, bsp)) {
@@ -17769,7 +19180,7 @@
     // JS: reading past the end of a short REJECT lump gives undefined,
     // which counts as 0 here (C reads whatever memory follows the lump).
     if (rejectmatrix[bytenum] & bitnum) {
-      sightcounts[0]++
+      sightcounts[0] = sightcounts[0] + 1
 
       // can't possibly be connected
       return false
@@ -17777,9 +19188,9 @@
 
     // An unobstructed LOS is possible.
     // Now look from eyes of t1 to any part of t2.
-    sightcounts[1]++
+    sightcounts[1] = sightcounts[1] + 1
 
-    validcount++
+    validcount = validcount + 1
 
     sightzstart = (t1.z + t1.height - (t1.height >> 2)) | 0
     topslope = (t2.z + t2.height - sightzstart) | 0
@@ -17955,6 +19366,7 @@
     var ml // JS: byte offset of the mapseg_t in "data"
     var li
     var ldef
+    // eslint-disable-next-line no-shadow
     var linedef
     var side
 
@@ -17984,8 +19396,11 @@
         // JS: for a line marked two sided that has no second sidedef,
         // the C code reads sides[-1] (whatever memory is before the
         // array). That would crash here, so backsector stays NULL.
-        if (ldef.sidenum[side ^ 1] === -1) li.backsector = null
-        else li.backsector = sides[ldef.sidenum[side ^ 1]].sector
+        if (ldef.sidenum[side ^ 1] === -1) {
+          li.backsector = null
+        } else {
+          li.backsector = sides[ldef.sidenum[side ^ 1]].sector
+        }
       } else {
         li.backsector = null
       }
@@ -18080,8 +19495,9 @@
       for (j = 0; j < 2; j++) {
         // (unsigned short children[2])
         no.children[j] = readUShort(data, mn + 24 + j * 2)
-        for (k = 0; k < 4; k++)
+        for (k = 0; k < 4; k++) {
           no.bbox[j][k] = readShort(data, mn + 8 + (j * 4 + k) * 2) << FRACBITS
+        }
       }
     }
 
@@ -18125,7 +19541,9 @@
             break
         }
       }
-      if (spawn === false) break
+      if (spawn === false) {
+        break
+      }
 
       // Do spawn all other stuff.
       // JS: the C code converts the lump record in place and passes a
@@ -18178,8 +19596,11 @@
       } else if (!ld.dy) {
         ld.slopetype = ST_HORIZONTAL
       } else {
-        if (FixedDiv(ld.dy, ld.dx) > 0) ld.slopetype = ST_POSITIVE
-        else ld.slopetype = ST_NEGATIVE
+        if (FixedDiv(ld.dy, ld.dx) > 0) {
+          ld.slopetype = ST_POSITIVE
+        } else {
+          ld.slopetype = ST_NEGATIVE
+        }
       }
 
       if (v1.x < v2.x) {
@@ -18201,11 +19622,17 @@
       ld.sidenum[0] = readShort(data, mld + 10)
       ld.sidenum[1] = readShort(data, mld + 12)
 
-      if (ld.sidenum[0] !== -1) ld.frontsector = sides[ld.sidenum[0]].sector
-      else ld.frontsector = null
+      if (ld.sidenum[0] !== -1) {
+        ld.frontsector = sides[ld.sidenum[0]].sector
+      } else {
+        ld.frontsector = null
+      }
 
-      if (ld.sidenum[1] !== -1) ld.backsector = sides[ld.sidenum[1]].sector
-      else ld.backsector = null
+      if (ld.sidenum[1] !== -1) {
+        ld.backsector = sides[ld.sidenum[1]].sector
+      } else {
+        ld.backsector = null
+      }
     }
 
     // (Z_Free (data): not needed in JS)
@@ -18265,7 +19692,9 @@
     count = idiv(W_LumpLength(lump), 2)
     blockmaplump = new Uint16Array(count)
 
-    for (i = 0; i < count; i++) blockmaplump[i] = readUShort(data, i * 2)
+    for (i = 0; i < count; i++) {
+      blockmaplump[i] = readUShort(data, i * 2)
+    }
 
     blockmap = blockmaplump.subarray(4) // blockmaplump+4
 
@@ -18317,12 +19746,12 @@
     total = 0
     for (i = 0; i < numlines; i++) {
       li = lines[i]
-      total++
-      li.frontsector.linecount++
+      total = total + 1
+      li.frontsector.linecount = li.frontsector.linecount + 1
 
       if (li.backsector && li.backsector !== li.frontsector) {
-        li.backsector.linecount++
-        total++
+        li.backsector.linecount = li.backsector.linecount + 1
+        total = total + 1
       }
     }
 
@@ -18342,8 +19771,9 @@
           M_AddToBox(bbox, li.v2.x, li.v2.y)
         }
       }
-      if (sector.lines.length !== sector.linecount)
+      if (sector.lines.length !== sector.linecount) {
         I_Error("P_GroupLines: miscounted")
+      }
 
       // set the degenmobj_t to the middle of the bounding box
       sector.soundorg.x = idiv((bbox[BOXRIGHT] + bbox[BOXLEFT]) | 0, 2)
@@ -18371,6 +19801,7 @@
   //
   // P_SetupLevel
   //
+  // eslint-disable-next-line no-unused-vars
   function P_SetupLevel(episode, map, playermask, skill) {
     var i
     var lumpname
@@ -18401,8 +19832,11 @@
 
     // find map name
     if (gamemode === commercial) {
-      if (map < 10) lumpname = sprintf("map0%i", map)
-      else lumpname = sprintf("map%i", map)
+      if (map < 10) {
+        lumpname = sprintf("map0%i", map)
+      } else {
+        lumpname = sprintf("map%i", map)
+      }
     } else {
       lumpname =
         "E" +
@@ -18435,11 +19869,12 @@
 
     // if deathmatch, randomly spawn the active players
     if (deathmatch) {
-      for (i = 0; i < MAXPLAYERS; i++)
+      for (i = 0; i < MAXPLAYERS; i++) {
         if (playeringame[i]) {
           players[i].mo = null
           G_DeathMatchSpawnPlayer(i)
         }
+      }
     }
 
     // clear special respawning que
@@ -18452,7 +19887,9 @@
     //  UNUSED P_ConnectSubsectors ();
 
     // preload graphics
-    if (precache) R_PrecacheLevel()
+    if (precache) {
+      R_PrecacheLevel()
+    }
 
     //printf ("free memory: 0x%x\n", Z_FreeMemory());
   }
@@ -18496,6 +19933,7 @@
   var DI_SOUTH = 6
   var DI_SOUTHEAST = 7
   var DI_NODIR = 8
+  // eslint-disable-next-line no-unused-vars
   var NUMDIRS = 9
 
   //
@@ -18549,19 +19987,29 @@
 
     for (i = 0; i < sec.linecount; i++) {
       check = sec.lines[i]
-      if (!(check.flags & ML_TWOSIDED)) continue
+      if (!(check.flags & ML_TWOSIDED)) {
+        continue
+      }
 
       P_LineOpening(check)
 
-      if (openrange <= 0) continue // closed door
+      if (openrange <= 0) {
+        continue
+      } // closed door
 
-      if (sides[check.sidenum[0]].sector === sec)
+      if (sides[check.sidenum[0]].sector === sec) {
         other = sides[check.sidenum[1]].sector
-      else other = sides[check.sidenum[0]].sector
+      } else {
+        other = sides[check.sidenum[0]].sector
+      }
 
       if (check.flags & ML_SOUNDBLOCK) {
-        if (!soundblocks) P_RecursiveSound(other, 1)
-      } else P_RecursiveSound(other, soundblocks)
+        if (!soundblocks) {
+          P_RecursiveSound(other, 1)
+        }
+      } else {
+        P_RecursiveSound(other, soundblocks)
+      }
     }
   }
 
@@ -18572,7 +20020,7 @@
   //
   function P_NoiseAlert(target, emmiter) {
     soundtarget = target
-    validcount++
+    validcount = validcount + 1
     P_RecursiveSound(emmiter.subsector.sector, 0)
   }
 
@@ -18583,14 +20031,20 @@
     var pl
     var dist
 
-    if (!actor.target) return false
+    if (!actor.target) {
+      return false
+    }
 
     pl = actor.target
     dist = P_AproxDistance((pl.x - actor.x) | 0, (pl.y - actor.y) | 0)
 
-    if (dist >= MELEERANGE - 20 * FRACUNIT + pl.info.radius) return false
+    if (dist >= MELEERANGE - 20 * FRACUNIT + pl.info.radius) {
+      return false
+    }
 
-    if (!P_CheckSight(actor, actor.target)) return false
+    if (!P_CheckSight(actor, actor.target)) {
+      return false
+    }
 
     return true
   }
@@ -18601,7 +20055,9 @@
   function P_CheckMissileRange(actor) {
     var dist
 
-    if (!P_CheckSight(actor, actor.target)) return false
+    if (!P_CheckSight(actor, actor.target)) {
+      return false
+    }
 
     if (actor.flags & MF_JUSTHIT) {
       // the target just hit the enemy,
@@ -18610,7 +20066,9 @@
       return true
     }
 
-    if (actor.reactiontime) return false // do not attack yet
+    if (actor.reactiontime) {
+      return false
+    } // do not attack yet
 
     // OPTIMIZE: get this from a global checksight
     dist =
@@ -18621,16 +20079,22 @@
         64 * FRACUNIT) |
       0
 
-    if (!actor.info.meleestate) dist -= 128 * FRACUNIT // no melee attack, so fire more
+    if (!actor.info.meleestate) {
+      dist -= 128 * FRACUNIT
+    } // no melee attack, so fire more
 
     dist >>= 16
 
     if (actor.type === MT_VILE) {
-      if (dist > 14 * 64) return false // too far away
+      if (dist > 14 * 64) {
+        return false
+      } // too far away
     }
 
     if (actor.type === MT_UNDEAD) {
-      if (dist < 196) return false // close for fist attack
+      if (dist < 196) {
+        return false
+      } // close for fist attack
       dist >>= 1
     }
 
@@ -18642,11 +20106,17 @@
       dist >>= 1
     }
 
-    if (dist > 200) dist = 200
+    if (dist > 200) {
+      dist = 200
+    }
 
-    if (actor.type === MT_CYBORG && dist > 160) dist = 160
+    if (actor.type === MT_CYBORG && dist > 160) {
+      dist = 160
+    }
 
-    if (P_Random() < dist) return false
+    if (P_Random() < dist) {
+      return false
+    }
 
     return true
   }
@@ -18673,9 +20143,13 @@
     var try_ok
     var good
 
-    if (actor.movedir === DI_NODIR) return false
+    if (actor.movedir === DI_NODIR) {
+      return false
+    }
 
-    if (actor.movedir >>> 0 >= 8) I_Error("Weird actor->movedir!")
+    if (actor.movedir >>> 0 >= 8) {
+      I_Error("Weird actor->movedir!")
+    }
 
     tryx = (actor.x + actor.info.speed * xspeed[actor.movedir]) | 0
     tryy = (actor.y + actor.info.speed * yspeed[actor.movedir]) | 0
@@ -18686,30 +20160,41 @@
       // open any specials
       if (actor.flags & MF_FLOAT && floatok) {
         // must adjust height
-        if (actor.z < tmfloorz) actor.z = (actor.z + FLOATSPEED) | 0
-        else actor.z = (actor.z - FLOATSPEED) | 0
+        if (actor.z < tmfloorz) {
+          actor.z = (actor.z + FLOATSPEED) | 0
+        } else {
+          actor.z = (actor.z - FLOATSPEED) | 0
+        }
 
         actor.flags |= MF_INFLOAT
         return true
       }
 
-      if (!numspechit) return false
+      if (!numspechit) {
+        return false
+      }
 
       actor.movedir = DI_NODIR
       good = false
-      while (numspechit--) {
+      while (numspechit) {
+        numspechit = numspechit - 1
         ld = spechit[numspechit]
         // if the special is not a door
         // that can be opened,
         // return false
-        if (P_UseSpecialLine(actor, ld, 0)) good = true
+        if (P_UseSpecialLine(actor, ld, 0)) {
+          good = true
+        }
       }
+      numspechit = numspechit - 1 // JS: -1 after the loop, as in C
       return good
     } else {
       actor.flags &= ~MF_INFLOAT
     }
 
-    if (!(actor.flags & MF_FLOAT)) actor.z = actor.floorz
+    if (!(actor.flags & MF_FLOAT)) {
+      actor.z = actor.floorz
+    }
     return true
   }
 
@@ -18744,7 +20229,9 @@
 
     var turnaround
 
-    if (!actor.target) I_Error("P_NewChaseDir: called with no target")
+    if (!actor.target) {
+      I_Error("P_NewChaseDir: called with no target")
+    }
 
     olddir = actor.movedir
     turnaround = opposite[olddir]
@@ -18752,19 +20239,29 @@
     deltax = (actor.target.x - actor.x) | 0
     deltay = (actor.target.y - actor.y) | 0
 
-    if (deltax > 10 * FRACUNIT) d[1] = DI_EAST
-    else if (deltax < -10 * FRACUNIT) d[1] = DI_WEST
-    else d[1] = DI_NODIR
+    if (deltax > 10 * FRACUNIT) {
+      d[1] = DI_EAST
+    } else if (deltax < -10 * FRACUNIT) {
+      d[1] = DI_WEST
+    } else {
+      d[1] = DI_NODIR
+    }
 
-    if (deltay < -10 * FRACUNIT) d[2] = DI_SOUTH
-    else if (deltay > 10 * FRACUNIT) d[2] = DI_NORTH
-    else d[2] = DI_NODIR
+    if (deltay < -10 * FRACUNIT) {
+      d[2] = DI_SOUTH
+    } else if (deltay > 10 * FRACUNIT) {
+      d[2] = DI_NORTH
+    } else {
+      d[2] = DI_NODIR
+    }
 
     // try direct route
     if (d[1] !== DI_NODIR && d[2] !== DI_NODIR) {
       // JS: C booleans (deltay<0), (deltax>0) are 0 or 1.
       actor.movedir = diags[((deltay < 0 ? 1 : 0) << 1) + (deltax > 0 ? 1 : 0)]
-      if (actor.movedir !== turnaround && P_TryWalk(actor)) return
+      if (actor.movedir !== turnaround && P_TryWalk(actor)) {
+        return
+      }
     }
 
     // try other directions
@@ -18774,8 +20271,12 @@
       d[2] = tdir
     }
 
-    if (d[1] === turnaround) d[1] = DI_NODIR
-    if (d[2] === turnaround) d[2] = DI_NODIR
+    if (d[1] === turnaround) {
+      d[1] = DI_NODIR
+    }
+    if (d[2] === turnaround) {
+      d[2] = DI_NODIR
+    }
 
     if (d[1] !== DI_NODIR) {
       actor.movedir = d[1]
@@ -18788,7 +20289,9 @@
     if (d[2] !== DI_NODIR) {
       actor.movedir = d[2]
 
-      if (P_TryWalk(actor)) return
+      if (P_TryWalk(actor)) {
+        return
+      }
     }
 
     // there is no direct path to the player,
@@ -18796,7 +20299,9 @@
     if (olddir !== DI_NODIR) {
       actor.movedir = olddir
 
-      if (P_TryWalk(actor)) return
+      if (P_TryWalk(actor)) {
+        return
+      }
     }
 
     // randomly determine direction of search
@@ -18805,7 +20310,9 @@
         if (tdir !== turnaround) {
           actor.movedir = tdir
 
-          if (P_TryWalk(actor)) return
+          if (P_TryWalk(actor)) {
+            return
+          }
         }
       }
     } else {
@@ -18813,14 +20320,18 @@
         if (tdir !== turnaround) {
           actor.movedir = tdir
 
-          if (P_TryWalk(actor)) return
+          if (P_TryWalk(actor)) {
+            return
+          }
         }
       }
     }
 
     if (turnaround !== DI_NODIR) {
       actor.movedir = turnaround
-      if (P_TryWalk(actor)) return
+      if (P_TryWalk(actor)) {
+        return
+      }
     }
 
     actor.movedir = DI_NODIR // can not move
@@ -18835,6 +20346,7 @@
     var c
     var stop
     var player
+    // eslint-disable-next-line no-unused-vars
     var sector
     var an // unsigned
     var dist
@@ -18845,18 +20357,25 @@
     stop = (actor.lastlook - 1) & 3
 
     for (; ; actor.lastlook = (actor.lastlook + 1) & 3) {
-      if (!playeringame[actor.lastlook]) continue
+      if (!playeringame[actor.lastlook]) {
+        continue
+      }
 
-      if (c++ === 2 || actor.lastlook === stop) {
+      if (c === 2 || actor.lastlook === stop) {
         // done looking
         return false
       }
+      c = c + 1
 
       player = players[actor.lastlook]
 
-      if (player.health <= 0) continue // dead
+      if (player.health <= 0) {
+        continue
+      } // dead
 
-      if (!P_CheckSight(actor, player.mo)) continue // out of sight
+      if (!P_CheckSight(actor, player.mo)) {
+        continue
+      } // out of sight
 
       if (!allaround) {
         an =
@@ -18870,7 +20389,9 @@
             (player.mo.y - actor.y) | 0
           )
           // if real close, react anyway
-          if (dist > MELEERANGE) continue // behind back
+          if (dist > MELEERANGE) {
+            continue
+          } // behind back
         }
       }
 
@@ -18896,7 +20417,9 @@
     // scan the remaining thinkers
     // to see if all Keens are dead
     for (th = thinkercap.next; th !== thinkercap; th = th.next) {
-      if (th.func !== P_MobjThinker) continue
+      if (th.func !== P_MobjThinker) {
+        continue
+      }
 
       mo2 = th
       if (mo2 !== mo && mo2.type === mo.type && mo2.health > 0) {
@@ -18932,11 +20455,17 @@
         actor.target = targ
 
         if (actor.flags & MF_AMBUSH) {
-          if (P_CheckSight(actor, actor.target)) break seeyou
-        } else break seeyou
+          if (P_CheckSight(actor, actor.target)) {
+            break seeyou
+          }
+        } else {
+          break seeyou
+        }
       }
 
-      if (!P_LookForPlayers(actor, false)) return
+      if (!P_LookForPlayers(actor, false)) {
+        return
+      }
     }
 
     // go into chase state
@@ -18962,7 +20491,9 @@
       if (actor.type === MT_SPIDER || actor.type === MT_CYBORG) {
         // full volume
         S_StartSound(null, sound)
-      } else S_StartSound(actor, sound)
+      } else {
+        S_StartSound(actor, sound)
+      }
     }
 
     P_SetMobjState(actor, actor.info.seestate)
@@ -18976,13 +20507,17 @@
   function A_Chase(actor) {
     var delta
 
-    if (actor.reactiontime) actor.reactiontime--
+    if (actor.reactiontime) {
+      actor.reactiontime = actor.reactiontime - 1
+    }
 
     // modify target threshold
     if (actor.threshold) {
       if (!actor.target || actor.target.health <= 0) {
         actor.threshold = 0
-      } else actor.threshold--
+      } else {
+        actor.threshold = actor.threshold - 1
+      }
     }
 
     // turn towards movement direction if not there yet
@@ -18991,13 +20526,18 @@
       // JS: "int delta = angle_t - int" in C.
       delta = (actor.angle - (actor.movedir << 29)) | 0
 
-      if (delta > 0) actor.angle = (actor.angle - ANG90 / 2) >>> 0
-      else if (delta < 0) actor.angle = (actor.angle + ANG90 / 2) >>> 0
+      if (delta > 0) {
+        actor.angle = (actor.angle - ANG90 / 2) >>> 0
+      } else if (delta < 0) {
+        actor.angle = (actor.angle + ANG90 / 2) >>> 0
+      }
     }
 
     if (!actor.target || !(actor.target.flags & MF_SHOOTABLE)) {
       // look for a new target
-      if (P_LookForPlayers(actor, true)) return // got a new target
+      if (P_LookForPlayers(actor, true)) {
+        return
+      } // got a new target
 
       P_SetMobjState(actor, actor.info.spawnstate)
       return
@@ -19006,13 +20546,17 @@
     // do not attack twice in a row
     if (actor.flags & MF_JUSTATTACKED) {
       actor.flags &= ~MF_JUSTATTACKED
-      if (gameskill !== sk_nightmare && !fastparm) P_NewChaseDir(actor)
+      if (gameskill !== sk_nightmare && !fastparm) {
+        P_NewChaseDir(actor)
+      }
       return
     }
 
     // check for melee attack
     if (actor.info.meleestate && P_CheckMeleeRange(actor)) {
-      if (actor.info.attacksound) S_StartSound(actor, actor.info.attacksound)
+      if (actor.info.attacksound) {
+        S_StartSound(actor, actor.info.attacksound)
+      }
 
       P_SetMobjState(actor, actor.info.meleestate)
       return
@@ -19027,7 +20571,9 @@
           break nomissile
         }
 
-        if (!P_CheckMissileRange(actor)) break nomissile
+        if (!P_CheckMissileRange(actor)) {
+          break nomissile
+        }
 
         P_SetMobjState(actor, actor.info.missilestate)
         actor.flags |= MF_JUSTATTACKED
@@ -19039,11 +20585,14 @@
     // nomissile:
     // possibly choose another target
     if (netgame && !actor.threshold && !P_CheckSight(actor, actor.target)) {
-      if (P_LookForPlayers(actor, true)) return // got a new target
+      if (P_LookForPlayers(actor, true)) {
+        return
+      } // got a new target
     }
 
     // chase towards player
-    if (--actor.movecount < 0 || !P_Move(actor)) {
+    actor.movecount = actor.movecount - 1
+    if (actor.movecount < 0 || !P_Move(actor)) {
       P_NewChaseDir(actor)
     }
 
@@ -19057,14 +20606,17 @@
   // A_FaceTarget
   //
   function A_FaceTarget(actor) {
-    if (!actor.target) return
+    if (!actor.target) {
+      return
+    }
 
     actor.flags &= ~MF_AMBUSH
 
     actor.angle = R_PointToAngle2(actor.x, actor.y, actor.target.x, actor.target.y)
 
-    if (actor.target.flags & MF_SHADOW)
+    if (actor.target.flags & MF_SHADOW) {
       actor.angle = (actor.angle + ((P_Random() - P_Random()) << 21)) >>> 0
+    }
   }
 
   //
@@ -19078,7 +20630,9 @@
     var damage
     var slope
 
-    if (!actor.target) return
+    if (!actor.target) {
+      return
+    }
 
     A_FaceTarget(actor)
     angle = actor.angle
@@ -19097,7 +20651,9 @@
     var damage
     var slope
 
-    if (!actor.target) return
+    if (!actor.target) {
+      return
+    }
 
     S_StartSound(actor, sfx_shotgn)
     A_FaceTarget(actor)
@@ -19117,7 +20673,9 @@
     var damage
     var slope
 
-    if (!actor.target) return
+    if (!actor.target) {
+      return
+    }
 
     S_StartSound(actor, sfx_shotgn)
     A_FaceTarget(actor)
@@ -19133,7 +20691,9 @@
     // keep firing unless target got out of sight
     A_FaceTarget(actor)
 
-    if (P_Random() < 40) return
+    if (P_Random() < 40) {
+      return
+    }
 
     if (
       !actor.target ||
@@ -19148,7 +20708,9 @@
     // keep firing unless target got out of sight
     A_FaceTarget(actor)
 
-    if (P_Random() < 10) return
+    if (P_Random() < 10) {
+      return
+    }
 
     if (
       !actor.target ||
@@ -19160,7 +20722,9 @@
   }
 
   function A_BspiAttack(actor) {
-    if (!actor.target) return
+    if (!actor.target) {
+      return
+    }
 
     A_FaceTarget(actor)
 
@@ -19174,7 +20738,9 @@
   function A_TroopAttack(actor) {
     var damage
 
-    if (!actor.target) return
+    if (!actor.target) {
+      return
+    }
 
     A_FaceTarget(actor)
     if (P_CheckMeleeRange(actor)) {
@@ -19191,7 +20757,9 @@
   function A_SargAttack(actor) {
     var damage
 
-    if (!actor.target) return
+    if (!actor.target) {
+      return
+    }
 
     A_FaceTarget(actor)
     if (P_CheckMeleeRange(actor)) {
@@ -19203,7 +20771,9 @@
   function A_HeadAttack(actor) {
     var damage
 
-    if (!actor.target) return
+    if (!actor.target) {
+      return
+    }
 
     A_FaceTarget(actor)
     if (P_CheckMeleeRange(actor)) {
@@ -19217,7 +20787,9 @@
   }
 
   function A_CyberAttack(actor) {
-    if (!actor.target) return
+    if (!actor.target) {
+      return
+    }
 
     A_FaceTarget(actor)
     P_SpawnMissile(actor, actor.target, MT_ROCKET)
@@ -19226,7 +20798,9 @@
   function A_BruisAttack(actor) {
     var damage
 
-    if (!actor.target) return
+    if (!actor.target) {
+      return
+    }
 
     if (P_CheckMeleeRange(actor)) {
       S_StartSound(actor, sfx_claw)
@@ -19245,7 +20819,9 @@
   function A_SkelMissile(actor) {
     var mo
 
-    if (!actor.target) return
+    if (!actor.target) {
+      return
+    }
 
     A_FaceTarget(actor)
     actor.z = (actor.z + 16 * FRACUNIT) | 0 // so missile spawns higher
@@ -19266,7 +20842,9 @@
     var dest
     var th
 
-    if (gametic & 3) return
+    if (gametic & 3) {
+      return
+    }
 
     // spawn a puff of smoke behind the rocket
     P_SpawnPuff(actor.x, actor.y, actor.z)
@@ -19280,12 +20858,16 @@
 
     th.momz = FRACUNIT
     th.tics -= P_Random() & 3
-    if (th.tics < 1) th.tics = 1
+    if (th.tics < 1) {
+      th.tics = 1
+    }
 
     // adjust direction
     dest = actor.tracer
 
-    if (!dest || dest.health <= 0) return
+    if (!dest || dest.health <= 0) {
+      return
+    }
 
     // change angle
     exact = R_PointToAngle2(actor.x, actor.y, dest.x, dest.y)
@@ -19294,10 +20876,14 @@
     if (exact !== actor.angle) {
       if ((exact - actor.angle) >>> 0 > 0x80000000) {
         actor.angle = (actor.angle - TRACEANGLE) >>> 0
-        if ((exact - actor.angle) >>> 0 < 0x80000000) actor.angle = exact
+        if ((exact - actor.angle) >>> 0 < 0x80000000) {
+          actor.angle = exact
+        }
       } else {
         actor.angle = (actor.angle + TRACEANGLE) >>> 0
-        if ((exact - actor.angle) >>> 0 > 0x80000000) actor.angle = exact
+        if ((exact - actor.angle) >>> 0 > 0x80000000) {
+          actor.angle = exact
+        }
       }
     }
 
@@ -19310,15 +20896,22 @@
 
     dist = idiv(dist, actor.info.speed)
 
-    if (dist < 1) dist = 1
+    if (dist < 1) {
+      dist = 1
+    }
     slope = idiv((dest.z + 40 * FRACUNIT - actor.z) | 0, dist)
 
-    if (slope < actor.momz) actor.momz -= FRACUNIT / 8
-    else actor.momz += FRACUNIT / 8
+    if (slope < actor.momz) {
+      actor.momz -= FRACUNIT / 8
+    } else {
+      actor.momz = actor.momz + FRACUNIT / 8
+    }
   }
 
   function A_SkelWhoosh(actor) {
-    if (!actor.target) return
+    if (!actor.target) {
+      return
+    }
     A_FaceTarget(actor)
     S_StartSound(actor, sfx_skeswg)
   }
@@ -19326,7 +20919,9 @@
   function A_SkelFist(actor) {
     var damage
 
-    if (!actor.target) return
+    if (!actor.target) {
+      return
+    }
 
     A_FaceTarget(actor)
 
@@ -19342,6 +20937,7 @@
   // Detect a corpse that could be raised.
   //
   var corpsehit = null
+  // eslint-disable-next-line no-unused-vars
   var vileobj = null
   var viletryx = 0
   var viletryy = 0
@@ -19350,19 +20946,26 @@
     var maxdist
     var check
 
-    if (!(thing.flags & MF_CORPSE)) return true // not a monster
+    if (!(thing.flags & MF_CORPSE)) {
+      return true
+    } // not a monster
 
-    if (thing.tics !== -1) return true // not lying still yet
+    if (thing.tics !== -1) {
+      return true
+    } // not lying still yet
 
-    if (thing.info.raisestate === S_NULL) return true // monster doesn't have a raise state
+    if (thing.info.raisestate === S_NULL) {
+      return true
+    } // monster doesn't have a raise state
 
     maxdist = thing.info.radius + mobjinfo[MT_VILE].radius
 
     if (
       abs32((thing.x - viletryx) | 0) > maxdist ||
       abs32((thing.y - viletryy) | 0) > maxdist
-    )
-      return true // not actually touching
+    ) {
+      return true
+    } // not actually touching
 
     corpsehit = thing
     corpsehit.momx = corpsehit.momy = 0
@@ -19370,7 +20973,9 @@
     check = P_CheckPosition(corpsehit, corpsehit.x, corpsehit.y)
     corpsehit.height >>= 2
 
-    if (!check) return true // doesn't fit here
+    if (!check) {
+      return true
+    } // doesn't fit here
 
     return false // got one, so stop checking
   }
@@ -19462,10 +21067,14 @@
     var an // unsigned
 
     dest = actor.tracer
-    if (!dest) return
+    if (!dest) {
+      return
+    }
 
     // don't move it if the vile lost sight
-    if (!P_CheckSight(actor.target, dest)) return
+    if (!P_CheckSight(actor.target, dest)) {
+      return
+    }
 
     an = dest.angle >>> ANGLETOFINESHIFT
 
@@ -19483,7 +21092,9 @@
   function A_VileTarget(actor) {
     var fog
 
-    if (!actor.target) return
+    if (!actor.target) {
+      return
+    }
 
     A_FaceTarget(actor)
 
@@ -19503,11 +21114,15 @@
     var fire
     var an
 
-    if (!actor.target) return
+    if (!actor.target) {
+      return
+    }
 
     A_FaceTarget(actor)
 
-    if (!P_CheckSight(actor, actor.target)) return
+    if (!P_CheckSight(actor, actor.target)) {
+      return
+    }
 
     S_StartSound(actor, sfx_barexp)
     P_DamageMobj(actor.target, actor, actor, 20)
@@ -19517,7 +21132,9 @@
 
     fire = actor.tracer
 
-    if (!fire) return
+    if (!fire) {
+      return
+    }
 
     // move the fire between the vile and the player
     fire.x = (actor.target.x - FixedMul(24 * FRACUNIT, finecosine[an])) | 0
@@ -19606,7 +21223,9 @@
     var an // unsigned
     var dist
 
-    if (!actor.target) return
+    if (!actor.target) {
+      return
+    }
 
     dest = actor.target
     actor.flags |= MF_SKULLFLY
@@ -19619,7 +21238,9 @@
     dist = P_AproxDistance((dest.x - actor.x) | 0, (dest.y - actor.y) | 0)
     dist = idiv(dist, SKULLSPEED)
 
-    if (dist < 1) dist = 1
+    if (dist < 1) {
+      dist = 1
+    }
     actor.momz = idiv((dest.z + (dest.height >> 1) - actor.z) | 0, dist)
   }
 
@@ -19643,14 +21264,20 @@
 
     currentthinker = thinkercap.next
     while (currentthinker !== thinkercap) {
-      if (currentthinker.func === P_MobjThinker && currentthinker.type === MT_SKULL)
-        count++
+      if (
+        currentthinker.func === P_MobjThinker &&
+        currentthinker.type === MT_SKULL
+      ) {
+        count = count + 1
+      }
       currentthinker = currentthinker.next
     }
 
     // if there are allready 20 skulls on the level,
     // don't spit another one
-    if (count > 20) return
+    if (count > 20) {
+      return
+    }
 
     // okay, there's playe for another one
     an = angle >>> ANGLETOFINESHIFT
@@ -19680,7 +21307,9 @@
   // Spawn a lost soul and launch it at the target
   //
   function A_PainAttack(actor) {
-    if (!actor.target) return
+    if (!actor.target) {
+      return
+    }
 
     A_FaceTarget(actor)
     A_PainShootSkull(actor, actor.angle)
@@ -19720,7 +21349,9 @@
     if (actor.type === MT_SPIDER || actor.type === MT_CYBORG) {
       // full volume
       S_StartSound(null, sound)
-    } else S_StartSound(actor, sound)
+    } else {
+      S_StartSound(actor, sound)
+    }
   }
 
   function A_XScream(actor) {
@@ -19728,7 +21359,9 @@
   }
 
   function A_Pain(actor) {
-    if (actor.info.painsound) S_StartSound(actor, actor.info.painsound)
+    if (actor.info.painsound) {
+      S_StartSound(actor, actor.info.painsound)
+    }
   }
 
   function A_Fall(actor) {
@@ -19758,38 +21391,58 @@
     var i
 
     if (gamemode === commercial) {
-      if (gamemap !== 7) return
+      if (gamemap !== 7) {
+        return
+      }
 
-      if (mo.type !== MT_FATSO && mo.type !== MT_BABY) return
+      if (mo.type !== MT_FATSO && mo.type !== MT_BABY) {
+        return
+      }
     } else {
       switch (gameepisode) {
         case 1:
-          if (gamemap !== 8) return
+          if (gamemap !== 8) {
+            return
+          }
 
-          if (mo.type !== MT_BRUISER) return
+          if (mo.type !== MT_BRUISER) {
+            return
+          }
           break
 
         case 2:
-          if (gamemap !== 8) return
+          if (gamemap !== 8) {
+            return
+          }
 
-          if (mo.type !== MT_CYBORG) return
+          if (mo.type !== MT_CYBORG) {
+            return
+          }
           break
 
         case 3:
-          if (gamemap !== 8) return
+          if (gamemap !== 8) {
+            return
+          }
 
-          if (mo.type !== MT_SPIDER) return
+          if (mo.type !== MT_SPIDER) {
+            return
+          }
 
           break
 
         case 4:
           switch (gamemap) {
             case 6:
-              if (mo.type !== MT_CYBORG) return
+              if (mo.type !== MT_CYBORG) {
+                return
+              }
               break
 
             case 8:
-              if (mo.type !== MT_SPIDER) return
+              if (mo.type !== MT_SPIDER) {
+                return
+              }
               break
 
             default:
@@ -19798,21 +21451,30 @@
           break
 
         default:
-          if (gamemap !== 8) return
+          if (gamemap !== 8) {
+            return
+          }
           break
       }
     }
 
     // make sure there is a player alive for victory
-    for (i = 0; i < MAXPLAYERS; i++)
-      if (playeringame[i] && players[i].health > 0) break
+    for (i = 0; i < MAXPLAYERS; i++) {
+      if (playeringame[i] && players[i].health > 0) {
+        break
+      }
+    }
 
-    if (i === MAXPLAYERS) return // no one left alive, so do not end game
+    if (i === MAXPLAYERS) {
+      return
+    } // no one left alive, so do not end game
 
     // scan the remaining thinkers to see
     // if all bosses are dead
     for (th = thinkercap.next; th !== thinkercap; th = th.next) {
-      if (th.func !== P_MobjThinker) continue
+      if (th.func !== P_MobjThinker) {
+        continue
+      }
 
       mo2 = th
       if (mo2 !== mo && mo2.type === mo.type && mo2.health > 0) {
@@ -19878,10 +21540,12 @@
     A_Chase(mo)
   }
 
+  // eslint-disable-next-line no-unused-vars
   function A_OpenShotgun2(player, psp) {
     S_StartSound(player.mo, sfx_dbopn)
   }
 
+  // eslint-disable-next-line no-unused-vars
   function A_LoadShotgun2(player, psp) {
     S_StartSound(player.mo, sfx_dbload)
   }
@@ -19901,6 +21565,7 @@
   var numbraintargets = 0
   var braintargeton = 0
 
+  // eslint-disable-next-line no-unused-vars
   function A_BrainAwake(mo) {
     // JS: the search is P_FindBrainTargets, for A_BrainSpit too.
     P_FindBrainTargets()
@@ -19922,17 +21587,20 @@
 
     thinker = thinkercap.next
     for (thinker = thinkercap.next; thinker !== thinkercap; thinker = thinker.next) {
-      if (thinker.func !== P_MobjThinker) continue // not a mobj
+      if (thinker.func !== P_MobjThinker) {
+        continue
+      } // not a mobj
 
       m = thinker
 
       if (m.type === MT_BOSSTARGET) {
         braintargets[numbraintargets] = m
-        numbraintargets++
+        numbraintargets = numbraintargets + 1
       }
     }
   }
 
+  // eslint-disable-next-line no-unused-vars
   function A_BrainPain(mo) {
     S_StartSound(null, sfx_bospn)
   }
@@ -19956,7 +21624,9 @@
       P_SetMobjState(th, S_BRAINEXPLODE1)
 
       th.tics -= P_Random() & 7
-      if (th.tics < 1) th.tics = 1
+      if (th.tics < 1) {
+        th.tics = 1
+      }
     }
 
     S_StartSound(null, sfx_bosdth)
@@ -19977,9 +21647,12 @@
     P_SetMobjState(th, S_BRAINEXPLODE1)
 
     th.tics -= P_Random() & 7
-    if (th.tics < 1) th.tics = 1
+    if (th.tics < 1) {
+      th.tics = 1
+    }
   }
 
+  // eslint-disable-next-line no-unused-vars
   function A_BrainDie(mo) {
     G_ExitLevel()
   }
@@ -19992,7 +21665,9 @@
     var newmobj
 
     easy ^= 1
-    if (gameskill <= sk_easy && !easy) return
+    if (gameskill <= sk_easy && !easy) {
+      return
+    }
 
     // JS: the targets are found by A_BrainAwake and are not in a save
     // game. After a load (P_UnArchiveThinkers empties the list), or on a
@@ -20001,8 +21676,9 @@
     // the message of Chocolate Doom.
     if (numbraintargets === 0) {
       P_FindBrainTargets()
-      if (numbraintargets === 0)
+      if (numbraintargets === 0) {
         I_Error("A_BrainSpit: numbraintargets was 0 (vanilla crashes here)")
+      }
     }
 
     // shoot a cube at current target
@@ -20039,7 +21715,10 @@
     var r
     var type
 
-    if (--mo.reactiontime) return // still flying
+    mo.reactiontime = mo.reactiontime - 1
+    if (mo.reactiontime) {
+      return
+    } // still flying
 
     targ = P_SubstNullMobj(mo.target) // JS: see P_SubstNullMobj
 
@@ -20052,21 +21731,34 @@
 
     // Probability distribution (kind of :),
     // decreasing likelihood.
-    if (r < 50) type = MT_TROOP
-    else if (r < 90) type = MT_SERGEANT
-    else if (r < 120) type = MT_SHADOWS
-    else if (r < 130) type = MT_PAIN
-    else if (r < 160) type = MT_HEAD
-    else if (r < 162) type = MT_VILE
-    else if (r < 172) type = MT_UNDEAD
-    else if (r < 192) type = MT_BABY
-    else if (r < 222) type = MT_FATSO
-    else if (r < 246) type = MT_KNIGHT
-    else type = MT_BRUISER
+    if (r < 50) {
+      type = MT_TROOP
+    } else if (r < 90) {
+      type = MT_SERGEANT
+    } else if (r < 120) {
+      type = MT_SHADOWS
+    } else if (r < 130) {
+      type = MT_PAIN
+    } else if (r < 160) {
+      type = MT_HEAD
+    } else if (r < 162) {
+      type = MT_VILE
+    } else if (r < 172) {
+      type = MT_UNDEAD
+    } else if (r < 192) {
+      type = MT_BABY
+    } else if (r < 222) {
+      type = MT_FATSO
+    } else if (r < 246) {
+      type = MT_KNIGHT
+    } else {
+      type = MT_BRUISER
+    }
 
     newmobj = P_SpawnMobj(targ.x, targ.y, targ.z, type)
-    if (P_LookForPlayers(newmobj, true))
+    if (P_LookForPlayers(newmobj, true)) {
       P_SetMobjState(newmobj, newmobj.info.seestate)
+    }
 
     // telefrag anything in this spot
     P_TeleportMove(newmobj, newmobj.x, newmobj.y)
@@ -20160,7 +21852,9 @@
       // Modified handling.
       if (state.action) {
         state.action(player, psp)
-        if (!psp.state) break
+        if (!psp.state) {
+          break
+        }
       }
 
       stnum = psp.state.nextstate
@@ -20172,8 +21866,10 @@
   // P_CalcSwing
   //
   var swingx = 0
+  // eslint-disable-next-line no-unused-vars
   var swingy = 0
 
+  // eslint-disable-next-line no-unused-vars
   function P_CalcSwing(player) {
     var swing
     var angle
@@ -20201,10 +21897,13 @@
   function P_BringUpWeapon(player) {
     var newstate
 
-    if (player.pendingweapon === wp_nochange)
+    if (player.pendingweapon === wp_nochange) {
       player.pendingweapon = player.readyweapon
+    }
 
-    if (player.pendingweapon === wp_chainsaw) S_StartSound(player.mo, sfx_sawup)
+    if (player.pendingweapon === wp_chainsaw) {
+      S_StartSound(player.mo, sfx_sawup)
+    }
 
     newstate = weaponinfo[player.pendingweapon].upstate
 
@@ -20226,14 +21925,20 @@
     ammo = weaponinfo[player.readyweapon].ammo
 
     // Minimal amount for one shot varies.
-    if (player.readyweapon === wp_bfg) count = BFGCELLS
-    else if (player.readyweapon === wp_supershotgun)
-      count = 2 // Double barrel.
-    else count = 1 // Regular.
+    if (player.readyweapon === wp_bfg) {
+      count = BFGCELLS
+    } else if (player.readyweapon === wp_supershotgun) {
+      count = 2
+    } // Double barrel.
+    else {
+      count = 1
+    } // Regular.
 
     // Some do not need ammunition anyway.
     // Return if current ammunition sufficient.
-    if (ammo === am_noammo || player.ammo[ammo] >= count) return true
+    if (ammo === am_noammo || player.ammo[ammo] >= count) {
+      return true
+    }
 
     // Out of ammo, pick a weapon to change to.
     // Preferences are set here.
@@ -20284,7 +21989,9 @@
   function P_FireWeapon(player) {
     var newstate
 
-    if (!P_CheckAmmo(player)) return
+    if (!P_CheckAmmo(player)) {
+      return
+    }
 
     P_SetMobjState(player.mo, S_PLAY_ATK1)
     newstate = weaponinfo[player.readyweapon].atkstate
@@ -20344,7 +22051,9 @@
         P_FireWeapon(player)
         return
       }
-    } else player.attackdown = false
+    } else {
+      player.attackdown = false
+    }
 
     // bob the weapon based on movement speed
     angle = (128 * leveltime) & FINEMASK
@@ -20358,6 +22067,7 @@
   // The player can re-fire the weapon
   // without lowering it entirely.
   //
+  // eslint-disable-next-line no-unused-vars
   function A_ReFire(player, psp) {
     // check for fire
     //  (if a weaponchange is pending, let it go through instead)
@@ -20366,7 +22076,7 @@
       player.pendingweapon === wp_nochange &&
       player.health
     ) {
-      player.refire++
+      player.refire = player.refire + 1
       P_FireWeapon(player)
     } else {
       player.refire = 0
@@ -20374,6 +22084,7 @@
     }
   }
 
+  // eslint-disable-next-line no-unused-vars
   function A_CheckReload(player, psp) {
     P_CheckAmmo(player)
     // #if 0
@@ -20388,10 +22099,12 @@
   //  and changes weapon at bottom.
   //
   function A_Lower(player, psp) {
-    psp.sy += LOWERSPEED
+    psp.sy = psp.sy + LOWERSPEED
 
     // Is already down.
-    if (psp.sy < WEAPONBOTTOM) return
+    if (psp.sy < WEAPONBOTTOM) {
+      return
+    }
 
     // Player is dead.
     if (player.playerstate === PST_DEAD) {
@@ -20422,7 +22135,9 @@
 
     psp.sy -= RAISESPEED
 
-    if (psp.sy > WEAPONTOP) return
+    if (psp.sy > WEAPONTOP) {
+      return
+    }
 
     psp.sy = WEAPONTOP
 
@@ -20436,6 +22151,7 @@
   //
   // A_GunFlash
   //
+  // eslint-disable-next-line no-unused-vars
   function A_GunFlash(player, psp) {
     P_SetMobjState(player.mo, S_PLAY_ATK2)
     P_SetPsprite(player, ps_flash, weaponinfo[player.readyweapon].flashstate)
@@ -20448,6 +22164,7 @@
   //
   // A_Punch
   //
+  // eslint-disable-next-line no-unused-vars
   function A_Punch(player, psp) {
     var angle // unsigned
     var damage
@@ -20455,7 +22172,9 @@
 
     damage = ((P_Random() % 10) + 1) << 1
 
-    if (player.powers[pw_strength]) damage *= 10
+    if (player.powers[pw_strength]) {
+      damage *= 10
+    }
 
     angle = player.mo.angle
     angle = (angle + ((P_Random() - P_Random()) << 18)) >>> 0
@@ -20477,6 +22196,7 @@
   //
   // A_Saw
   //
+  // eslint-disable-next-line no-unused-vars
   function A_Saw(player, psp) {
     var angle // unsigned
     var damage
@@ -20502,13 +22222,17 @@
     // for the comparison.
     angle = R_PointToAngle2(player.mo.x, player.mo.y, linetarget.x, linetarget.y)
     if ((angle - player.mo.angle) >>> 0 > ANG180) {
-      if ((angle - player.mo.angle) >>> 0 < idiv(-ANG90, 20) >>> 0)
+      if ((angle - player.mo.angle) >>> 0 < idiv(-ANG90, 20) >>> 0) {
         player.mo.angle = (angle + idiv(ANG90, 21)) >>> 0
-      else player.mo.angle = (player.mo.angle - idiv(ANG90, 20)) >>> 0
+      } else {
+        player.mo.angle = (player.mo.angle - idiv(ANG90, 20)) >>> 0
+      }
     } else {
-      if ((angle - player.mo.angle) >>> 0 > idiv(ANG90, 20))
+      if ((angle - player.mo.angle) >>> 0 > idiv(ANG90, 20)) {
         player.mo.angle = (angle - idiv(ANG90, 21)) >>> 0
-      else player.mo.angle = (player.mo.angle + idiv(ANG90, 20)) >>> 0
+      } else {
+        player.mo.angle = (player.mo.angle + idiv(ANG90, 20)) >>> 0
+      }
     }
     player.mo.flags |= MF_JUSTATTACKED
   }
@@ -20516,14 +22240,17 @@
   //
   // A_FireMissile
   //
+  // eslint-disable-next-line no-unused-vars
   function A_FireMissile(player, psp) {
-    player.ammo[weaponinfo[player.readyweapon].ammo]--
+    player.ammo[weaponinfo[player.readyweapon].ammo] =
+      player.ammo[weaponinfo[player.readyweapon].ammo] - 1
     P_SpawnPlayerMissile(player.mo, MT_ROCKET)
   }
 
   //
   // A_FireBFG
   //
+  // eslint-disable-next-line no-unused-vars
   function A_FireBFG(player, psp) {
     player.ammo[weaponinfo[player.readyweapon].ammo] -= BFGCELLS
     P_SpawnPlayerMissile(player.mo, MT_BFG)
@@ -20532,8 +22259,10 @@
   //
   // A_FirePlasma
   //
+  // eslint-disable-next-line no-unused-vars
   function A_FirePlasma(player, psp) {
-    player.ammo[weaponinfo[player.readyweapon].ammo]--
+    player.ammo[weaponinfo[player.readyweapon].ammo] =
+      player.ammo[weaponinfo[player.readyweapon].ammo] - 1
 
     P_SetPsprite(
       player,
@@ -20578,7 +22307,9 @@
     damage = 5 * ((P_Random() % 3) + 1)
     angle = mo.angle
 
-    if (!accurate) angle = (angle + ((P_Random() - P_Random()) << 18)) >>> 0
+    if (!accurate) {
+      angle = (angle + ((P_Random() - P_Random()) << 18)) >>> 0
+    }
 
     P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage)
   }
@@ -20586,11 +22317,13 @@
   //
   // A_FirePistol
   //
+  // eslint-disable-next-line no-unused-vars
   function A_FirePistol(player, psp) {
     S_StartSound(player.mo, sfx_pistol)
 
     P_SetMobjState(player.mo, S_PLAY_ATK2)
-    player.ammo[weaponinfo[player.readyweapon].ammo]--
+    player.ammo[weaponinfo[player.readyweapon].ammo] =
+      player.ammo[weaponinfo[player.readyweapon].ammo] - 1
 
     P_SetPsprite(player, ps_flash, weaponinfo[player.readyweapon].flashstate)
 
@@ -20601,24 +22334,29 @@
   //
   // A_FireShotgun
   //
+  // eslint-disable-next-line no-unused-vars
   function A_FireShotgun(player, psp) {
     var i
 
     S_StartSound(player.mo, sfx_shotgn)
     P_SetMobjState(player.mo, S_PLAY_ATK2)
 
-    player.ammo[weaponinfo[player.readyweapon].ammo]--
+    player.ammo[weaponinfo[player.readyweapon].ammo] =
+      player.ammo[weaponinfo[player.readyweapon].ammo] - 1
 
     P_SetPsprite(player, ps_flash, weaponinfo[player.readyweapon].flashstate)
 
     P_BulletSlope(player.mo)
 
-    for (i = 0; i < 7; i++) P_GunShot(player.mo, false)
+    for (i = 0; i < 7; i++) {
+      P_GunShot(player.mo, false)
+    }
   }
 
   //
   // A_FireShotgun2
   //
+  // eslint-disable-next-line no-unused-vars
   function A_FireShotgun2(player, psp) {
     var i
     var angle // unsigned
@@ -20653,10 +22391,13 @@
   function A_FireCGun(player, psp) {
     S_StartSound(player.mo, sfx_pistol)
 
-    if (!player.ammo[weaponinfo[player.readyweapon].ammo]) return
+    if (!player.ammo[weaponinfo[player.readyweapon].ammo]) {
+      return
+    }
 
     P_SetMobjState(player.mo, S_PLAY_ATK2)
-    player.ammo[weaponinfo[player.readyweapon].ammo]--
+    player.ammo[weaponinfo[player.readyweapon].ammo] =
+      player.ammo[weaponinfo[player.readyweapon].ammo] - 1
 
     // JS: "psp->state - &states[S_CHAIN1]" uses the JS-only field
     // state.index.
@@ -20674,14 +22415,17 @@
   //
   // ?
   //
+  // eslint-disable-next-line no-unused-vars
   function A_Light0(player, psp) {
     player.extralight = 0
   }
 
+  // eslint-disable-next-line no-unused-vars
   function A_Light1(player, psp) {
     player.extralight = 1
   }
 
+  // eslint-disable-next-line no-unused-vars
   function A_Light2(player, psp) {
     player.extralight = 2
   }
@@ -20705,7 +22449,9 @@
       //  of the missile
       P_AimLineAttack(mo.target, an, 16 * 64 * FRACUNIT)
 
-      if (!linetarget) continue
+      if (!linetarget) {
+        continue
+      }
 
       P_SpawnMobj(
         linetarget.x,
@@ -20715,7 +22461,9 @@
       )
 
       damage = 0
-      for (j = 0; j < 15; j++) damage += (P_Random() & 7) + 1
+      for (j = 0; j < 15; j++) {
+        damage = damage + ((P_Random() & 7) + 1)
+      }
 
       P_DamageMobj(linetarget, mo.target, mo.target, damage)
     }
@@ -20724,6 +22472,7 @@
   //
   // A_BFGsound
   //
+  // eslint-disable-next-line no-unused-vars
   function A_BFGsound(player, psp) {
     S_StartSound(player.mo, sfx_bfg)
   }
@@ -20736,7 +22485,9 @@
     var i
 
     // remove all psprites
-    for (i = 0; i < NUMPSPRITES; i++) player.psprites[i].state = null
+    for (i = 0; i < NUMPSPRITES; i++) {
+      player.psprites[i].state = null
+    }
 
     // spawn the gun
     player.pendingweapon = player.readyweapon
@@ -20763,8 +22514,10 @@
 
         // a -1 tic count never changes
         if (psp.tics !== -1) {
-          psp.tics--
-          if (!psp.tics) P_SetPsprite(player, i, psp.state.nextstate)
+          psp.tics = psp.tics - 1
+          if (!psp.tics) {
+            P_SetPsprite(player, i, psp.state.nextstate)
+          }
         }
       }
     }
@@ -20824,14 +22577,23 @@
   function P_GiveAmmo(player, ammo, num) {
     var oldammo
 
-    if (ammo === am_noammo) return false
+    if (ammo === am_noammo) {
+      return false
+    }
 
-    if (ammo < 0 || ammo > NUMAMMO) I_Error("P_GiveAmmo: bad type %i", ammo)
+    if (ammo < 0 || ammo > NUMAMMO) {
+      I_Error("P_GiveAmmo: bad type %i", ammo)
+    }
 
-    if (player.ammo[ammo] === player.maxammo[ammo]) return false
+    if (player.ammo[ammo] === player.maxammo[ammo]) {
+      return false
+    }
 
-    if (num) num *= clipammo[ammo]
-    else num = idiv(clipammo[ammo], 2)
+    if (num) {
+      num *= clipammo[ammo]
+    } else {
+      num = idiv(clipammo[ammo], 2)
+    }
 
     if (gameskill === sk_baby || gameskill === sk_nightmare) {
       // give double ammo in trainer mode,
@@ -20840,15 +22602,18 @@
     }
 
     oldammo = player.ammo[ammo]
-    player.ammo[ammo] += num
+    player.ammo[ammo] = player.ammo[ammo] + num
 
-    if (player.ammo[ammo] > player.maxammo[ammo])
+    if (player.ammo[ammo] > player.maxammo[ammo]) {
       player.ammo[ammo] = player.maxammo[ammo]
+    }
 
     // If non zero ammo,
     // don't change up weapons,
     // player was lower on purpose.
-    if (oldammo) return true
+    if (oldammo) {
+      return true
+    }
 
     // We were down to zero,
     // so select a new weapon.
@@ -20856,26 +22621,35 @@
     switch (ammo) {
       case am_clip:
         if (player.readyweapon === wp_fist) {
-          if (player.weaponowned[wp_chaingun]) player.pendingweapon = wp_chaingun
-          else player.pendingweapon = wp_pistol
+          if (player.weaponowned[wp_chaingun]) {
+            player.pendingweapon = wp_chaingun
+          } else {
+            player.pendingweapon = wp_pistol
+          }
         }
         break
 
       case am_shell:
         if (player.readyweapon === wp_fist || player.readyweapon === wp_pistol) {
-          if (player.weaponowned[wp_shotgun]) player.pendingweapon = wp_shotgun
+          if (player.weaponowned[wp_shotgun]) {
+            player.pendingweapon = wp_shotgun
+          }
         }
         break
 
       case am_cell:
         if (player.readyweapon === wp_fist || player.readyweapon === wp_pistol) {
-          if (player.weaponowned[wp_plasma]) player.pendingweapon = wp_plasma
+          if (player.weaponowned[wp_plasma]) {
+            player.pendingweapon = wp_plasma
+          }
         }
         break
 
       case am_misl:
         if (player.readyweapon === wp_fist) {
-          if (player.weaponowned[wp_missile]) player.pendingweapon = wp_missile
+          if (player.weaponowned[wp_missile]) {
+            player.pendingweapon = wp_missile
+          }
         }
       // falls through
       default:
@@ -20897,28 +22671,41 @@
 
     if (netgame && deathmatch !== 2 && !dropped) {
       // leave placed weapons forever on net games
-      if (player.weaponowned[weapon]) return false
+      if (player.weaponowned[weapon]) {
+        return false
+      }
 
-      player.bonuscount += BONUSADD
+      player.bonuscount = player.bonuscount + BONUSADD
       player.weaponowned[weapon] = true
 
-      if (deathmatch) P_GiveAmmo(player, weaponinfo[weapon].ammo, 5)
-      else P_GiveAmmo(player, weaponinfo[weapon].ammo, 2)
+      if (deathmatch) {
+        P_GiveAmmo(player, weaponinfo[weapon].ammo, 5)
+      } else {
+        P_GiveAmmo(player, weaponinfo[weapon].ammo, 2)
+      }
       player.pendingweapon = weapon
 
-      if (player === players[consoleplayer]) S_StartSound(null, sfx_wpnup)
+      if (player === players[consoleplayer]) {
+        S_StartSound(null, sfx_wpnup)
+      }
       return false
     }
 
     if (weaponinfo[weapon].ammo !== am_noammo) {
       // give one clip with a dropped weapon,
       // two clips with a found weapon
-      if (dropped) gaveammo = P_GiveAmmo(player, weaponinfo[weapon].ammo, 1)
-      else gaveammo = P_GiveAmmo(player, weaponinfo[weapon].ammo, 2)
-    } else gaveammo = false
+      if (dropped) {
+        gaveammo = P_GiveAmmo(player, weaponinfo[weapon].ammo, 1)
+      } else {
+        gaveammo = P_GiveAmmo(player, weaponinfo[weapon].ammo, 2)
+      }
+    } else {
+      gaveammo = false
+    }
 
-    if (player.weaponowned[weapon]) gaveweapon = false
-    else {
+    if (player.weaponowned[weapon]) {
+      gaveweapon = false
+    } else {
       gaveweapon = true
       player.weaponowned[weapon] = true
       player.pendingweapon = weapon
@@ -20932,10 +22719,14 @@
   // Returns false if the body isn't needed at all
   //
   function P_GiveBody(player, num) {
-    if (player.health >= MAXHEALTH) return false
+    if (player.health >= MAXHEALTH) {
+      return false
+    }
 
-    player.health += num
-    if (player.health > MAXHEALTH) player.health = MAXHEALTH
+    player.health = player.health + num
+    if (player.health > MAXHEALTH) {
+      player.health = MAXHEALTH
+    }
     player.mo.health = player.health
 
     return true
@@ -20950,7 +22741,9 @@
     var hits
 
     hits = armortype * 100
-    if (player.armorpoints >= hits) return false // don't pick up
+    if (player.armorpoints >= hits) {
+      return false
+    } // don't pick up
 
     player.armortype = armortype
     player.armorpoints = hits
@@ -20962,7 +22755,9 @@
   // P_GiveCard
   //
   function P_GiveCard(player, card) {
-    if (player.cards[card]) return
+    if (player.cards[card]) {
+      return
+    }
 
     player.bonuscount = BONUSADD
     player.cards[card] = true
@@ -20999,7 +22794,9 @@
       return true
     }
 
-    if (player.powers[power]) return false // already got it
+    if (player.powers[power]) {
+      return false
+    } // already got it
 
     player.powers[power] = 1
     return true
@@ -21026,46 +22823,62 @@
 
     // Dead thing touching.
     // Can happen with a sliding player corpse.
-    if (toucher.health <= 0) return
+    if (toucher.health <= 0) {
+      return
+    }
 
     // Identify by sprite.
     switch (special.sprite) {
       // armor
       case SPR_ARM1:
-        if (!P_GiveArmor(player, 1)) return
+        if (!P_GiveArmor(player, 1)) {
+          return
+        }
         player.message = GOTARMOR
         break
 
       case SPR_ARM2:
-        if (!P_GiveArmor(player, 2)) return
+        if (!P_GiveArmor(player, 2)) {
+          return
+        }
         player.message = GOTMEGA
         break
 
       // bonus items
       case SPR_BON1:
-        player.health++ // can go over 100%
-        if (player.health > 200) player.health = 200
+        player.health = player.health + 1 // can go over 100%
+        if (player.health > 200) {
+          player.health = 200
+        }
         player.mo.health = player.health
         player.message = GOTHTHBONUS
         break
 
       case SPR_BON2:
-        player.armorpoints++ // can go over 100%
-        if (player.armorpoints > 200) player.armorpoints = 200
-        if (!player.armortype) player.armortype = 1
+        player.armorpoints = player.armorpoints + 1 // can go over 100%
+        if (player.armorpoints > 200) {
+          player.armorpoints = 200
+        }
+        if (!player.armortype) {
+          player.armortype = 1
+        }
         player.message = GOTARMBONUS
         break
 
       case SPR_SOUL:
-        player.health += 100
-        if (player.health > 200) player.health = 200
+        player.health = player.health + 100
+        if (player.health > 200) {
+          player.health = 200
+        }
         player.mo.health = player.health
         player.message = GOTSUPER
         sound = sfx_getpow
         break
 
       case SPR_MEGA:
-        if (gamemode !== commercial) return
+        if (gamemode !== commercial) {
+          return
+        }
         player.health = 200
         player.mo.health = player.health
         P_GiveArmor(player, 2)
@@ -21076,88 +22889,133 @@
       // cards
       // leave cards for everyone
       case SPR_BKEY:
-        if (!player.cards[it_bluecard]) player.message = GOTBLUECARD
+        if (!player.cards[it_bluecard]) {
+          player.message = GOTBLUECARD
+        }
         P_GiveCard(player, it_bluecard)
-        if (!netgame) break
+        if (!netgame) {
+          break
+        }
         return
 
       case SPR_YKEY:
-        if (!player.cards[it_yellowcard]) player.message = GOTYELWCARD
+        if (!player.cards[it_yellowcard]) {
+          player.message = GOTYELWCARD
+        }
         P_GiveCard(player, it_yellowcard)
-        if (!netgame) break
+        if (!netgame) {
+          break
+        }
         return
 
       case SPR_RKEY:
-        if (!player.cards[it_redcard]) player.message = GOTREDCARD
+        if (!player.cards[it_redcard]) {
+          player.message = GOTREDCARD
+        }
         P_GiveCard(player, it_redcard)
-        if (!netgame) break
+        if (!netgame) {
+          break
+        }
         return
 
       case SPR_BSKU:
-        if (!player.cards[it_blueskull]) player.message = GOTBLUESKUL
+        if (!player.cards[it_blueskull]) {
+          player.message = GOTBLUESKUL
+        }
         P_GiveCard(player, it_blueskull)
-        if (!netgame) break
+        if (!netgame) {
+          break
+        }
         return
 
       case SPR_YSKU:
-        if (!player.cards[it_yellowskull]) player.message = GOTYELWSKUL
+        if (!player.cards[it_yellowskull]) {
+          player.message = GOTYELWSKUL
+        }
         P_GiveCard(player, it_yellowskull)
-        if (!netgame) break
+        if (!netgame) {
+          break
+        }
         return
 
       case SPR_RSKU:
-        if (!player.cards[it_redskull]) player.message = GOTREDSKULL
+        if (!player.cards[it_redskull]) {
+          player.message = GOTREDSKULL
+        }
         P_GiveCard(player, it_redskull)
-        if (!netgame) break
+        if (!netgame) {
+          break
+        }
         return
 
       // medikits, heals
       case SPR_STIM:
-        if (!P_GiveBody(player, 10)) return
+        if (!P_GiveBody(player, 10)) {
+          return
+        }
         player.message = GOTSTIM
         break
 
       case SPR_MEDI:
-        if (!P_GiveBody(player, 25)) return
+        if (!P_GiveBody(player, 25)) {
+          return
+        }
 
-        if (player.health < 25) player.message = GOTMEDINEED
-        else player.message = GOTMEDIKIT
+        if (player.health < 25) {
+          player.message = GOTMEDINEED
+        } else {
+          player.message = GOTMEDIKIT
+        }
         break
 
       // power ups
       case SPR_PINV:
-        if (!P_GivePower(player, pw_invulnerability)) return
+        if (!P_GivePower(player, pw_invulnerability)) {
+          return
+        }
         player.message = GOTINVUL
         sound = sfx_getpow
         break
 
       case SPR_PSTR:
-        if (!P_GivePower(player, pw_strength)) return
+        if (!P_GivePower(player, pw_strength)) {
+          return
+        }
         player.message = GOTBERSERK
-        if (player.readyweapon !== wp_fist) player.pendingweapon = wp_fist
+        if (player.readyweapon !== wp_fist) {
+          player.pendingweapon = wp_fist
+        }
         sound = sfx_getpow
         break
 
       case SPR_PINS:
-        if (!P_GivePower(player, pw_invisibility)) return
+        if (!P_GivePower(player, pw_invisibility)) {
+          return
+        }
         player.message = GOTINVIS
         sound = sfx_getpow
         break
 
       case SPR_SUIT:
-        if (!P_GivePower(player, pw_ironfeet)) return
+        if (!P_GivePower(player, pw_ironfeet)) {
+          return
+        }
         player.message = GOTSUIT
         sound = sfx_getpow
         break
 
       case SPR_PMAP:
-        if (!P_GivePower(player, pw_allmap)) return
+        if (!P_GivePower(player, pw_allmap)) {
+          return
+        }
         player.message = GOTMAP
         sound = sfx_getpow
         break
 
       case SPR_PVIS:
-        if (!P_GivePower(player, pw_infrared)) return
+        if (!P_GivePower(player, pw_infrared)) {
+          return
+        }
         player.message = GOTVISOR
         sound = sfx_getpow
         break
@@ -21165,97 +23023,132 @@
       // ammo
       case SPR_CLIP:
         if (special.flags & MF_DROPPED) {
-          if (!P_GiveAmmo(player, am_clip, 0)) return
+          if (!P_GiveAmmo(player, am_clip, 0)) {
+            return
+          }
         } else {
-          if (!P_GiveAmmo(player, am_clip, 1)) return
+          if (!P_GiveAmmo(player, am_clip, 1)) {
+            return
+          }
         }
         player.message = GOTCLIP
         break
 
       case SPR_AMMO:
-        if (!P_GiveAmmo(player, am_clip, 5)) return
+        if (!P_GiveAmmo(player, am_clip, 5)) {
+          return
+        }
         player.message = GOTCLIPBOX
         break
 
       case SPR_ROCK:
-        if (!P_GiveAmmo(player, am_misl, 1)) return
+        if (!P_GiveAmmo(player, am_misl, 1)) {
+          return
+        }
         player.message = GOTROCKET
         break
 
       case SPR_BROK:
-        if (!P_GiveAmmo(player, am_misl, 5)) return
+        if (!P_GiveAmmo(player, am_misl, 5)) {
+          return
+        }
         player.message = GOTROCKBOX
         break
 
       case SPR_CELL:
-        if (!P_GiveAmmo(player, am_cell, 1)) return
+        if (!P_GiveAmmo(player, am_cell, 1)) {
+          return
+        }
         player.message = GOTCELL
         break
 
       case SPR_CELP:
-        if (!P_GiveAmmo(player, am_cell, 5)) return
+        if (!P_GiveAmmo(player, am_cell, 5)) {
+          return
+        }
         player.message = GOTCELLBOX
         break
 
       case SPR_SHEL:
-        if (!P_GiveAmmo(player, am_shell, 1)) return
+        if (!P_GiveAmmo(player, am_shell, 1)) {
+          return
+        }
         player.message = GOTSHELLS
         break
 
       case SPR_SBOX:
-        if (!P_GiveAmmo(player, am_shell, 5)) return
+        if (!P_GiveAmmo(player, am_shell, 5)) {
+          return
+        }
         player.message = GOTSHELLBOX
         break
 
       case SPR_BPAK:
         if (!player.backpack) {
-          for (i = 0; i < NUMAMMO; i++) player.maxammo[i] *= 2
+          for (i = 0; i < NUMAMMO; i++) {
+            player.maxammo[i] *= 2
+          }
           player.backpack = true
         }
-        for (i = 0; i < NUMAMMO; i++) P_GiveAmmo(player, i, 1)
+        for (i = 0; i < NUMAMMO; i++) {
+          P_GiveAmmo(player, i, 1)
+        }
         player.message = GOTBACKPACK
         break
 
       // weapons
       case SPR_BFUG:
-        if (!P_GiveWeapon(player, wp_bfg, false)) return
+        if (!P_GiveWeapon(player, wp_bfg, false)) {
+          return
+        }
         player.message = GOTBFG9000
         sound = sfx_wpnup
         break
 
       case SPR_MGUN:
-        if (!P_GiveWeapon(player, wp_chaingun, special.flags & MF_DROPPED)) return
+        if (!P_GiveWeapon(player, wp_chaingun, special.flags & MF_DROPPED)) {
+          return
+        }
         player.message = GOTCHAINGUN
         sound = sfx_wpnup
         break
 
       case SPR_CSAW:
-        if (!P_GiveWeapon(player, wp_chainsaw, false)) return
+        if (!P_GiveWeapon(player, wp_chainsaw, false)) {
+          return
+        }
         player.message = GOTCHAINSAW
         sound = sfx_wpnup
         break
 
       case SPR_LAUN:
-        if (!P_GiveWeapon(player, wp_missile, false)) return
+        if (!P_GiveWeapon(player, wp_missile, false)) {
+          return
+        }
         player.message = GOTLAUNCHER
         sound = sfx_wpnup
         break
 
       case SPR_PLAS:
-        if (!P_GiveWeapon(player, wp_plasma, false)) return
+        if (!P_GiveWeapon(player, wp_plasma, false)) {
+          return
+        }
         player.message = GOTPLASMA
         sound = sfx_wpnup
         break
 
       case SPR_SHOT:
-        if (!P_GiveWeapon(player, wp_shotgun, special.flags & MF_DROPPED)) return
+        if (!P_GiveWeapon(player, wp_shotgun, special.flags & MF_DROPPED)) {
+          return
+        }
         player.message = GOTSHOTGUN
         sound = sfx_wpnup
         break
 
       case SPR_SGN2:
-        if (!P_GiveWeapon(player, wp_supershotgun, special.flags & MF_DROPPED))
+        if (!P_GiveWeapon(player, wp_supershotgun, special.flags & MF_DROPPED)) {
           return
+        }
         player.message = GOTSHOTGUN2
         sound = sfx_wpnup
         break
@@ -21264,10 +23157,14 @@
         I_Error("P_SpecialThing: Unknown gettable thing")
     }
 
-    if (special.flags & MF_COUNTITEM) player.itemcount++
+    if (special.flags & MF_COUNTITEM) {
+      player.itemcount = player.itemcount + 1
+    }
     P_RemoveMobj(special)
-    player.bonuscount += BONUSADD
-    if (player === players[consoleplayer]) S_StartSound(null, sound)
+    player.bonuscount = player.bonuscount + BONUSADD
+    if (player === players[consoleplayer]) {
+      S_StartSound(null, sound)
+    }
   }
 
   //
@@ -21279,27 +23176,37 @@
 
     target.flags &= ~(MF_SHOOTABLE | MF_FLOAT | MF_SKULLFLY)
 
-    if (target.type !== MT_SKULL) target.flags &= ~MF_NOGRAVITY
+    if (target.type !== MT_SKULL) {
+      target.flags &= ~MF_NOGRAVITY
+    }
 
     target.flags |= MF_CORPSE | MF_DROPOFF
     target.height >>= 2
 
     if (source && source.player) {
       // count for intermission
-      if (target.flags & MF_COUNTKILL) source.player.killcount++
+      if (target.flags & MF_COUNTKILL) {
+        source.player.killcount = source.player.killcount + 1
+      }
 
       // JS: "target->player - players" is the index of the player
       // in players[].
-      if (target.player) source.player.frags[players.indexOf(target.player)]++
+      if (target.player) {
+        source.player.frags[players.indexOf(target.player)] =
+          source.player.frags[players.indexOf(target.player)] + 1
+      }
     } else if (!netgame && target.flags & MF_COUNTKILL) {
       // count all monster deaths,
       // even those caused by other monsters
-      players[0].killcount++
+      players[0].killcount = players[0].killcount + 1
     }
 
     if (target.player) {
       // count environment kills against you
-      if (!source) target.player.frags[players.indexOf(target.player)]++
+      if (!source) {
+        target.player.frags[players.indexOf(target.player)] =
+          target.player.frags[players.indexOf(target.player)] + 1
+      }
 
       target.flags &= ~MF_SOLID
       target.player.playerstate = PST_DEAD
@@ -21314,10 +23221,14 @@
 
     if (target.health < -target.info.spawnhealth && target.info.xdeathstate) {
       P_SetMobjState(target, target.info.xdeathstate)
-    } else P_SetMobjState(target, target.info.deathstate)
+    } else {
+      P_SetMobjState(target, target.info.deathstate)
+    }
     target.tics -= P_Random() & 3
 
-    if (target.tics < 1) target.tics = 1
+    if (target.tics < 1) {
+      target.tics = 1
+    }
 
     //  I_StartSound (&actor->r, actor->info->deathsound);
 
@@ -21364,16 +23275,22 @@
     var thrust
     var temp
 
-    if (!(target.flags & MF_SHOOTABLE)) return // shouldn't happen...
+    if (!(target.flags & MF_SHOOTABLE)) {
+      return
+    } // shouldn't happen...
 
-    if (target.health <= 0) return
+    if (target.health <= 0) {
+      return
+    }
 
     if (target.flags & MF_SKULLFLY) {
       target.momx = target.momy = target.momz = 0
     }
 
     player = target.player
-    if (player && gameskill === sk_baby) damage >>= 1 // take half damage in trainer mode
+    if (player && gameskill === sk_baby) {
+      damage >>= 1
+    } // take half damage in trainer mode
 
     // Some close combat weapons should not
     // inflict thrust and push the victim out of reach,
@@ -21422,8 +23339,11 @@
       }
 
       if (player.armortype) {
-        if (player.armortype === 1) saved = idiv(damage, 3)
-        else saved = idiv(damage, 2)
+        if (player.armortype === 1) {
+          saved = idiv(damage, 3)
+        } else {
+          saved = idiv(damage, 2)
+        }
 
         if (player.armorpoints <= saved) {
           // armor is used up
@@ -21434,16 +23354,22 @@
         damage -= saved
       }
       player.health -= damage // mirror mobj health here for Dave
-      if (player.health < 0) player.health = 0
+      if (player.health < 0) {
+        player.health = 0
+      }
 
       player.attacker = source
-      player.damagecount += damage // add damage after armor / invuln
+      player.damagecount = player.damagecount + damage // add damage after armor / invuln
 
-      if (player.damagecount > 100) player.damagecount = 100 // teleport stomp does 10k points...
+      if (player.damagecount > 100) {
+        player.damagecount = 100
+      } // teleport stomp does 10k points...
 
       temp = damage < 100 ? damage : 100
 
-      if (player === players[consoleplayer]) I_Tactile(40, 10, 40 + temp * 2)
+      if (player === players[consoleplayer]) {
+        I_Tactile(40, 10, 40 + temp * 2)
+      }
     }
 
     // do the damage
@@ -21474,8 +23400,9 @@
       if (
         target.state === states[target.info.spawnstate] &&
         target.info.seestate !== S_NULL
-      )
+      ) {
         P_SetMobjState(target, target.info.seestate)
+      }
     }
   }
 
@@ -21541,13 +23468,16 @@
 
     player.bob >>= 2
 
-    if (player.bob > MAXBOB) player.bob = MAXBOB
+    if (player.bob > MAXBOB) {
+      player.bob = MAXBOB
+    }
 
     if (player.cheats & CF_NOMOMENTUM || !onground) {
       player.viewz = (player.mo.z + VIEWHEIGHT) | 0
 
-      if (player.viewz > player.mo.ceilingz - 4 * FRACUNIT)
+      if (player.viewz > player.mo.ceilingz - 4 * FRACUNIT) {
         player.viewz = player.mo.ceilingz - 4 * FRACUNIT
+      }
 
       player.viewz = (player.mo.z + player.viewheight) | 0
       return
@@ -21559,7 +23489,7 @@
 
     // move viewheight
     if (player.playerstate === PST_LIVE) {
-      player.viewheight += player.deltaviewheight
+      player.viewheight = player.viewheight + player.deltaviewheight
 
       if (player.viewheight > VIEWHEIGHT) {
         player.viewheight = VIEWHEIGHT
@@ -21568,18 +23498,23 @@
 
       if (player.viewheight < VIEWHEIGHT / 2) {
         player.viewheight = VIEWHEIGHT / 2
-        if (player.deltaviewheight <= 0) player.deltaviewheight = 1
+        if (player.deltaviewheight <= 0) {
+          player.deltaviewheight = 1
+        }
       }
 
       if (player.deltaviewheight) {
-        player.deltaviewheight += FRACUNIT / 4
-        if (!player.deltaviewheight) player.deltaviewheight = 1
+        player.deltaviewheight = player.deltaviewheight + FRACUNIT / 4
+        if (!player.deltaviewheight) {
+          player.deltaviewheight = 1
+        }
       }
     }
     player.viewz = (player.mo.z + player.viewheight + bob) | 0
 
-    if (player.viewz > player.mo.ceilingz - 4 * FRACUNIT)
+    if (player.viewz > player.mo.ceilingz - 4 * FRACUNIT) {
       player.viewz = player.mo.ceilingz - 4 * FRACUNIT
+    }
   }
 
   //
@@ -21596,11 +23531,13 @@
     //  if not onground.
     onground = player.mo.z <= player.mo.floorz
 
-    if (cmd.forwardmove && onground)
+    if (cmd.forwardmove && onground) {
       P_Thrust(player, player.mo.angle, cmd.forwardmove * 2048)
+    }
 
-    if (cmd.sidemove && onground)
+    if (cmd.sidemove && onground) {
       P_Thrust(player, (player.mo.angle - ANG90) >>> 0, cmd.sidemove * 2048)
+    }
 
     if ((cmd.forwardmove || cmd.sidemove) && player.mo.state === states[S_PLAY]) {
       P_SetMobjState(player.mo, S_PLAY_RUN1)
@@ -21622,9 +23559,13 @@
     P_MovePsprites(player)
 
     // fall to the ground
-    if (player.viewheight > 6 * FRACUNIT) player.viewheight -= FRACUNIT
+    if (player.viewheight > 6 * FRACUNIT) {
+      player.viewheight -= FRACUNIT
+    }
 
-    if (player.viewheight < 6 * FRACUNIT) player.viewheight = 6 * FRACUNIT
+    if (player.viewheight < 6 * FRACUNIT) {
+      player.viewheight = 6 * FRACUNIT
+    }
 
     player.deltaviewheight = 0
     onground = player.mo.z <= player.mo.floorz
@@ -21645,12 +23586,21 @@
         //  so fade damage flash down.
         player.mo.angle = angle
 
-        if (player.damagecount) player.damagecount--
-      } else if (delta < ANG180) player.mo.angle = (player.mo.angle + ANG5) >>> 0
-      else player.mo.angle = (player.mo.angle - ANG5) >>> 0
-    } else if (player.damagecount) player.damagecount--
+        if (player.damagecount) {
+          player.damagecount = player.damagecount - 1
+        }
+      } else if (delta < ANG180) {
+        player.mo.angle = (player.mo.angle + ANG5) >>> 0
+      } else {
+        player.mo.angle = (player.mo.angle - ANG5) >>> 0
+      }
+    } else if (player.damagecount) {
+      player.damagecount = player.damagecount - 1
+    }
 
-    if (player.cmd.buttons & BT_USE) player.playerstate = PST_REBORN
+    if (player.cmd.buttons & BT_USE) {
+      player.playerstate = PST_REBORN
+    }
   }
 
   //
@@ -21661,8 +23611,11 @@
     var newweapon
 
     // fixme: do this in the cheat code
-    if (player.cheats & CF_NOCLIP) player.mo.flags |= MF_NOCLIP
-    else player.mo.flags &= ~MF_NOCLIP
+    if (player.cheats & CF_NOCLIP) {
+      player.mo.flags |= MF_NOCLIP
+    } else {
+      player.mo.flags &= ~MF_NOCLIP
+    }
 
     // chain saw run forward
     cmd = player.cmd
@@ -21681,17 +23634,24 @@
     // Move around.
     // Reactiontime is used to prevent movement
     //  for a bit after a teleport.
-    if (player.mo.reactiontime) player.mo.reactiontime--
-    else P_MovePlayer(player)
+    if (player.mo.reactiontime) {
+      player.mo.reactiontime = player.mo.reactiontime - 1
+    } else {
+      P_MovePlayer(player)
+    }
 
     P_CalcHeight(player)
 
-    if (player.mo.subsector.sector.special) P_PlayerInSpecialSector(player)
+    if (player.mo.subsector.sector.special) {
+      P_PlayerInSpecialSector(player)
+    }
 
     // Check for weapon change.
 
     // A special event has no other buttons.
-    if (cmd.buttons & BT_SPECIAL) cmd.buttons = 0
+    if (cmd.buttons & BT_SPECIAL) {
+      cmd.buttons = 0
+    }
 
     if (cmd.buttons & BT_CHANGE) {
       // The actual changing of the weapon is done
@@ -21734,7 +23694,9 @@
         P_UseLines(player)
         player.usedown = true
       }
-    } else player.usedown = false
+    } else {
+      player.usedown = false
+    }
 
     // cycle psprites
     P_MovePsprites(player)
@@ -21742,35 +23704,57 @@
     // Counters, time dependend power ups.
 
     // Strength counts up to diminish fade.
-    if (player.powers[pw_strength]) player.powers[pw_strength]++
+    if (player.powers[pw_strength]) {
+      player.powers[pw_strength] = player.powers[pw_strength] + 1
+    }
 
-    if (player.powers[pw_invulnerability]) player.powers[pw_invulnerability]--
+    if (player.powers[pw_invulnerability]) {
+      player.powers[pw_invulnerability] = player.powers[pw_invulnerability] - 1
+    }
 
-    if (player.powers[pw_invisibility])
-      if (!--player.powers[pw_invisibility]) player.mo.flags &= ~MF_SHADOW
+    if (player.powers[pw_invisibility]) {
+      player.powers[pw_invisibility] = player.powers[pw_invisibility] - 1
+      if (!player.powers[pw_invisibility]) {
+        player.mo.flags &= ~MF_SHADOW
+      }
+    }
 
-    if (player.powers[pw_infrared]) player.powers[pw_infrared]--
+    if (player.powers[pw_infrared]) {
+      player.powers[pw_infrared] = player.powers[pw_infrared] - 1
+    }
 
-    if (player.powers[pw_ironfeet]) player.powers[pw_ironfeet]--
+    if (player.powers[pw_ironfeet]) {
+      player.powers[pw_ironfeet] = player.powers[pw_ironfeet] - 1
+    }
 
-    if (player.damagecount) player.damagecount--
+    if (player.damagecount) {
+      player.damagecount = player.damagecount - 1
+    }
 
-    if (player.bonuscount) player.bonuscount--
+    if (player.bonuscount) {
+      player.bonuscount = player.bonuscount - 1
+    }
 
     // Handling colormaps.
     if (player.powers[pw_invulnerability]) {
       if (
         player.powers[pw_invulnerability] > 4 * 32 ||
         player.powers[pw_invulnerability] & 8
-      )
+      ) {
         player.fixedcolormap = INVERSECOLORMAP
-      else player.fixedcolormap = 0
+      } else {
+        player.fixedcolormap = 0
+      }
     } else if (player.powers[pw_infrared]) {
       if (player.powers[pw_infrared] > 4 * 32 || player.powers[pw_infrared] & 8) {
         // almost full bright
         player.fixedcolormap = 1
-      } else player.fixedcolormap = 0
-    } else player.fixedcolormap = 0
+      } else {
+        player.fixedcolormap = 0
+      }
+    } else {
+      player.fixedcolormap = 0
+    }
   }
 
   //### p_telept.js #############################################################
@@ -21806,11 +23790,15 @@
     var oldz
 
     // don't teleport missiles
-    if (thing.flags & MF_MISSILE) return 0
+    if (thing.flags & MF_MISSILE) {
+      return 0
+    }
 
     // Don't teleport if hit back of line,
     //  so you can get out of teleporter.
-    if (side === 1) return 0
+    if (side === 1) {
+      return 0
+    }
 
     tag = line.tag
     for (i = 0; i < numsectors; i++) {
@@ -21822,27 +23810,36 @@
           thinker = thinker.next
         ) {
           // not a mobj
-          if (thinker.func !== P_MobjThinker) continue
+          if (thinker.func !== P_MobjThinker) {
+            continue
+          }
 
           m = thinker
 
           // not a teleportman
-          if (m.type !== MT_TELEPORTMAN) continue
+          if (m.type !== MT_TELEPORTMAN) {
+            continue
+          }
 
           sector = m.subsector.sector
           // wrong sector
           // JS: "sector - sectors" is the JS-only field sector.index.
-          if (sector.index !== i) continue
+          if (sector.index !== i) {
+            continue
+          }
 
           oldx = thing.x
           oldy = thing.y
           oldz = thing.z
 
-          if (!P_TeleportMove(thing, m.x, m.y)) return 0
+          if (!P_TeleportMove(thing, m.x, m.y)) {
+            return 0
+          }
 
           thing.z = thing.floorz //fixme: not needed?
-          if (thing.player)
+          if (thing.player) {
             thing.player.viewz = (thing.z + thing.player.viewheight) | 0
+          }
 
           // spawn teleport fog at source and destination
           fog = P_SpawnMobj(oldx, oldy, oldz, MT_TFOG)
@@ -21859,7 +23856,9 @@
           S_StartSound(fog, sfx_telept)
 
           // don't move for a bit
-          if (thing.player) thing.reactiontime = 18
+          if (thing.player) {
+            thing.reactiontime = 18
+          }
 
           thing.angle = m.angle
           thing.momx = thing.momy = thing.momz = 0
@@ -21906,6 +23905,7 @@
   // (levelTimer and levelTimeCount are defined below, in the p_spec.c part.)
 
   //      Define values for map objects
+  // eslint-disable-next-line no-unused-vars
   var MO_TELEPORTMAN = 14
 
   //
@@ -22207,6 +24207,7 @@ var MAXSLIDEDOORS = 5;
   }
 
   var CEILSPEED = FRACUNIT
+  // eslint-disable-next-line no-unused-vars
   var CEILWAIT = 150
   var MAXCEILINGS = 30
 
@@ -22381,12 +24382,16 @@ var MAXSLIDEDOORS = 5;
 
       if (animdefs[i].istexture) {
         // different episode ?
-        if (R_CheckTextureNumForName(animdefs[i].startname) === -1) continue
+        if (R_CheckTextureNumForName(animdefs[i].startname) === -1) {
+          continue
+        }
 
         anim.picnum = R_TextureNumForName(animdefs[i].endname)
         anim.basepic = R_TextureNumForName(animdefs[i].startname)
       } else {
-        if (W_CheckNumForName(animdefs[i].startname) === -1) continue
+        if (W_CheckNumForName(animdefs[i].startname) === -1) {
+          continue
+        }
 
         anim.picnum = R_FlatNumForName(animdefs[i].endname)
         anim.basepic = R_FlatNumForName(animdefs[i].startname)
@@ -22395,15 +24400,16 @@ var MAXSLIDEDOORS = 5;
       anim.istexture = animdefs[i].istexture
       anim.numpics = anim.picnum - anim.basepic + 1
 
-      if (anim.numpics < 2)
+      if (anim.numpics < 2) {
         I_Error(
           "P_InitPicAnims: bad cycle from %s to %s",
           animdefs[i].startname,
           animdefs[i].endname
         )
+      }
 
       anim.speed = animdefs[i].speed
-      lastanim++
+      lastanim = lastanim + 1
     }
   }
 
@@ -22456,7 +24462,9 @@ var MAXSLIDEDOORS = 5;
     // that is a one-sided line, so getSide and getSector are not called.
     // The same for a line marked two-sided that has no second side (a
     // broken map): C then reads sides[-1], the memory before sides[].
-    if (!li || li.sidenum[1] === -1) return 0
+    if (!li || li.sidenum[1] === -1) {
+      return 0
+    }
     return li.flags & ML_TWOSIDED
   }
 
@@ -22468,9 +24476,13 @@ var MAXSLIDEDOORS = 5;
   function getNextSector(line, sec) {
     // JS: also no line (P_SectorLine past the end of the line buffer,
     // where C reads random memory)
-    if (!line || !(line.flags & ML_TWOSIDED)) return null
+    if (!line || !(line.flags & ML_TWOSIDED)) {
+      return null
+    }
 
-    if (line.frontsector === sec) return line.backsector
+    if (line.frontsector === sec) {
+      return line.backsector
+    }
 
     return line.frontsector
   }
@@ -22489,9 +24501,13 @@ var MAXSLIDEDOORS = 5;
       check = sec.lines[i]
       other = getNextSector(check, sec)
 
-      if (!other) continue
+      if (!other) {
+        continue
+      }
 
-      if (other.floorheight < floor) floor = other.floorheight
+      if (other.floorheight < floor) {
+        floor = other.floorheight
+      }
     }
     return floor
   }
@@ -22510,9 +24526,13 @@ var MAXSLIDEDOORS = 5;
       check = sec.lines[i]
       other = getNextSector(check, sec)
 
-      if (!other) continue
+      if (!other) {
+        continue
+      }
 
-      if (other.floorheight > floor) floor = other.floorheight
+      if (other.floorheight > floor) {
+        floor = other.floorheight
+      }
     }
     return floor
   }
@@ -22539,9 +24559,14 @@ var MAXSLIDEDOORS = 5;
       check = sec.lines[i]
       other = getNextSector(check, sec)
 
-      if (!other) continue
+      if (!other) {
+        continue
+      }
 
-      if (other.floorheight > height) heightlist[h++] = other.floorheight
+      if (other.floorheight > height) {
+        heightlist[h] = other.floorheight
+        h = h + 1
+      }
 
       // Check for overflow. Exit.
       if (h >= MAX_ADJOINING_SECTORS) {
@@ -22552,12 +24577,18 @@ var MAXSLIDEDOORS = 5;
     }
 
     // Find lowest height in list
-    if (!h) return currentheight
+    if (!h) {
+      return currentheight
+    }
 
     min = heightlist[0]
 
     // Range checking?
-    for (i = 1; i < h; i++) if (heightlist[i] < min) min = heightlist[i]
+    for (i = 1; i < h; i++) {
+      if (heightlist[i] < min) {
+        min = heightlist[i]
+      }
+    }
 
     return min
   }
@@ -22575,9 +24606,13 @@ var MAXSLIDEDOORS = 5;
       check = sec.lines[i]
       other = getNextSector(check, sec)
 
-      if (!other) continue
+      if (!other) {
+        continue
+      }
 
-      if (other.ceilingheight < height) height = other.ceilingheight
+      if (other.ceilingheight < height) {
+        height = other.ceilingheight
+      }
     }
     return height
   }
@@ -22595,9 +24630,13 @@ var MAXSLIDEDOORS = 5;
       check = sec.lines[i]
       other = getNextSector(check, sec)
 
-      if (!other) continue
+      if (!other) {
+        continue
+      }
 
-      if (other.ceilingheight > height) height = other.ceilingheight
+      if (other.ceilingheight > height) {
+        height = other.ceilingheight
+      }
     }
     return height
   }
@@ -22608,8 +24647,11 @@ var MAXSLIDEDOORS = 5;
   function P_FindSectorFromLineTag(line, start) {
     var i
 
-    for (i = start + 1; i < numsectors; i++)
-      if (sectors[i].tag === line.tag) return i
+    for (i = start + 1; i < numsectors; i++) {
+      if (sectors[i].tag === line.tag) {
+        return i
+      }
+    }
 
     return -1
   }
@@ -22628,9 +24670,13 @@ var MAXSLIDEDOORS = 5;
       line = sector.lines[i]
       check = getNextSector(line, sector)
 
-      if (!check) continue
+      if (!check) {
+        continue
+      }
 
-      if (check.lightlevel < min) min = check.lightlevel
+      if (check.lightlevel < min) {
+        min = check.lightlevel
+      }
     }
     return min
   }
@@ -22648,6 +24694,7 @@ var MAXSLIDEDOORS = 5;
   //
   function P_CrossSpecialLine(linenum, side, thing) {
     var line
+    // eslint-disable-next-line no-shadow
     var ok // JS: local flag, hides the result_e value "ok" (as in C)
 
     line = lines[linenum]
@@ -22680,7 +24727,9 @@ var MAXSLIDEDOORS = 5;
           ok = 1
           break
       }
-      if (!ok) return
+      if (!ok) {
+        return
+      }
     }
 
     // Note: could use some const's here.
@@ -23079,7 +25128,9 @@ var MAXSLIDEDOORS = 5;
 
       case 126:
         // TELEPORT MonsterONLY.
-        if (!thing.player) EV_Teleport(line, side, thing)
+        if (!thing.player) {
+          EV_Teleport(line, side, thing)
+        }
         break
 
       case 128:
@@ -23099,6 +25150,7 @@ var MAXSLIDEDOORS = 5;
   // Called when a thing shoots a special line.
   //
   function P_ShootSpecialLine(thing, line) {
+    // eslint-disable-next-line no-shadow
     var ok // JS: local flag, hides the result_e value "ok" (as in C)
 
     //  Impacts that other things can activate.
@@ -23110,7 +25162,9 @@ var MAXSLIDEDOORS = 5;
           ok = 1
           break
       }
-      if (!ok) return
+      if (!ok) {
+        return
+      }
     }
 
     switch (line.special) {
@@ -23145,20 +25199,28 @@ var MAXSLIDEDOORS = 5;
     sector = player.mo.subsector.sector
 
     // Falling, not all the way down yet?
-    if (player.mo.z !== sector.floorheight) return
+    if (player.mo.z !== sector.floorheight) {
+      return
+    }
 
     // Has hitten ground.
     switch (sector.special) {
       case 5:
         // HELLSLIME DAMAGE
-        if (!player.powers[pw_ironfeet])
-          if (!(leveltime & 0x1f)) P_DamageMobj(player.mo, null, null, 10)
+        if (!player.powers[pw_ironfeet]) {
+          if (!(leveltime & 0x1f)) {
+            P_DamageMobj(player.mo, null, null, 10)
+          }
+        }
         break
 
       case 7:
         // NUKAGE DAMAGE
-        if (!player.powers[pw_ironfeet])
-          if (!(leveltime & 0x1f)) P_DamageMobj(player.mo, null, null, 5)
+        if (!player.powers[pw_ironfeet]) {
+          if (!(leveltime & 0x1f)) {
+            P_DamageMobj(player.mo, null, null, 5)
+          }
+        }
         break
 
       case 16:
@@ -23166,13 +25228,15 @@ var MAXSLIDEDOORS = 5;
       case 4:
         // STROBE HURT
         if (!player.powers[pw_ironfeet] || P_Random() < 5) {
-          if (!(leveltime & 0x1f)) P_DamageMobj(player.mo, null, null, 20)
+          if (!(leveltime & 0x1f)) {
+            P_DamageMobj(player.mo, null, null, 20)
+          }
         }
         break
 
       case 9:
         // SECRET SECTOR
-        player.secretcount++
+        player.secretcount = player.secretcount + 1
         sector.special = 0
         break
 
@@ -23180,9 +25244,13 @@ var MAXSLIDEDOORS = 5;
         // EXIT SUPER DAMAGE! (for E1M8 finale)
         player.cheats &= ~CF_GODMODE
 
-        if (!(leveltime & 0x1f)) P_DamageMobj(player.mo, null, null, 20)
+        if (!(leveltime & 0x1f)) {
+          P_DamageMobj(player.mo, null, null, 20)
+        }
 
-        if (player.health <= 10) G_ExitLevel()
+        if (player.health <= 10) {
+          G_ExitLevel()
+        }
         break
 
       default:
@@ -23208,8 +25276,10 @@ var MAXSLIDEDOORS = 5;
 
     //  LEVEL TIMER
     if (levelTimer === true) {
-      levelTimeCount--
-      if (!levelTimeCount) G_ExitLevel()
+      levelTimeCount = levelTimeCount - 1
+      if (!levelTimeCount) {
+        G_ExitLevel()
+      }
     }
 
     //  ANIMATE FLATS AND TEXTURES GLOBALLY
@@ -23218,8 +25288,11 @@ var MAXSLIDEDOORS = 5;
       anim = p_anims[a]
       for (i = anim.basepic; i < anim.basepic + anim.numpics; i++) {
         pic = anim.basepic + ((idiv(leveltime, anim.speed) + i) % anim.numpics)
-        if (anim.istexture) texturetranslation[i] = pic
-        else flattranslation[i] = pic
+        if (anim.istexture) {
+          texturetranslation[i] = pic
+        } else {
+          flattranslation[i] = pic
+        }
       }
     }
 
@@ -23236,9 +25309,9 @@ var MAXSLIDEDOORS = 5;
     }
 
     //  DO BUTTONS
-    for (i = 0; i < MAXBUTTONS; i++)
+    for (i = 0; i < MAXBUTTONS; i++) {
       if (buttonlist[i].btimer) {
-        buttonlist[i].btimer--
+        buttonlist[i].btimer = buttonlist[i].btimer - 1
         if (!buttonlist[i].btimer) {
           switch (buttonlist[i].where) {
             case bw_top:
@@ -23265,6 +25338,7 @@ var MAXSLIDEDOORS = 5;
           buttonlist[i].clear()
         }
       }
+    }
   }
 
   //
@@ -23287,7 +25361,9 @@ var MAXSLIDEDOORS = 5;
       s1 = sectors[secnum]
 
       // ALREADY MOVING?  IF SO, KEEP GOING...
-      if (s1.specialdata) continue
+      if (s1.specialdata) {
+        continue
+      }
 
       rtn = 1
       // JS: P_SectorLine, for a sector without lines (see there)
@@ -23309,8 +25385,9 @@ var MAXSLIDEDOORS = 5;
         // JS: "(!s2->lines[i]->flags & ML_TWOSIDED)" is always 0 in C
         // ("!" binds tighter than "&"), so only the backsector test
         // counts. Kept as it is.
-        if (!s2.lines[i].flags & ML_TWOSIDED || s2.lines[i].backsector === s1)
+        if (!s2.lines[i].flags & ML_TWOSIDED || s2.lines[i].backsector === s1) {
           continue
+        }
         s3 = s2.lines[i].backsector
 
         // JS: on a one sided line s3 is NULL, and the C code reads the
@@ -23377,11 +25454,14 @@ var MAXSLIDEDOORS = 5;
   function P_SpawnSpecials() {
     var sector
     var i
+    // eslint-disable-next-line no-unused-vars
     var episode
     var time
 
     episode = 1
-    if (W_CheckNumForName("texture2") >= 0) episode = 2
+    if (W_CheckNumForName("texture2") >= 0) {
+      episode = 2
+    }
 
     // See if -TIMER needs to be used.
     levelTimer = false
@@ -23403,7 +25483,9 @@ var MAXSLIDEDOORS = 5;
     //  Init special SECTORs.
     for (i = 0; i < numsectors; i++) {
       sector = sectors[i]
-      if (!sector.special) continue
+      if (!sector.special) {
+        continue
+      }
 
       switch (sector.special) {
         case 1:
@@ -23433,7 +25515,7 @@ var MAXSLIDEDOORS = 5;
           break
         case 9:
           // SECRET SECTOR
-          totalsecret++
+          totalsecret = totalsecret + 1
           break
 
         case 10:
@@ -23469,17 +25551,23 @@ var MAXSLIDEDOORS = 5;
         case 48:
           // EFFECT FIRSTCOL SCROLL+
           linespeciallist[numlinespecials] = lines[i]
-          numlinespecials++
+          numlinespecials = numlinespecials + 1
           break
       }
     }
 
     //  Init other misc stuff
-    for (i = 0; i < MAXCEILINGS; i++) activeceilings[i] = null
+    for (i = 0; i < MAXCEILINGS; i++) {
+      activeceilings[i] = null
+    }
 
-    for (i = 0; i < MAXPLATS; i++) activeplats[i] = null
+    for (i = 0; i < MAXPLATS; i++) {
+      activeplats[i] = null
+    }
 
-    for (i = 0; i < MAXBUTTONS; i++) buttonlist[i].clear()
+    for (i = 0; i < MAXBUTTONS; i++) {
+      buttonlist[i].clear()
+    }
 
     // UNUSED: no horizonal sliders.
     //  P_InitSlidingDoorFrames();
@@ -23648,7 +25736,9 @@ var MAXSLIDEDOORS = 5;
 
     while ((secnum = P_FindSectorFromLineTag(line, secnum)) >= 0) {
       sec = sectors[secnum]
-      if (sec.specialdata) continue
+      if (sec.specialdata) {
+        continue
+      }
 
       // new door thinker
       rtn = 1
@@ -23676,8 +25766,9 @@ var MAXSLIDEDOORS = 5;
         case lowerAndCrush:
         case lowerToFloor:
           ceiling.bottomheight = sec.floorheight
-          if (type !== lowerToFloor)
+          if (type !== lowerToFloor) {
             ceiling.bottomheight = (ceiling.bottomheight + 8 * FRACUNIT) | 0
+          }
           ceiling.direction = -1
           ceiling.speed = CEILSPEED
           break
@@ -23802,7 +25893,8 @@ var MAXSLIDEDOORS = 5;
     switch (door.direction) {
       case 0:
         // WAITING
-        if (!--door.topcountdown) {
+        door.topcountdown = door.topcountdown - 1
+        if (!door.topcountdown) {
           switch (door.type) {
             case blazeRaise:
               door.direction = -1 // time to go back down
@@ -23827,7 +25919,8 @@ var MAXSLIDEDOORS = 5;
 
       case 2:
         //  INITIAL WAIT
-        if (!--door.topcountdown) {
+        door.topcountdown = door.topcountdown - 1
+        if (!door.topcountdown) {
           switch (door.type) {
             case raiseIn5Mins:
               door.direction = 1
@@ -23932,12 +26025,16 @@ var MAXSLIDEDOORS = 5;
 
     p = thing.player
 
-    if (!p) return 0
+    if (!p) {
+      return 0
+    }
 
     switch (line.special) {
       case 99: // Blue Lock
       case 133:
-        if (!p) return 0
+        if (!p) {
+          return 0
+        }
         if (!p.cards[it_bluecard] && !p.cards[it_blueskull]) {
           p.message = PD_BLUEO
           S_StartSound(null, sfx_oof)
@@ -23947,7 +26044,9 @@ var MAXSLIDEDOORS = 5;
 
       case 134: // Red Lock
       case 135:
-        if (!p) return 0
+        if (!p) {
+          return 0
+        }
         if (!p.cards[it_redcard] && !p.cards[it_redskull]) {
           p.message = PD_REDO
           S_StartSound(null, sfx_oof)
@@ -23957,7 +26056,9 @@ var MAXSLIDEDOORS = 5;
 
       case 136: // Yellow Lock
       case 137:
-        if (!p) return 0
+        if (!p) {
+          return 0
+        }
         if (!p.cards[it_yellowcard] && !p.cards[it_yellowskull]) {
           p.message = PD_YELLOWO
           S_StartSound(null, sfx_oof)
@@ -23970,7 +26071,8 @@ var MAXSLIDEDOORS = 5;
   }
 
   function EV_DoDoor(line, type) {
-    var secnum, rtn
+    var secnum
+    var rtn
     var sec
     var door
 
@@ -23979,7 +26081,9 @@ var MAXSLIDEDOORS = 5;
 
     while ((secnum = P_FindSectorFromLineTag(line, secnum)) >= 0) {
       sec = sectors[secnum]
-      if (sec.specialdata) continue
+      if (sec.specialdata) {
+        continue
+      }
 
       // new door thinker
       rtn = 1
@@ -24021,8 +26125,9 @@ var MAXSLIDEDOORS = 5;
           door.topheight = P_FindLowestCeilingSurrounding(sec)
           door.topheight = (door.topheight - 4 * FRACUNIT) | 0
           door.speed = VDOORSPEED * 4
-          if (door.topheight !== sec.ceilingheight)
+          if (door.topheight !== sec.ceilingheight) {
             S_StartSound(door.sector.soundorg, sfx_bdopn)
+          }
           break
 
         case normal:
@@ -24030,8 +26135,9 @@ var MAXSLIDEDOORS = 5;
           door.direction = 1
           door.topheight = P_FindLowestCeilingSurrounding(sec)
           door.topheight = (door.topheight - 4 * FRACUNIT) | 0
-          if (door.topheight !== sec.ceilingheight)
+          if (door.topheight !== sec.ceilingheight) {
             S_StartSound(door.sector.soundorg, sfx_doropn)
+          }
           break
 
         default:
@@ -24050,9 +26156,15 @@ var MAXSLIDEDOORS = 5;
   // name of the field that the C code really reaches.
   //
   function EV_DoorDirectionField(th) {
-    if (th instanceof plat_t) return "wait"
-    if (th instanceof ceiling_t) return "speed"
-    if (th instanceof floormove_t) return "newspecial"
+    if (th instanceof plat_t) {
+      return "wait"
+    }
+    if (th instanceof ceiling_t) {
+      return "speed"
+    }
+    if (th instanceof floormove_t) {
+      return "newspecial"
+    }
     return "direction" // a vldoor_t
   }
 
@@ -24061,6 +26173,7 @@ var MAXSLIDEDOORS = 5;
   //
   function EV_VerticalDoor(line, thing) {
     var player
+    // eslint-disable-next-line no-unused-vars
     var secnum
     var sec
     var door
@@ -24075,7 +26188,9 @@ var MAXSLIDEDOORS = 5;
     switch (line.special) {
       case 26: // Blue Lock
       case 32:
-        if (!player) return
+        if (!player) {
+          return
+        }
 
         if (!player.cards[it_bluecard] && !player.cards[it_blueskull]) {
           player.message = PD_BLUEK
@@ -24086,7 +26201,9 @@ var MAXSLIDEDOORS = 5;
 
       case 27: // Yellow Lock
       case 34:
-        if (!player) return
+        if (!player) {
+          return
+        }
 
         if (!player.cards[it_yellowcard] && !player.cards[it_yellowskull]) {
           player.message = PD_YELLOWK
@@ -24097,7 +26214,9 @@ var MAXSLIDEDOORS = 5;
 
       case 28: // Red Lock
       case 33:
-        if (!player) return
+        if (!player) {
+          return
+        }
 
         if (!player.cards[it_redcard] && !player.cards[it_redskull]) {
           player.message = PD_REDK
@@ -24111,8 +26230,9 @@ var MAXSLIDEDOORS = 5;
     // JS: a manual door on a line without that side (a broken map): C
     // reads sides[-1], the memory before sides[]. Here the game stops
     // with the message of Chocolate Doom.
-    if (line.sidenum[side ^ 1] === -1)
+    if (line.sidenum[side ^ 1] === -1) {
       I_Error("EV_VerticalDoor: DR special type on one-sided linedef")
+    }
     sec = sides[line.sidenum[side ^ 1]].sector
     secnum = sec.index
 
@@ -24126,10 +26246,13 @@ var MAXSLIDEDOORS = 5;
         case 28:
         case 117:
           // JS: door[direction] is door->direction in C.
-          if (door[direction] === -1)
-            door[direction] = 1 // go back up
+          if (door[direction] === -1) {
+            door[direction] = 1
+          } // go back up
           else {
-            if (!thing.player) return // JDC: bad guys never close doors
+            if (!thing.player) {
+              return
+            } // JDC: bad guys never close doors
 
             door[direction] = -1 // start going down immediately
           }
@@ -24223,6 +26346,7 @@ var MAXSLIDEDOORS = 5;
   //
   // Spawn a door that opens after 5 minutes
   //
+  // eslint-disable-next-line no-unused-vars
   function P_SpawnDoorRaiseIn5Mins(sec, secnum) {
     var door
 
@@ -24337,7 +26461,9 @@ var MAXSLIDEDOORS = 5;
               flag = P_ChangeSector(sector, crush)
               if (flag) {
                 // JS: "crush == true" in C, see saveg_readBoolean
-                if (crush === true) return crushed
+                if (crush === true) {
+                  return crushed
+                }
                 sector.floorheight = lastpos
                 P_ChangeSector(sector, crush)
                 return crushed
@@ -24371,7 +26497,9 @@ var MAXSLIDEDOORS = 5;
 
               if (flag) {
                 // JS: "crush == true" in C, see saveg_readBoolean
-                if (crush === true) return crushed
+                if (crush === true) {
+                  return crushed
+                }
                 sector.ceilingheight = lastpos
                 P_ChangeSector(sector, crush)
                 return crushed
@@ -24427,7 +26555,9 @@ var MAXSLIDEDOORS = 5;
       floor.direction
     )
 
-    if (!(leveltime & 7)) S_StartSound(floor.sector.soundorg, sfx_stnmov)
+    if (!(leveltime & 7)) {
+      S_StartSound(floor.sector.soundorg, sfx_stnmov)
+    }
 
     if (res === pastdest) {
       floor.sector.specialdata = null
@@ -24475,7 +26605,9 @@ var MAXSLIDEDOORS = 5;
       sec = sectors[secnum]
 
       // ALREADY MOVING?  IF SO, KEEP GOING...
-      if (sec.specialdata) continue
+      if (sec.specialdata) {
+        continue
+      }
 
       // new floor thinker
       rtn = 1
@@ -24506,8 +26638,9 @@ var MAXSLIDEDOORS = 5;
           floor.sector = sec
           floor.speed = FLOORSPEED * 4
           floor.floordestheight = P_FindHighestFloorSurrounding(sec)
-          if (floor.floordestheight !== sec.floorheight)
+          if (floor.floordestheight !== sec.floorheight) {
             floor.floordestheight = (floor.floordestheight + 8 * FRACUNIT) | 0
+          }
           break
 
         case raiseFloorCrush:
@@ -24518,8 +26651,9 @@ var MAXSLIDEDOORS = 5;
           floor.sector = sec
           floor.speed = FLOORSPEED
           floor.floordestheight = P_FindLowestCeilingSurrounding(sec)
-          if (floor.floordestheight > sec.ceilingheight)
+          if (floor.floordestheight > sec.ceilingheight) {
             floor.floordestheight = sec.ceilingheight
+          }
           // JS: "-= (8*FRACUNIT)*(floortype == raiseFloorCrush)" in C.
           floor.floordestheight =
             (floor.floordestheight -
@@ -24572,13 +26706,17 @@ var MAXSLIDEDOORS = 5;
           for (i = 0; i < sec.linecount; i++) {
             if (twoSided(secnum, i)) {
               side = getSide(secnum, i, 0)
-              if (side.bottomtexture >= 0)
-                if (textureheight[side.bottomtexture] < minsize)
+              if (side.bottomtexture >= 0) {
+                if (textureheight[side.bottomtexture] < minsize) {
                   minsize = textureheight[side.bottomtexture]
+                }
+              }
               side = getSide(secnum, i, 1)
-              if (side.bottomtexture >= 0)
-                if (textureheight[side.bottomtexture] < minsize)
+              if (side.bottomtexture >= 0) {
+                if (textureheight[side.bottomtexture] < minsize) {
                   minsize = textureheight[side.bottomtexture]
+                }
+              }
             }
           }
           floor.floordestheight = (floor.sector.floorheight + minsize) | 0
@@ -24636,6 +26774,7 @@ var MAXSLIDEDOORS = 5;
     var i
     var newsecnum
     var texture
+    // eslint-disable-next-line no-shadow
     var ok // JS: local flag, hides the result_e value "ok" (as in C)
     var rtn
 
@@ -24653,7 +26792,9 @@ var MAXSLIDEDOORS = 5;
       sec = sectors[secnum]
 
       // ALREADY MOVING?  IF SO, KEEP GOING...
-      if (sec.specialdata) continue
+      if (sec.specialdata) {
+        continue
+      }
 
       // new floor thinker
       rtn = 1
@@ -24689,21 +26830,29 @@ var MAXSLIDEDOORS = 5;
       do {
         ok = 0
         for (i = 0; i < sec.linecount; i++) {
-          if (!(sec.lines[i].flags & ML_TWOSIDED)) continue
+          if (!(sec.lines[i].flags & ML_TWOSIDED)) {
+            continue
+          }
 
           tsec = sec.lines[i].frontsector
           newsecnum = tsec.index
 
-          if (secnum !== newsecnum) continue
+          if (secnum !== newsecnum) {
+            continue
+          }
 
           tsec = sec.lines[i].backsector
           newsecnum = tsec.index
 
-          if (tsec.floorpic !== texture) continue
+          if (tsec.floorpic !== texture) {
+            continue
+          }
 
           height = (height + stairsize) | 0
 
-          if (tsec.specialdata) continue
+          if (tsec.specialdata) {
+            continue
+          }
 
           sec = tsec
           secnum = newsecnum
@@ -24754,14 +26903,19 @@ var MAXSLIDEDOORS = 5;
   function T_FireFlicker(flick) {
     var amount
 
-    if (--flick.count) return
+    flick.count = flick.count - 1
+    if (flick.count) {
+      return
+    }
 
     amount = (P_Random() & 3) * 16
 
     // JS: lightlevel is a short in C: int16
-    if (flick.sector.lightlevel - amount < flick.minlight)
+    if (flick.sector.lightlevel - amount < flick.minlight) {
       flick.sector.lightlevel = int16(flick.minlight)
-    else flick.sector.lightlevel = int16(flick.maxlight - amount)
+    } else {
+      flick.sector.lightlevel = int16(flick.maxlight - amount)
+    }
 
     flick.count = 4
   }
@@ -24796,7 +26950,10 @@ var MAXSLIDEDOORS = 5;
   // Do flashing lights.
   //
   function T_LightFlash(flash) {
-    if (--flash.count) return
+    flash.count = flash.count - 1
+    if (flash.count) {
+      return
+    }
 
     if (flash.sector.lightlevel === flash.maxlight) {
       flash.sector.lightlevel = int16(flash.minlight) // short
@@ -24840,7 +26997,10 @@ var MAXSLIDEDOORS = 5;
   // T_StrobeFlash
   //
   function T_StrobeFlash(flash) {
-    if (--flash.count) return
+    flash.count = flash.count - 1
+    if (flash.count) {
+      return
+    }
 
     if (flash.sector.lightlevel === flash.minlight) {
       flash.sector.lightlevel = int16(flash.maxlight) // short
@@ -24870,13 +27030,18 @@ var MAXSLIDEDOORS = 5;
     flash.maxlight = sector.lightlevel
     flash.minlight = P_FindMinSurroundingLight(sector, sector.lightlevel)
 
-    if (flash.minlight === flash.maxlight) flash.minlight = 0
+    if (flash.minlight === flash.maxlight) {
+      flash.minlight = 0
+    }
 
     // nothing special about it during gameplay
     sector.special = 0
 
-    if (!inSync) flash.count = (P_Random() & 7) + 1
-    else flash.count = 1
+    if (!inSync) {
+      flash.count = (P_Random() & 7) + 1
+    } else {
+      flash.count = 1
+    }
   }
 
   //
@@ -24889,7 +27054,9 @@ var MAXSLIDEDOORS = 5;
     secnum = -1
     while ((secnum = P_FindSectorFromLineTag(line, secnum)) >= 0) {
       sec = sectors[secnum]
-      if (sec.specialdata) continue
+      if (sec.specialdata) {
+        continue
+      }
 
       P_SpawnStrobeFlash(sec, SLOWDARK, 0)
     }
@@ -24913,8 +27080,12 @@ var MAXSLIDEDOORS = 5;
         for (i = 0; i < sector.linecount; i++) {
           templine = sector.lines[i]
           tsec = getNextSector(templine, sector)
-          if (!tsec) continue
-          if (tsec.lightlevel < min) min = tsec.lightlevel
+          if (!tsec) {
+            continue
+          }
+          if (tsec.lightlevel < min) {
+            min = tsec.lightlevel
+          }
         }
         sector.lightlevel = min
       }
@@ -24944,9 +27115,13 @@ var MAXSLIDEDOORS = 5;
             templine = sector.lines[j]
             temp = getNextSector(templine, sector)
 
-            if (!temp) continue
+            if (!temp) {
+              continue
+            }
 
-            if (temp.lightlevel > bright) bright = temp.lightlevel
+            if (temp.lightlevel > bright) {
+              bright = temp.lightlevel
+            }
           }
         }
         sector.lightlevel = int16(bright) // short
@@ -25030,7 +27205,9 @@ var MAXSLIDEDOORS = 5;
         res = T_MovePlane(plat.sector, plat.speed, plat.high, plat.crush, 0, 1)
 
         if (plat.type === raiseAndChange || plat.type === raiseToNearestAndChange) {
-          if (!(leveltime & 7)) S_StartSound(plat.sector.soundorg, sfx_stnmov)
+          if (!(leveltime & 7)) {
+            S_StartSound(plat.sector.soundorg, sfx_stnmov)
+          }
         }
 
         if (res === crushed && !plat.crush) {
@@ -25072,9 +27249,13 @@ var MAXSLIDEDOORS = 5;
         break
 
       case waiting:
-        if (!--plat.count) {
-          if (plat.sector.floorheight === plat.low) plat.status = up
-          else plat.status = down
+        plat.count = plat.count - 1
+        if (!plat.count) {
+          if (plat.sector.floorheight === plat.low) {
+            plat.status = up
+          } else {
+            plat.status = down
+          }
           S_StartSound(plat.sector.soundorg, sfx_pstart)
         }
       // fall through
@@ -25109,7 +27290,9 @@ var MAXSLIDEDOORS = 5;
     while ((secnum = P_FindSectorFromLineTag(line, secnum)) >= 0) {
       sec = sectors[secnum]
 
-      if (sec.specialdata) continue
+      if (sec.specialdata) {
+        continue
+      }
 
       // Find lowest & highest floors around sector
       rtn = 1
@@ -25154,7 +27337,9 @@ var MAXSLIDEDOORS = 5;
           plat.speed = PLATSPEED * 4
           plat.low = P_FindLowestFloorSurrounding(sec)
 
-          if (plat.low > sec.floorheight) plat.low = sec.floorheight
+          if (plat.low > sec.floorheight) {
+            plat.low = sec.floorheight
+          }
 
           plat.high = sec.floorheight
           plat.wait = 35 * PLATWAIT
@@ -25166,7 +27351,9 @@ var MAXSLIDEDOORS = 5;
           plat.speed = PLATSPEED * 8
           plat.low = P_FindLowestFloorSurrounding(sec)
 
-          if (plat.low > sec.floorheight) plat.low = sec.floorheight
+          if (plat.low > sec.floorheight) {
+            plat.low = sec.floorheight
+          }
 
           plat.high = sec.floorheight
           plat.wait = 35 * PLATWAIT
@@ -25178,11 +27365,15 @@ var MAXSLIDEDOORS = 5;
           plat.speed = PLATSPEED
           plat.low = P_FindLowestFloorSurrounding(sec)
 
-          if (plat.low > sec.floorheight) plat.low = sec.floorheight
+          if (plat.low > sec.floorheight) {
+            plat.low = sec.floorheight
+          }
 
           plat.high = P_FindHighestFloorSurrounding(sec)
 
-          if (plat.high < sec.floorheight) plat.high = sec.floorheight
+          if (plat.high < sec.floorheight) {
+            plat.high = sec.floorheight
+          }
 
           plat.wait = 35 * PLATWAIT
           plat.status = P_Random() & 1
@@ -25198,7 +27389,7 @@ var MAXSLIDEDOORS = 5;
   function P_ActivateInStasis(tag) {
     var i
 
-    for (i = 0; i < MAXPLATS; i++)
+    for (i = 0; i < MAXPLATS; i++) {
       if (
         activeplats[i] &&
         activeplats[i].tag === tag &&
@@ -25207,12 +27398,13 @@ var MAXSLIDEDOORS = 5;
         activeplats[i].status = activeplats[i].oldstatus
         activeplats[i].func = T_PlatRaise
       }
+    }
   }
 
   function EV_StopPlat(line) {
     var j
 
-    for (j = 0; j < MAXPLATS; j++)
+    for (j = 0; j < MAXPLATS; j++) {
       if (
         activeplats[j] &&
         activeplats[j].status !== in_stasis &&
@@ -25222,22 +27414,24 @@ var MAXSLIDEDOORS = 5;
         activeplats[j].status = in_stasis
         activeplats[j].func = null
       }
+    }
   }
 
   function P_AddActivePlat(plat) {
     var i
 
-    for (i = 0; i < MAXPLATS; i++)
+    for (i = 0; i < MAXPLATS; i++) {
       if (activeplats[i] === null) {
         activeplats[i] = plat
         return
       }
+    }
     I_Error("P_AddActivePlat: no more plats!")
   }
 
   function P_RemoveActivePlat(plat) {
     var i
-    for (i = 0; i < MAXPLATS; i++)
+    for (i = 0; i < MAXPLATS; i++) {
       if (plat === activeplats[i]) {
         activeplats[i].sector.specialdata = null
         P_RemoveThinker(activeplats[i])
@@ -25245,6 +27439,7 @@ var MAXSLIDEDOORS = 5;
 
         return
       }
+    }
     I_Error("P_RemoveActivePlat: can't find plat!")
   }
 
@@ -25342,8 +27537,11 @@ var MAXSLIDEDOORS = 5;
     // (d_main.js) doom.wad with E4M1 is retail, so that would also happen
     // with the doom.wad that linuxdoom calls registered. In the DOS
     // Ultimate DOOM these switches work, and Chocolate Doom tests both.
-    if (gamemode === registered || gamemode === retail) episode = 2
-    else if (gamemode === commercial) episode = 3
+    if (gamemode === registered || gamemode === retail) {
+      episode = 2
+    } else if (gamemode === commercial) {
+      episode = 3
+    }
 
     for (index = 0, i = 0; i < MAXSWITCHES; i++) {
       if (!alphSwitchList[i].episode) {
@@ -25365,8 +27563,10 @@ var MAXSLIDEDOORS = 5;
         //
         //  value = R_TextureNumForName(alphSwitchList[i].name1);
         // #endif
-        switchlist[index++] = R_TextureNumForName(alphSwitchList[i].name1)
-        switchlist[index++] = R_TextureNumForName(alphSwitchList[i].name2)
+        switchlist[index] = R_TextureNumForName(alphSwitchList[i].name1)
+        index = index + 1
+        switchlist[index] = R_TextureNumForName(alphSwitchList[i].name2)
+        index = index + 1
       }
     }
   }
@@ -25409,7 +27609,9 @@ var MAXSLIDEDOORS = 5;
     var i
     var sound
 
-    if (!useAgain) line.special = 0
+    if (!useAgain) {
+      line.special = 0
+    }
 
     texTop = sides[line.sidenum[0]].toptexture
     texMid = sides[line.sidenum[0]].midtexture
@@ -25418,7 +27620,9 @@ var MAXSLIDEDOORS = 5;
     sound = sfx_swtchn
 
     // EXIT SWITCH?
-    if (line.special === 11) sound = sfx_swtchx
+    if (line.special === 11) {
+      sound = sfx_swtchx
+    }
 
     for (i = 0; i < numswitches * 2; i++) {
       // JS: "buttonlist->soundorg" in C: the sound origin of the FIRST
@@ -25428,7 +27632,9 @@ var MAXSLIDEDOORS = 5;
         S_StartSound(buttonlist[0].soundorg, sound)
         sides[line.sidenum[0]].toptexture = switchlist[i ^ 1]
 
-        if (useAgain) P_StartButton(line, bw_top, switchlist[i], BUTTONTIME)
+        if (useAgain) {
+          P_StartButton(line, bw_top, switchlist[i], BUTTONTIME)
+        }
 
         return
       } else {
@@ -25436,7 +27642,9 @@ var MAXSLIDEDOORS = 5;
           S_StartSound(buttonlist[0].soundorg, sound)
           sides[line.sidenum[0]].midtexture = switchlist[i ^ 1]
 
-          if (useAgain) P_StartButton(line, bw_middle, switchlist[i], BUTTONTIME)
+          if (useAgain) {
+            P_StartButton(line, bw_middle, switchlist[i], BUTTONTIME)
+          }
 
           return
         } else {
@@ -25444,7 +27652,9 @@ var MAXSLIDEDOORS = 5;
             S_StartSound(buttonlist[0].soundorg, sound)
             sides[line.sidenum[0]].bottomtexture = switchlist[i ^ 1]
 
-            if (useAgain) P_StartButton(line, bw_bottom, switchlist[i], BUTTONTIME)
+            if (useAgain) {
+              P_StartButton(line, bw_bottom, switchlist[i], BUTTONTIME)
+            }
 
             return
           }
@@ -25476,7 +27686,9 @@ var MAXSLIDEDOORS = 5;
     // Switches that other things can activate.
     if (!thing.player) {
       // never open secret doors
-      if (line.flags & ML_SECRET) return false
+      if (line.flags & ML_SECRET) {
+        return false
+      }
 
       switch (line.special) {
         case 1: // MANUAL DOOR RAISE
@@ -25516,12 +27728,16 @@ var MAXSLIDEDOORS = 5;
       // SWITCHES
       case 7:
         // Build Stairs
-        if (EV_BuildStairs(line, build8)) P_ChangeSwitchTexture(line, 0)
+        if (EV_BuildStairs(line, build8)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 9:
         // Change Donut
-        if (EV_DoDonut(line)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoDonut(line)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 11:
@@ -25532,58 +27748,79 @@ var MAXSLIDEDOORS = 5;
 
       case 14:
         // Raise Floor 32 and change texture
-        if (EV_DoPlat(line, raiseAndChange, 32)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoPlat(line, raiseAndChange, 32)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 15:
         // Raise Floor 24 and change texture
-        if (EV_DoPlat(line, raiseAndChange, 24)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoPlat(line, raiseAndChange, 24)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 18:
         // Raise Floor to next highest floor
-        if (EV_DoFloor(line, raiseFloorToNearest)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoFloor(line, raiseFloorToNearest)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 20:
         // Raise Plat next highest floor and change texture
-        if (EV_DoPlat(line, raiseToNearestAndChange, 0))
+        if (EV_DoPlat(line, raiseToNearestAndChange, 0)) {
           P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 21:
         // PlatDownWaitUpStay
-        if (EV_DoPlat(line, downWaitUpStay, 0)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoPlat(line, downWaitUpStay, 0)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 23:
         // Lower Floor to Lowest
-        if (EV_DoFloor(line, lowerFloorToLowest)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoFloor(line, lowerFloorToLowest)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 29:
         // Raise Door
-        if (EV_DoDoor(line, normal)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoDoor(line, normal)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 41:
         // Lower Ceiling to Floor
-        if (EV_DoCeiling(line, lowerToFloor)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoCeiling(line, lowerToFloor)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 71:
         // Turbo Lower Floor
-        if (EV_DoFloor(line, turboLower)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoFloor(line, turboLower)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 49:
         // Ceiling Crush And Raise
-        if (EV_DoCeiling(line, crushAndRaise)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoCeiling(line, crushAndRaise)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 50:
         // Close Door
-        if (EV_DoDoor(line, vldoor_close)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoDoor(line, vldoor_close)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 51:
@@ -25594,52 +27831,72 @@ var MAXSLIDEDOORS = 5;
 
       case 55:
         // Raise Floor Crush
-        if (EV_DoFloor(line, raiseFloorCrush)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoFloor(line, raiseFloorCrush)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 101:
         // Raise Floor
-        if (EV_DoFloor(line, raiseFloor)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoFloor(line, raiseFloor)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 102:
         // Lower Floor to Surrounding floor height
-        if (EV_DoFloor(line, lowerFloor)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoFloor(line, lowerFloor)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 103:
         // Open Door
-        if (EV_DoDoor(line, vldoor_open)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoDoor(line, vldoor_open)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 111:
         // Blazing Door Raise (faster than TURBO!)
-        if (EV_DoDoor(line, blazeRaise)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoDoor(line, blazeRaise)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 112:
         // Blazing Door Open (faster than TURBO!)
-        if (EV_DoDoor(line, blazeOpen)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoDoor(line, blazeOpen)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 113:
         // Blazing Door Close (faster than TURBO!)
-        if (EV_DoDoor(line, blazeClose)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoDoor(line, blazeClose)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 122:
         // Blazing PlatDownWaitUpStay
-        if (EV_DoPlat(line, blazeDWUS, 0)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoPlat(line, blazeDWUS, 0)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 127:
         // Build Stairs Turbo 16
-        if (EV_BuildStairs(line, turbo16)) P_ChangeSwitchTexture(line, 0)
+        if (EV_BuildStairs(line, turbo16)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 131:
         // Raise Floor Turbo
-        if (EV_DoFloor(line, raiseFloorTurbo)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoFloor(line, raiseFloorTurbo)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 133:
@@ -25648,109 +27905,150 @@ var MAXSLIDEDOORS = 5;
       // BlzOpenDoor RED
       case 137:
         // BlzOpenDoor YELLOW
-        if (EV_DoLockedDoor(line, blazeOpen, thing)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoLockedDoor(line, blazeOpen, thing)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       case 140:
         // Raise Floor 512
-        if (EV_DoFloor(line, raiseFloor512)) P_ChangeSwitchTexture(line, 0)
+        if (EV_DoFloor(line, raiseFloor512)) {
+          P_ChangeSwitchTexture(line, 0)
+        }
         break
 
       // BUTTONS
       case 42:
         // Close Door
-        if (EV_DoDoor(line, vldoor_close)) P_ChangeSwitchTexture(line, 1)
+        if (EV_DoDoor(line, vldoor_close)) {
+          P_ChangeSwitchTexture(line, 1)
+        }
         break
 
       case 43:
         // Lower Ceiling to Floor
-        if (EV_DoCeiling(line, lowerToFloor)) P_ChangeSwitchTexture(line, 1)
+        if (EV_DoCeiling(line, lowerToFloor)) {
+          P_ChangeSwitchTexture(line, 1)
+        }
         break
 
       case 45:
         // Lower Floor to Surrounding floor height
-        if (EV_DoFloor(line, lowerFloor)) P_ChangeSwitchTexture(line, 1)
+        if (EV_DoFloor(line, lowerFloor)) {
+          P_ChangeSwitchTexture(line, 1)
+        }
         break
 
       case 60:
         // Lower Floor to Lowest
-        if (EV_DoFloor(line, lowerFloorToLowest)) P_ChangeSwitchTexture(line, 1)
+        if (EV_DoFloor(line, lowerFloorToLowest)) {
+          P_ChangeSwitchTexture(line, 1)
+        }
         break
 
       case 61:
         // Open Door
-        if (EV_DoDoor(line, vldoor_open)) P_ChangeSwitchTexture(line, 1)
+        if (EV_DoDoor(line, vldoor_open)) {
+          P_ChangeSwitchTexture(line, 1)
+        }
         break
 
       case 62:
         // PlatDownWaitUpStay
-        if (EV_DoPlat(line, downWaitUpStay, 1)) P_ChangeSwitchTexture(line, 1)
+        if (EV_DoPlat(line, downWaitUpStay, 1)) {
+          P_ChangeSwitchTexture(line, 1)
+        }
         break
 
       case 63:
         // Raise Door
-        if (EV_DoDoor(line, normal)) P_ChangeSwitchTexture(line, 1)
+        if (EV_DoDoor(line, normal)) {
+          P_ChangeSwitchTexture(line, 1)
+        }
         break
 
       case 64:
         // Raise Floor to ceiling
-        if (EV_DoFloor(line, raiseFloor)) P_ChangeSwitchTexture(line, 1)
+        if (EV_DoFloor(line, raiseFloor)) {
+          P_ChangeSwitchTexture(line, 1)
+        }
         break
 
       case 66:
         // Raise Floor 24 and change texture
-        if (EV_DoPlat(line, raiseAndChange, 24)) P_ChangeSwitchTexture(line, 1)
+        if (EV_DoPlat(line, raiseAndChange, 24)) {
+          P_ChangeSwitchTexture(line, 1)
+        }
         break
 
       case 67:
         // Raise Floor 32 and change texture
-        if (EV_DoPlat(line, raiseAndChange, 32)) P_ChangeSwitchTexture(line, 1)
+        if (EV_DoPlat(line, raiseAndChange, 32)) {
+          P_ChangeSwitchTexture(line, 1)
+        }
         break
 
       case 65:
         // Raise Floor Crush
-        if (EV_DoFloor(line, raiseFloorCrush)) P_ChangeSwitchTexture(line, 1)
+        if (EV_DoFloor(line, raiseFloorCrush)) {
+          P_ChangeSwitchTexture(line, 1)
+        }
         break
 
       case 68:
         // Raise Plat to next highest floor and change texture
-        if (EV_DoPlat(line, raiseToNearestAndChange, 0))
+        if (EV_DoPlat(line, raiseToNearestAndChange, 0)) {
           P_ChangeSwitchTexture(line, 1)
+        }
         break
 
       case 69:
         // Raise Floor to next highest floor
-        if (EV_DoFloor(line, raiseFloorToNearest)) P_ChangeSwitchTexture(line, 1)
+        if (EV_DoFloor(line, raiseFloorToNearest)) {
+          P_ChangeSwitchTexture(line, 1)
+        }
         break
 
       case 70:
         // Turbo Lower Floor
-        if (EV_DoFloor(line, turboLower)) P_ChangeSwitchTexture(line, 1)
+        if (EV_DoFloor(line, turboLower)) {
+          P_ChangeSwitchTexture(line, 1)
+        }
         break
 
       case 114:
         // Blazing Door Raise (faster than TURBO!)
-        if (EV_DoDoor(line, blazeRaise)) P_ChangeSwitchTexture(line, 1)
+        if (EV_DoDoor(line, blazeRaise)) {
+          P_ChangeSwitchTexture(line, 1)
+        }
         break
 
       case 115:
         // Blazing Door Open (faster than TURBO!)
-        if (EV_DoDoor(line, blazeOpen)) P_ChangeSwitchTexture(line, 1)
+        if (EV_DoDoor(line, blazeOpen)) {
+          P_ChangeSwitchTexture(line, 1)
+        }
         break
 
       case 116:
         // Blazing Door Close (faster than TURBO!)
-        if (EV_DoDoor(line, blazeClose)) P_ChangeSwitchTexture(line, 1)
+        if (EV_DoDoor(line, blazeClose)) {
+          P_ChangeSwitchTexture(line, 1)
+        }
         break
 
       case 123:
         // Blazing PlatDownWaitUpStay
-        if (EV_DoPlat(line, blazeDWUS, 0)) P_ChangeSwitchTexture(line, 1)
+        if (EV_DoPlat(line, blazeDWUS, 0)) {
+          P_ChangeSwitchTexture(line, 1)
+        }
         break
 
       case 132:
         // Raise Floor Turbo
-        if (EV_DoFloor(line, raiseFloorTurbo)) P_ChangeSwitchTexture(line, 1)
+        if (EV_DoFloor(line, raiseFloorTurbo)) {
+          P_ChangeSwitchTexture(line, 1)
+        }
         break
 
       case 99:
@@ -25759,7 +28057,9 @@ var MAXSLIDEDOORS = 5;
       // BlzOpenDoor RED
       case 136:
         // BlzOpenDoor YELLOW
-        if (EV_DoLockedDoor(line, blazeOpen, thing)) P_ChangeSwitchTexture(line, 1)
+        if (EV_DoLockedDoor(line, blazeOpen, thing)) {
+          P_ChangeSwitchTexture(line, 1)
+        }
         break
 
       case 138:
@@ -25926,7 +28226,7 @@ var MAXSLIDEDOORS = 5;
   // Pads save_p to a 4-byte boundary
   //  so that the load/save works on SGI&Gecko.
   function PADSAVEP() {
-    save_p += (4 - (save_p & 3)) & 3
+    save_p = save_p + ((4 - (save_p & 3)) & 3)
   }
 
   //
@@ -25940,7 +28240,9 @@ var MAXSLIDEDOORS = 5;
   function saveg_grow(count) {
     var bigger
 
-    if (save_p + count <= savebuffer.length) return
+    if (save_p + count <= savebuffer.length) {
+      return
+    }
 
     bigger = new Uint8Array(Math.max(savebuffer.length * 2, save_p + count))
     bigger.set(savebuffer)
@@ -25950,39 +28252,39 @@ var MAXSLIDEDOORS = 5;
   function saveg_write8(value) {
     saveg_grow(1)
     savebuffer[save_p] = value & 0xff
-    save_p += 1
+    save_p = save_p + 1
   }
 
   function saveg_write16(value) {
     saveg_grow(2)
     writeShort(savebuffer, save_p, value)
-    save_p += 2
+    save_p = save_p + 2
   }
 
   function saveg_write32(value) {
     saveg_grow(4)
     writeLong(savebuffer, save_p, value)
-    save_p += 4
+    save_p = save_p + 4
   }
 
   // unsigned byte
   function saveg_read8() {
     var value = savebuffer[save_p]
-    save_p += 1
+    save_p = save_p + 1
     return value
   }
 
   // signed short
   function saveg_read16() {
     var value = readShort(savebuffer, save_p)
-    save_p += 2
+    save_p = save_p + 2
     return value
   }
 
   // signed int
   function saveg_read32() {
     var value = readLong(savebuffer, save_p)
-    save_p += 4
+    save_p = save_p + 4
     return value
   }
 
@@ -25993,14 +28295,19 @@ var MAXSLIDEDOORS = 5;
   // field, but not where C compares it with "== true" (crush in
   // T_MovePlane).
   function saveg_writeBoolean(value) {
-    if (typeof value === "number") saveg_write32(value)
-    else saveg_write32(value ? 1 : 0)
+    if (typeof value === "number") {
+      saveg_write32(value)
+    } else {
+      saveg_write32(value ? 1 : 0)
+    }
   }
 
   function saveg_readBoolean() {
     var value = saveg_read32()
 
-    if (value === 0 || value === 1) return value === 1
+    if (value === 0 || value === 1) {
+      return value === 1
+    }
     return value
   }
 
@@ -26011,7 +28318,7 @@ var MAXSLIDEDOORS = 5;
   }
 
   function saveg_readp() {
-    save_p += 4
+    save_p = save_p + 4
   }
 
   //
@@ -26040,17 +28347,29 @@ var MAXSLIDEDOORS = 5;
     saveg_write32(p.armorpoints)
     saveg_write32(p.armortype)
 
-    for (i = 0; i < NUMPOWERS; i++) saveg_write32(p.powers[i])
-    for (i = 0; i < NUMCARDS; i++) saveg_writeBoolean(p.cards[i])
+    for (i = 0; i < NUMPOWERS; i++) {
+      saveg_write32(p.powers[i])
+    }
+    for (i = 0; i < NUMCARDS; i++) {
+      saveg_writeBoolean(p.cards[i])
+    }
     saveg_writeBoolean(p.backpack)
 
-    for (i = 0; i < MAXPLAYERS; i++) saveg_write32(p.frags[i])
+    for (i = 0; i < MAXPLAYERS; i++) {
+      saveg_write32(p.frags[i])
+    }
     saveg_write32(p.readyweapon)
     saveg_write32(p.pendingweapon)
 
-    for (i = 0; i < NUMWEAPONS; i++) saveg_writeBoolean(p.weaponowned[i])
-    for (i = 0; i < NUMAMMO; i++) saveg_write32(p.ammo[i])
-    for (i = 0; i < NUMAMMO; i++) saveg_write32(p.maxammo[i])
+    for (i = 0; i < NUMWEAPONS; i++) {
+      saveg_writeBoolean(p.weaponowned[i])
+    }
+    for (i = 0; i < NUMAMMO; i++) {
+      saveg_write32(p.ammo[i])
+    }
+    for (i = 0; i < NUMAMMO; i++) {
+      saveg_write32(p.maxammo[i])
+    }
 
     // JS: attackdown and usedown are ints in C (set to true/false).
     saveg_write32(p.attackdown ? 1 : 0)
@@ -26104,17 +28423,29 @@ var MAXSLIDEDOORS = 5;
     p.armorpoints = saveg_read32()
     p.armortype = saveg_read32()
 
-    for (i = 0; i < NUMPOWERS; i++) p.powers[i] = saveg_read32()
-    for (i = 0; i < NUMCARDS; i++) p.cards[i] = saveg_readBoolean()
+    for (i = 0; i < NUMPOWERS; i++) {
+      p.powers[i] = saveg_read32()
+    }
+    for (i = 0; i < NUMCARDS; i++) {
+      p.cards[i] = saveg_readBoolean()
+    }
     p.backpack = saveg_readBoolean()
 
-    for (i = 0; i < MAXPLAYERS; i++) p.frags[i] = saveg_read32()
+    for (i = 0; i < MAXPLAYERS; i++) {
+      p.frags[i] = saveg_read32()
+    }
     p.readyweapon = saveg_read32()
     p.pendingweapon = saveg_read32()
 
-    for (i = 0; i < NUMWEAPONS; i++) p.weaponowned[i] = saveg_readBoolean()
-    for (i = 0; i < NUMAMMO; i++) p.ammo[i] = saveg_read32()
-    for (i = 0; i < NUMAMMO; i++) p.maxammo[i] = saveg_read32()
+    for (i = 0; i < NUMWEAPONS; i++) {
+      p.weaponowned[i] = saveg_readBoolean()
+    }
+    for (i = 0; i < NUMAMMO; i++) {
+      p.ammo[i] = saveg_read32()
+    }
+    for (i = 0; i < NUMAMMO; i++) {
+      p.maxammo[i] = saveg_read32()
+    }
 
     p.attackdown = saveg_readBoolean()
     p.usedown = saveg_readBoolean()
@@ -26151,7 +28482,9 @@ var MAXSLIDEDOORS = 5;
     var i
 
     for (i = 0; i < MAXPLAYERS; i++) {
-      if (!playeringame[i]) continue
+      if (!playeringame[i]) {
+        continue
+      }
 
       PADSAVEP()
 
@@ -26168,7 +28501,9 @@ var MAXSLIDEDOORS = 5;
     var i
 
     for (i = 0; i < MAXPLAYERS; i++) {
-      if (!playeringame[i]) continue
+      if (!playeringame[i]) {
+        continue
+      }
 
       PADSAVEP()
 
@@ -26214,7 +28549,9 @@ var MAXSLIDEDOORS = 5;
       saveg_write16(li.special)
       saveg_write16(li.tag)
       for (j = 0; j < 2; j++) {
-        if (li.sidenum[j] === -1) continue
+        if (li.sidenum[j] === -1) {
+          continue
+        }
 
         si = sides[li.sidenum[j]]
 
@@ -26260,7 +28597,9 @@ var MAXSLIDEDOORS = 5;
       li.special = saveg_read16()
       li.tag = saveg_read16()
       for (j = 0; j < 2; j++) {
-        if (li.sidenum[j] === -1) continue
+        if (li.sidenum[j] === -1) {
+          continue
+        }
         si = sides[li.sidenum[j]]
         si.textureoffset = saveg_read16() << FRACBITS
         si.rowoffset = saveg_read16() << FRACBITS
@@ -26391,7 +28730,7 @@ var MAXSLIDEDOORS = 5;
     mobj.spawnpoint.angle = saveg_read16()
     mobj.spawnpoint.type = saveg_read16()
     mobj.spawnpoint.options = saveg_read16()
-    save_p += 2 // padding
+    save_p = save_p + 2 // padding
     saveg_readp() // tracer
     return player
   }
@@ -26433,7 +28772,9 @@ var MAXSLIDEDOORS = 5;
     while (currentthinker !== thinkercap) {
       next = currentthinker.next
 
-      if (currentthinker.func === P_MobjThinker) P_RemoveMobj(currentthinker)
+      if (currentthinker.func === P_MobjThinker) {
+        P_RemoveMobj(currentthinker)
+      }
       // else Z_Free (currentthinker): JS: nothing to do, the garbage
       // collector frees it.
 
@@ -26573,7 +28914,7 @@ var MAXSLIDEDOORS = 5;
     floor.direction = saveg_read32()
     floor.newspecial = saveg_read32()
     floor.texture = saveg_read16() // short texture
-    save_p += 2 // padding
+    save_p = save_p + 2 // padding
     floor.floordestheight = saveg_read32()
     floor.speed = saveg_read32()
   }
@@ -26686,7 +29027,11 @@ var MAXSLIDEDOORS = 5;
     // save off the current thinkers
     for (th = thinkercap.next; th !== thinkercap; th = th.next) {
       if (th.func === null) {
-        for (i = 0; i < MAXCEILINGS; i++) if (activeceilings[i] === th) break
+        for (i = 0; i < MAXCEILINGS; i++) {
+          if (activeceilings[i] === th) {
+            break
+          }
+        }
 
         if (i < MAXCEILINGS) {
           saveg_write8(tc_ceiling)
@@ -26889,16 +29234,16 @@ var MAXSLIDEDOORS = 5;
     }
 
     // a sprite and frame that R_ProjectSprite and R_DrawPSprite can draw
-    function drawable(sprite, frame) {
+    function drawable(spritenum, frame) {
       return (
-        inrange(sprite, NUMSPRITES) &&
-        (frame & FF_FRAMEMASK) < sprites[sprite].numframes
+        inrange(spritenum, NUMSPRITES) &&
+        (frame & FF_FRAMEMASK) < sprites[spritenum].numframes
       )
     }
 
     // the states of the weapons come first in states[] (info.js)
-    function weaponstate(state) {
-      return state >= S_LIGHTDONE && state <= S_BFGFLASH2
+    function weaponstate(statenum) {
+      return statenum >= S_LIGHTDONE && statenum <= S_BFGFLASH2
     }
 
     numsec = Math.floor(W_LumpLength(lumpnum + ML_SECTORS) / 26)
@@ -26906,27 +29251,44 @@ var MAXSLIDEDOORS = 5;
     linedefs = W_CacheLumpNum(lumpnum + ML_LINEDEFS, PU_STATIC)
 
     // the player that loading leaves in control must be in the game
-    if (!ingame[consoleplayer]) return false
+    if (!ingame[consoleplayer]) {
+      return false
+    }
 
     // players (P_UnArchivePlayers), see the layout of player_t above
     for (i = 0; i < MAXPLAYERS; i++) {
       hasmo.push(false)
-      if (!ingame[i]) continue
-      p += (4 - (p & 3)) & 3 // PADSAVEP
-      if (p + 280 > data.length) return false
-      if (!inrange(readLong(data, p + 112), NUMWEAPONS)) return false // readyweapon
+      if (!ingame[i]) {
+        continue
+      }
+      p = p + ((4 - (p & 3)) & 3) // PADSAVEP
+      if (p + 280 > data.length) {
+        return false
+      }
+      if (!inrange(readLong(data, p + 112), NUMWEAPONS)) {
+        return false
+      } // readyweapon
       weapon = readLong(data, p + 116) // pendingweapon
-      if (weapon !== wp_nochange && !inrange(weapon, NUMWEAPONS)) return false
-      if (!inrange(readLong(data, p + 236), colormapviews.length)) return false // fixedcolormap
-      if (readLong(data, p + 32) < 0) return false // health (st_stuff.js)
+      if (weapon !== wp_nochange && !inrange(weapon, NUMWEAPONS)) {
+        return false
+      }
+      if (!inrange(readLong(data, p + 236), colormapviews.length)) {
+        return false
+      } // fixedcolormap
+      if (readLong(data, p + 32) < 0) {
+        return false
+      } // health (st_stuff.js)
       for (j = 0; j < NUMPSPRITES; j++) {
         state = readLong(data, p + 244 + 16 * j)
-        if (state === 0) continue // NULL
+        if (state === 0) {
+          continue
+        } // NULL
         if (
           !weaponstate(state) ||
           !drawable(states[state].sprite, states[state].frame)
-        )
+        ) {
           return false
+        }
         // A_Lower makes the pending weapon the ready one, unless the
         // player is dead (playerstate, health)
         if (
@@ -26934,53 +29296,74 @@ var MAXSLIDEDOORS = 5;
           weapon === wp_nochange &&
           readLong(data, p + 4) !== PST_DEAD &&
           readLong(data, p + 32) !== 0
-        )
+        ) {
           return false
+        }
       }
-      p += 280
+      p = p + 280
     }
 
     // world (P_UnArchiveWorld): sectors, then lines and their sides
-    if (p + numsec * 14 > data.length) return false
+    if (p + numsec * 14 > data.length) {
+      return false
+    }
     for (i = 0; i < numsec; i++) {
       if (
         !inrange(readShort(data, p + 4), numflats) ||
         !inrange(readShort(data, p + 6), numflats)
-      )
-        return false // floorpic, ceilingpic
-      p += 14
+      ) {
+        return false
+      } // floorpic, ceilingpic
+      p = p + 14
     }
     for (i = 0; i < numlin; i++) {
-      if (p + 6 > data.length) return false
+      if (p + 6 > data.length) {
+        return false
+      }
       // the back sectors of the segs come from the flags of the WAD
       // (P_LoadSegs); a line can not become two sided
       if (
         readShort(data, p) & ML_TWOSIDED &&
         !(readShort(linedefs, i * 14 + 4) & ML_TWOSIDED)
-      )
+      ) {
         return false
-      p += 6 // flags, special, tag
+      }
+      p = p + 6 // flags, special, tag
       for (j = 0; j < 2; j++) {
-        if (readShort(linedefs, i * 14 + 10 + 2 * j) === -1) continue // no such side
-        if (p + 10 > data.length) return false
+        if (readShort(linedefs, i * 14 + 10 + 2 * j) === -1) {
+          continue
+        } // no such side
+        if (p + 10 > data.length) {
+          return false
+        }
         if (
           !inrange(readShort(data, p + 4), numtextures) ||
           !inrange(readShort(data, p + 6), numtextures) ||
           !inrange(readShort(data, p + 8), numtextures)
-        )
-          return false // top, bottom, mid
-        p += 10
+        ) {
+          return false
+        } // top, bottom, mid
+        p = p + 10
       }
     }
 
     // thinkers (P_UnArchiveThinkers), see the layout of mobj_t above
     for (;;) {
-      if (p >= data.length) return false
-      tclass = data[p++]
-      if (tclass === tc_end) break
-      if (tclass !== tc_mobj) return false
-      p += (4 - (p & 3)) & 3 // PADSAVEP
-      if (p + 156 > data.length) return false
+      if (p >= data.length) {
+        return false
+      }
+      tclass = data[p]
+      p = p + 1
+      if (tclass === tc_end) {
+        break
+      }
+      if (tclass !== tc_mobj) {
+        return false
+      }
+      p = p + ((4 - (p & 3)) & 3) // PADSAVEP
+      if (p + 156 > data.length) {
+        return false
+      }
       state = readLong(data, p + 100)
       type = readLong(data, p + 88)
       flags = readLong(data, p + 104)
@@ -26989,8 +29372,9 @@ var MAXSLIDEDOORS = 5;
         !inrange(state, NUMSTATES) ||
         weaponstate(state) ||
         !inrange(type, NUMMOBJTYPES)
-      )
+      ) {
         return false
+      }
       // a thing in a sector is drawn (MF_NOSECTOR: never drawn). A
       // sprite that the WAD does not have at all is accepted: the level
       // itself can have such things (a DOOM II item in a DOOM 1 level),
@@ -27001,31 +29385,50 @@ var MAXSLIDEDOORS = 5;
         !(flags & MF_NOSECTOR) &&
         !(inrange(sprite, NUMSPRITES) && sprites[sprite].numframes === 0) &&
         !drawable(sprite, readLong(data, p + 40))
-      )
-        return false // sprite, frame
+      ) {
+        return false
+      } // sprite, frame
       if (player) {
-        if (!inrange(player - 1, MAXPLAYERS) || !ingame[player - 1]) return false
+        if (!inrange(player - 1, MAXPLAYERS) || !ingame[player - 1]) {
+          return false
+        }
         hasmo[player - 1] = true
       }
-      p += 156
+      p = p + 156
     }
 
     // every player in the game gets a body
-    for (i = 0; i < MAXPLAYERS; i++) if (ingame[i] && !hasmo[i]) return false
+    for (i = 0; i < MAXPLAYERS; i++) {
+      if (ingame[i] && !hasmo[i]) {
+        return false
+      }
+    }
 
     // specials (P_UnArchiveSpecials), see the layouts above
     for (;;) {
-      if (p >= data.length) return false
-      tclass = data[p++]
-      if (tclass === tc_endspecials) break
-      if (!inrange(tclass, tc_endspecials)) return false
-      p += (4 - (p & 3)) & 3 // PADSAVEP
+      if (p >= data.length) {
+        return false
+      }
+      tclass = data[p]
+      p = p + 1
+      if (tclass === tc_endspecials) {
+        break
+      }
+      if (!inrange(tclass, tc_endspecials)) {
+        return false
+      }
+      p = p + ((4 - (p & 3)) & 3) // PADSAVEP
       size = [48, 40, 44, 56, 36, 36, 28][tclass]
-      if (p + size > data.length) return false
+      if (p + size > data.length) {
+        return false
+      }
       // the sector: after the type in a ceiling and a door, after the
       // type and crush in a floor, after the thinker in the others
-      if (!inrange(readLong(data, p + [16, 16, 20, 12, 12, 12, 12][tclass]), numsec))
+      if (
+        !inrange(readLong(data, p + [16, 16, 20, 12, 12, 12, 12][tclass]), numsec)
+      ) {
         return false
+      }
       if (tclass === tc_floor) {
         // the flat that these floors put when they stop (T_MoveFloor);
         // C does not set it for the others
@@ -27033,11 +29436,17 @@ var MAXSLIDEDOORS = 5;
         if (
           (type === donutRaise || type === lowerAndChange) &&
           !inrange(readShort(data, p + 32), numflats)
-        )
+        ) {
           return false
+        }
       }
-      if (tclass === tc_plat && ++plats > MAXPLATS) return false // P_AddActivePlat
-      p += size
+      if (tclass === tc_plat) {
+        plats = plats + 1
+        if (plats > MAXPLATS) {
+          return false
+        } // P_AddActivePlat
+      }
+      p = p + size
     }
 
     // the end marker, where G_DoLoadGame looks for it
@@ -27407,6 +29816,7 @@ var MAXSLIDEDOORS = 5;
   var S_DSGUN8 = 42
   var S_DSGUN9 = 43
   var S_DSGUN10 = 44
+  // eslint-disable-next-line no-unused-vars
   var S_DSNR1 = 45
   var S_DSNR2 = 46
   var S_DSGUNFLASH1 = 47
@@ -27418,6 +29828,7 @@ var MAXSLIDEDOORS = 5;
   var S_CHAIN2 = 53
   var S_CHAIN3 = 54
   var S_CHAINFLASH1 = 55
+  // eslint-disable-next-line no-unused-vars
   var S_CHAINFLASH2 = 56
   var S_MISSILE = 57
   var S_MISSILEDOWN = 58
@@ -27442,6 +29853,7 @@ var MAXSLIDEDOORS = 5;
   var S_PLASMA1 = 77
   var S_PLASMA2 = 78
   var S_PLASMAFLASH1 = 79
+  // eslint-disable-next-line no-unused-vars
   var S_PLASMAFLASH2 = 80
   var S_BFG = 81
   var S_BFGDOWN = 82
@@ -28249,12 +30661,15 @@ var MAXSLIDEDOORS = 5;
   var S_SHOT = 884
   var S_SHOT2 = 885
   var S_COLU = 886
+  // eslint-disable-next-line no-unused-vars
   var S_STALAG = 887
   var S_BLOODYTWITCH = 888
   var S_BLOODYTWITCH2 = 889
   var S_BLOODYTWITCH3 = 890
   var S_BLOODYTWITCH4 = 891
+  // eslint-disable-next-line no-unused-vars
   var S_DEADTORSO = 892
+  // eslint-disable-next-line no-unused-vars
   var S_DEADBOTTOM = 893
   var S_HEADSONSTICK = 894
   var S_GIBS = 895
@@ -29322,7 +31737,9 @@ var MAXSLIDEDOORS = 5;
 
   ;(function () {
     var i
-    for (i = 0; i < states.length; i++) states[i].index = i
+    for (i = 0; i < states.length; i++) {
+      states[i].index = i
+    }
   })()
 
   //
@@ -33496,8 +35913,10 @@ var MAXSLIDEDOORS = 5;
   //=============================================================================
 
   // Purpose?
+  // eslint-disable-next-line no-unused-vars
   var snd_prefixen = ["P", "P", "A", "S", "S", "S", "M", "M", "M", "S", "S", "S"]
 
+  // eslint-disable-next-line no-unused-vars
   var S_MAX_VOLUME = 127
 
   // when to clip out sounds
@@ -33520,13 +35939,17 @@ var MAXSLIDEDOORS = 5;
   var NORM_PRIORITY = 64
   var NORM_SEP = 128
 
+  // eslint-disable-next-line no-unused-vars
   var S_PITCH_PERTURB = 1
   var S_STEREO_SWING = 96 * 0x10000
 
   // percent attenuation from front to back
+  // eslint-disable-next-line no-unused-vars
   var S_IFRACVOL = 30
 
+  // eslint-disable-next-line no-unused-vars
   var NA = 0
+  // eslint-disable-next-line no-unused-vars
   var S_NUMCHANNELS = 2
 
   // Current music/sfx card - index useless
@@ -33569,6 +35992,7 @@ var MAXSLIDEDOORS = 5;
   // number of channels available
   var numChannels = 0
 
+  // eslint-disable-next-line no-unused-vars
   var nextcleanup = 0
 
   // JS: S_AdjustSoundParams() returns the volume, separation and pitch
@@ -33601,13 +36025,17 @@ var MAXSLIDEDOORS = 5;
     })
 
     // Free all channels for use
-    for (i = 0; i < numChannels; i++) s_channels[i].sfxinfo = null
+    for (i = 0; i < numChannels; i++) {
+      s_channels[i].sfxinfo = null
+    }
 
     // no sounds are playing, and they are not mus_paused
     mus_paused = false
 
     // Note that sounds have not been cached (yet).
-    for (i = 1; i < NUMSFX; i++) S_sfx[i].lumpnum = S_sfx[i].usefulness = -1
+    for (i = 1; i < NUMSFX; i++) {
+      S_sfx[i].lumpnum = S_sfx[i].usefulness = -1
+    }
   }
 
   //
@@ -33622,8 +36050,11 @@ var MAXSLIDEDOORS = 5;
 
     // kill all playing sounds at start of level
     //  (trust me - a good idea)
-    for (cnum = 0; cnum < numChannels; cnum++)
-      if (s_channels[cnum].sfxinfo) S_StopChannel(cnum)
+    for (cnum = 0; cnum < numChannels; cnum++) {
+      if (s_channels[cnum].sfxinfo) {
+        S_StopChannel(cnum)
+      }
+    }
 
     // start new music for the level
     mus_paused = false
@@ -33645,8 +36076,11 @@ var MAXSLIDEDOORS = 5;
         mus_e1m9, // Tim          e4m9
       ]
 
-      if (gameepisode < 4) mnum = mus_e1m1 + (gameepisode - 1) * 9 + gamemap - 1
-      else mnum = spmus[gamemap - 1]
+      if (gameepisode < 4) {
+        mnum = mus_e1m1 + (gameepisode - 1) * 9 + gamemap - 1
+      } else {
+        mnum = spmus[gamemap - 1]
+      }
     }
 
     // HACK FOR COMMERCIAL
@@ -33674,7 +36108,9 @@ var MAXSLIDEDOORS = 5;
              sfx_id, S_sfx[sfx_id].name);*/
 
     // check for bogus sound #
-    if (sfx_id < 1 || sfx_id > NUMSFX) I_Error("Bad sfx #: %d", sfx_id)
+    if (sfx_id < 1 || sfx_id > NUMSFX) {
+      I_Error("Bad sfx #: %d", sfx_id)
+    }
 
     sfx = S_sfx[sfx_id]
 
@@ -33682,11 +36118,15 @@ var MAXSLIDEDOORS = 5;
     if (sfx.link) {
       pitch = sfx.pitch
       priority = sfx.priority
-      volume += sfx.volume
+      volume = volume + sfx.volume
 
-      if (volume < 1) return
+      if (volume < 1) {
+        return
+      }
 
-      if (volume > snd_SfxVolume) volume = snd_SfxVolume
+      if (volume > snd_SfxVolume) {
+        volume = snd_SfxVolume
+      }
     } else {
       pitch = NORM_PITCH
       priority = NORM_PRIORITY
@@ -33712,22 +36152,30 @@ var MAXSLIDEDOORS = 5;
         sep = NORM_SEP
       }
 
-      if (!rc) return
+      if (!rc) {
+        return
+      }
     } else {
       sep = NORM_SEP
     }
 
     // hacks to vary the sfx pitches
     if (sfx_id >= sfx_sawup && sfx_id <= sfx_sawhit) {
-      pitch += 8 - (M_Random() & 15)
+      pitch = pitch + (8 - (M_Random() & 15))
 
-      if (pitch < 0) pitch = 0
-      else if (pitch > 255) pitch = 255
+      if (pitch < 0) {
+        pitch = 0
+      } else if (pitch > 255) {
+        pitch = 255
+      }
     } else if (sfx_id !== sfx_itemup && sfx_id !== sfx_tink) {
-      pitch += 16 - (M_Random() & 31)
+      pitch = pitch + (16 - (M_Random() & 31))
 
-      if (pitch < 0) pitch = 0
-      else if (pitch > 255) pitch = 255
+      if (pitch < 0) {
+        pitch = 0
+      } else if (pitch > 255) {
+        pitch = 255
+      }
     }
 
     // kill old sound
@@ -33736,7 +36184,9 @@ var MAXSLIDEDOORS = 5;
     // try to find a channel
     cnum = S_getChannel(origin, sfx)
 
-    if (cnum < 0) return
+    if (cnum < 0) {
+      return
+    }
 
     //
     // This is supposed to handle the loading/caching.
@@ -33745,7 +36195,9 @@ var MAXSLIDEDOORS = 5;
     //
 
     // get lumpnum if necessary
-    if (sfx.lumpnum < 0) sfx.lumpnum = I_GetSfxLumpNum(sfx)
+    if (sfx.lumpnum < 0) {
+      sfx.lumpnum = I_GetSfxLumpNum(sfx)
+    }
 
     // (#ifndef SNDSRV)
     // cache data if necessary
@@ -33762,7 +36214,11 @@ var MAXSLIDEDOORS = 5;
     }
 
     // increase the usefulness
-    if (sfx.usefulness++ < 0) sfx.usefulness = 1
+    if (sfx.usefulness < 0) {
+      sfx.usefulness = 1
+    } else {
+      sfx.usefulness = sfx.usefulness + 1
+    }
 
     // Assigns the handle to one of the channels in the
     //  mix/output buffer.
@@ -33863,7 +36319,7 @@ var MAXSLIDEDOORS = 5;
 
           if (sfx.link) {
             pitch = sfx.pitch
-            volume += sfx.volume
+            volume = volume + sfx.volume
             if (volume < 1) {
               S_StopChannel(cnum)
               continue
@@ -33886,7 +36342,9 @@ var MAXSLIDEDOORS = 5;
 
             if (!audible) {
               S_StopChannel(cnum)
-            } else I_UpdateSoundParams(c.handle, volume, sep, pitch)
+            } else {
+              I_UpdateSoundParams(c.handle, volume, sep, pitch)
+            }
           }
         } else {
           // if channel is allocated but sound has stopped,
@@ -33913,8 +36371,9 @@ var MAXSLIDEDOORS = 5;
   }
 
   function S_SetSfxVolume(volume) {
-    if (volume < 0 || volume > 127)
+    if (volume < 0 || volume > 127) {
       I_Error("Attempt to set sfx volume at %d", volume)
+    }
 
     snd_SfxVolume = volume
   }
@@ -33932,9 +36391,13 @@ var MAXSLIDEDOORS = 5;
 
     if (musicnum <= mus_None || musicnum >= NUMMUSIC) {
       I_Error("Bad music number %d", musicnum)
-    } else music = S_music[musicnum]
+    } else {
+      music = S_music[musicnum]
+    }
 
-    if (mus_playing === music) return
+    if (mus_playing === music) {
+      return
+    }
 
     // shutdown old music
     S_StopMusic()
@@ -33958,7 +36421,9 @@ var MAXSLIDEDOORS = 5;
 
   function S_StopMusic() {
     if (mus_playing) {
-      if (mus_paused) I_ResumeSong(mus_playing.handle)
+      if (mus_paused) {
+        I_ResumeSong(mus_playing.handle)
+      }
 
       I_StopSong(mus_playing.handle)
       I_UnRegisterSong(mus_playing.handle)
@@ -33990,7 +36455,7 @@ var MAXSLIDEDOORS = 5;
       }
 
       // degrade usefulness of sound data
-      c.sfxinfo.usefulness--
+      c.sfxinfo.usefulness = c.sfxinfo.usefulness - 1
 
       c.sfxinfo = null
     }
@@ -34027,8 +36492,11 @@ var MAXSLIDEDOORS = 5;
     angle = R_PointToAngle2(listener.x, listener.y, source.x, source.y) >>> 0
 
     // JS: angle_t is unsigned, ">>> 0" keeps the values in 0..0xffffffff.
-    if (angle > listener.angle >>> 0) angle = (angle - listener.angle) >>> 0
-    else angle = (angle + (0xffffffff - (listener.angle >>> 0))) >>> 0
+    if (angle > listener.angle >>> 0) {
+      angle = (angle - listener.angle) >>> 0
+    } else {
+      angle = (angle + (0xffffffff - (listener.angle >>> 0))) >>> 0
+    }
 
     angle = angle >>> ANGLETOFINESHIFT
 
@@ -34039,7 +36507,9 @@ var MAXSLIDEDOORS = 5;
     if (approx_dist < S_CLOSE_DIST) {
       params.vol = snd_SfxVolume
     } else if (gamemap === 8) {
-      if (approx_dist > S_CLIPPING_DIST) approx_dist = S_CLIPPING_DIST
+      if (approx_dist > S_CLIPPING_DIST) {
+        approx_dist = S_CLIPPING_DIST
+      }
 
       params.vol =
         15 +
@@ -34070,8 +36540,9 @@ var MAXSLIDEDOORS = 5;
 
     // Find an open channel
     for (cnum = 0; cnum < numChannels; cnum++) {
-      if (!s_channels[cnum].sfxinfo) break
-      else if (origin && s_channels[cnum].origin === origin) {
+      if (!s_channels[cnum].sfxinfo) {
+        break
+      } else if (origin && s_channels[cnum].origin === origin) {
         S_StopChannel(cnum)
         break
       }
@@ -34080,8 +36551,11 @@ var MAXSLIDEDOORS = 5;
     // None available
     if (cnum === numChannels) {
       // Look for lower priority
-      for (cnum = 0; cnum < numChannels; cnum++)
-        if (s_channels[cnum].sfxinfo.priority >= sfxinfo.priority) break
+      for (cnum = 0; cnum < numChannels; cnum++) {
+        if (s_channels[cnum].sfxinfo.priority >= sfxinfo.priority) {
+          break
+        }
+      }
 
       if (cnum === numChannels) {
         // FUCK!  No lower priority.  Sorry, Charlie.
@@ -34192,18 +36666,27 @@ var MAXSLIDEDOORS = 5;
 
     if (cht_firsttime) {
       cht_firsttime = false
-      for (i = 0; i < 256; i++) cheat_xlate_table[i] = SCRAMBLE(i)
+      for (i = 0; i < 256; i++) {
+        cheat_xlate_table[i] = SCRAMBLE(i)
+      }
     }
 
-    if (cht.p < 0) cht.p = 0 // initialize if first time
+    if (cht.p < 0) {
+      cht.p = 0
+    } // initialize if first time
 
     // JS: "key" is a C char; "& 0xff" is the (unsigned char) conversion.
-    if (seq[cht.p] === 0) seq[cht.p++] = key & 0xff
-    else if (cheat_xlate_table[key & 0xff] === seq[cht.p]) cht.p++
-    else cht.p = 0
+    if (seq[cht.p] === 0) {
+      seq[cht.p] = key & 0xff
+      cht.p = cht.p + 1
+    } else if (cheat_xlate_table[key & 0xff] === seq[cht.p]) {
+      cht.p = cht.p + 1
+    } else {
+      cht.p = 0
+    }
 
     if (seq[cht.p] === 1) {
-      cht.p++
+      cht.p = cht.p + 1
     } else if (seq[cht.p] === 0xff) {
       // end of sequence character
       cht.p = 0
@@ -34224,14 +36707,20 @@ var MAXSLIDEDOORS = 5;
     var buffer = ""
 
     p = 0
-    while (seq[p++] !== 1);
+    while (seq[p] !== 1) {
+      p = p + 1
+    }
+    p = p + 1
 
     do {
       c = seq[p]
       // JS: the C code copies c even when it is the 0 that ends
       // the string; a JS string just stops there.
-      if (c !== 0) buffer += String.fromCharCode(c)
-      seq[p++] = 0
+      if (c !== 0) {
+        buffer = buffer + String.fromCharCode(c)
+      }
+      seq[p] = 0
+      p = p + 1
     } while (c && seq[p] !== 0xff)
 
     return buffer
@@ -34259,10 +36748,12 @@ var MAXSLIDEDOORS = 5;
   // different from other modules.
   // JS: was "#define BG 1" and "#define FG 0" in hu_lib.h. st_lib.h defines
   // BG and FG too (with a different BG), so these get the "hu_" prefix.
+  // eslint-disable-next-line no-unused-vars
   var hu_BG = 1
   var hu_FG = 0
 
   // font stuff
+  // eslint-disable-next-line no-unused-vars
   var HU_CHARERASE = KEY_BACKSPACE
 
   var HU_MAXLINES = 4
@@ -34327,9 +36818,10 @@ var MAXSLIDEDOORS = 5;
   // m_menu.js. (String.prototype.toUpperCase would also change some
   // characters above 127, which the C version leaves alone.)
   function HUlib_toupper(c) {
-    if (c >= 97 && c <= 122)
+    if (c >= 97 && c <= 122) {
       // 'a'..'z'
       return c - 32
+    }
     return c
   }
 
@@ -34344,6 +36836,7 @@ var MAXSLIDEDOORS = 5;
   //
 
   // initializes heads-up widget library
+  // eslint-disable-next-line no-unused-vars
   function HUlib_init() {}
 
   //
@@ -34368,10 +36861,11 @@ var MAXSLIDEDOORS = 5;
   // returns success
   // JS: "ch" is a character code.
   function HUlib_addCharToTextLine(t, ch) {
-    if (t.len === HU_MAXLINELENGTH) return false
-    else {
-      t.l += String.fromCharCode(ch)
-      t.len++
+    if (t.len === HU_MAXLINELENGTH) {
+      return false
+    } else {
+      t.l = t.l + String.fromCharCode(ch)
+      t.len = t.len + 1
       t.needsupdate = 4
       return true
     }
@@ -34379,9 +36873,10 @@ var MAXSLIDEDOORS = 5;
 
   // returns success
   function HUlib_delCharFromTextLine(t) {
-    if (!t.len) return false
-    else {
-      t.len--
+    if (!t.len) {
+      return false
+    } else {
+      t.len = t.len - 1
       t.l = t.l.substring(0, t.len)
       t.needsupdate = 4
       return true
@@ -34406,12 +36901,16 @@ var MAXSLIDEDOORS = 5;
       ) {
         // '_'
         w = l.f[c - l.sc].width
-        if (x + w > SCREENWIDTH) break
+        if (x + w > SCREENWIDTH) {
+          break
+        }
         V_DrawPatchDirect(x, l.y, hu_FG, l.f[c - l.sc])
-        x += w
+        x = x + w
       } else {
-        x += 4
-        if (x >= SCREENWIDTH) break
+        x = x + 4
+        if (x >= SCREENWIDTH) {
+          break
+        }
       }
     }
 
@@ -34424,6 +36923,7 @@ var MAXSLIDEDOORS = 5;
 
   // JS: was "static boolean lastautomapactive = true" inside
   // HUlib_eraseTextLine in C. It is set but never read.
+  // eslint-disable-next-line no-unused-vars
   var lastautomapactive = true
 
   // erases text line
@@ -34442,7 +36942,7 @@ var MAXSLIDEDOORS = 5;
       for (
         y = l.y, yoffset = y * SCREENWIDTH;
         y < l.y + lh;
-        y++, yoffset += SCREENWIDTH
+        y = y + 1, yoffset = yoffset + SCREENWIDTH
       ) {
         if (y < viewwindowy || y >= viewwindowy + viewheight) {
           R_VideoErase(yoffset, SCREENWIDTH) // erase entire line
@@ -34455,7 +36955,9 @@ var MAXSLIDEDOORS = 5;
     }
 
     lastautomapactive = automapactive
-    if (l.needsupdate) l.needsupdate--
+    if (l.needsupdate) {
+      l.needsupdate = l.needsupdate - 1
+    }
   }
 
   //
@@ -34470,8 +36972,9 @@ var MAXSLIDEDOORS = 5;
     s.on = on
     s.laston = true
     s.cl = 0
-    for (i = 0; i < h; i++)
+    for (i = 0; i < h; i++) {
       HUlib_initTextLine(s.l[i], x, y - i * (font[0].height + 1), font, startchar)
+    }
   }
 
   // add a new line
@@ -34479,11 +36982,16 @@ var MAXSLIDEDOORS = 5;
     var i
 
     // add a clear line
-    if (++s.cl === s.h) s.cl = 0
+    s.cl = s.cl + 1
+    if (s.cl === s.h) {
+      s.cl = 0
+    }
     HUlib_clearTextLine(s.l[s.cl])
 
     // everything needs updating
-    for (i = 0; i < s.h; i++) s.l[i].needsupdate = 4
+    for (i = 0; i < s.h; i++) {
+      s.l[i].needsupdate = 4
+    }
   }
 
   // JS: "prefix" may be null (0 in C).
@@ -34492,12 +37000,14 @@ var MAXSLIDEDOORS = 5;
 
     HUlib_addLineToSText(s)
     if (prefix) {
-      for (i = 0; i < prefix.length; i++)
+      for (i = 0; i < prefix.length; i++) {
         HUlib_addCharToTextLine(s.l[s.cl], prefix.charCodeAt(i))
+      }
     }
 
-    for (i = 0; i < msg.length; i++)
+    for (i = 0; i < msg.length; i++) {
       HUlib_addCharToTextLine(s.l[s.cl], msg.charCodeAt(i))
+    }
   }
 
   // draws stext
@@ -34506,12 +37016,16 @@ var MAXSLIDEDOORS = 5;
     var idx
     var l
 
-    if (!s.on()) return // if not on, don't draw
+    if (!s.on()) {
+      return
+    } // if not on, don't draw
 
     // draw everything
     for (i = 0; i < s.h; i++) {
       idx = s.cl - i
-      if (idx < 0) idx += s.h // handle queue of lines
+      if (idx < 0) {
+        idx = idx + s.h
+      } // handle queue of lines
 
       l = s.l[idx]
 
@@ -34525,7 +37039,9 @@ var MAXSLIDEDOORS = 5;
     var i
 
     for (i = 0; i < s.h; i++) {
-      if (s.laston && !s.on()) s.l[i].needsupdate = 4
+      if (s.laston && !s.on()) {
+        s.l[i].needsupdate = 4
+      }
       HUlib_eraseTextLine(s.l[i])
     }
     s.laston = s.on()
@@ -34547,12 +37063,17 @@ var MAXSLIDEDOORS = 5;
 
   // enforces left margin
   function HUlib_delCharFromIText(it) {
-    if (it.l.len !== it.lm) HUlib_delCharFromTextLine(it.l)
+    if (it.l.len !== it.lm) {
+      HUlib_delCharFromTextLine(it.l)
+    }
   }
 
   // enforces left margin
+  // eslint-disable-next-line no-unused-vars
   function HUlib_eraseLineFromIText(it) {
-    while (it.lm !== it.l.len) HUlib_delCharFromTextLine(it.l)
+    while (it.lm !== it.l.len) {
+      HUlib_delCharFromTextLine(it.l)
+    }
   }
 
   // Resets left margin as well
@@ -34562,10 +37083,13 @@ var MAXSLIDEDOORS = 5;
   }
 
   // left of left-margin
+  // eslint-disable-next-line no-unused-vars
   function HUlib_addPrefixToIText(it, str) {
     var i
 
-    for (i = 0; i < str.length; i++) HUlib_addCharToTextLine(it.l, str.charCodeAt(i))
+    for (i = 0; i < str.length; i++) {
+      HUlib_addCharToTextLine(it.l, str.charCodeAt(i))
+    }
     it.lm = it.l.len
   }
 
@@ -34574,11 +37098,14 @@ var MAXSLIDEDOORS = 5;
   function HUlib_keyInIText(it, ch) {
     ch = uint8(ch) // JS: the C parameter is an "unsigned char"
 
-    if (ch >= 32 && ch <= 95)
+    if (ch >= 32 && ch <= 95) {
       // ' '..'_'
       HUlib_addCharToTextLine(it.l, ch)
-    else if (ch === KEY_BACKSPACE) HUlib_delCharFromIText(it)
-    else if (ch !== KEY_ENTER) return false // did not eat key
+    } else if (ch === KEY_BACKSPACE) {
+      HUlib_delCharFromIText(it)
+    } else if (ch !== KEY_ENTER) {
+      return false
+    } // did not eat key
 
     return true // ate the key
   }
@@ -34586,13 +37113,17 @@ var MAXSLIDEDOORS = 5;
   function HUlib_drawIText(it) {
     var l = it.l
 
-    if (!it.on()) return
+    if (!it.on()) {
+      return
+    }
     HUlib_drawTextLine(l, true) // draw the line w/ cursor
   }
 
   // erases all itext lines
   function HUlib_eraseIText(it) {
-    if (it.laston && !it.on()) it.l.needsupdate = 4
+    if (it.laston && !it.on()) {
+      it.l.needsupdate = 4
+    }
     HUlib_eraseTextLine(it.l)
     it.laston = it.on()
   }
@@ -34628,6 +37159,7 @@ var MAXSLIDEDOORS = 5;
   var HU_MSGREFRESH = KEY_ENTER
   var HU_MSGX = 0
   var HU_MSGY = 0
+  // eslint-disable-next-line no-unused-vars
   var HU_MSGWIDTH = 64 // in characters
   var HU_MSGHEIGHT = 1 // in lines
 
@@ -34646,15 +37178,20 @@ var MAXSLIDEDOORS = 5;
     // JS: mapnames2[] has the 32 maps of DOOM II. On MAP33 and above (a
     // WAD that has them) C reads past its end. As in DOS (see Chocolate
     // Doom), no name is shown.
-    if (gamemap > mapnames2.length) return ""
+    if (gamemap > mapnames2.length) {
+      return ""
+    }
     return mapnames2[gamemap - 1]
   }
+  // eslint-disable-next-line no-unused-vars
   function HU_TITLEP() {
     return mapnamesp[gamemap - 1]
   }
+  // eslint-disable-next-line no-unused-vars
   function HU_TITLET() {
     return mapnamest[gamemap - 1]
   }
+  // eslint-disable-next-line no-unused-vars
   var HU_TITLEHEIGHT = 1
   var HU_TITLEX = 0
   function HU_TITLEY() {
@@ -34666,7 +37203,9 @@ var MAXSLIDEDOORS = 5;
   function HU_INPUTY() {
     return HU_MSGY + HU_MSGHEIGHT * (hu_font[0].height + 1)
   }
+  // eslint-disable-next-line no-unused-vars
   var HU_INPUTWIDTH = 64
+  // eslint-disable-next-line no-unused-vars
   var HU_INPUTHEIGHT = 1
 
   var chat_macros = [
@@ -34684,6 +37223,7 @@ var MAXSLIDEDOORS = 5;
 
   var player_names = [HUSTR_PLRGREEN, HUSTR_PLRINDIGO, HUSTR_PLRBROWN, HUSTR_PLRRED]
 
+  // eslint-disable-next-line no-unused-vars
   var chat_char = 0 // remove later.
   // JS: was "static player_t* plr" in C (am_map.c has its own "plr")
   var hu_plr = null
@@ -34889,8 +37429,9 @@ var MAXSLIDEDOORS = 5;
     var codes = []
     var i
 
-    for (i = 0; i < list.length; i++)
+    for (i = 0; i < list.length; i++) {
       codes.push(typeof list[i] === "string" ? list[i].charCodeAt(0) : list[i])
+    }
     return codes
   }
 
@@ -35303,15 +37844,19 @@ var MAXSLIDEDOORS = 5;
 
     // JS: "french" is the Language_t constant (1), not "language == french",
     // so this test is always true, exactly like in the C source.
-    if (french) shiftxform = french_shiftxform
-    else shiftxform = english_shiftxform
+    if (french) {
+      shiftxform = french_shiftxform
+    } else {
+      shiftxform = english_shiftxform
+    }
 
     // load the heads-up font
     j = HU_FONTSTART
     for (i = 0; i < HU_FONTSIZE; i++) {
       // JS: "%.3d" in C; the sprintf of doomtype.js needs "%03d"
       // for the same result (STCFN033...STCFN095).
-      buffer = sprintf("STCFN%03d", j++)
+      buffer = sprintf("STCFN%03d", j)
+      j = j + 1
       hu_font[i] = W_CachePatchName(buffer, PU_STATIC)
     }
   }
@@ -35324,7 +37869,9 @@ var MAXSLIDEDOORS = 5;
     var i
     var s
 
-    if (headsupactive) HU_Stop()
+    if (headsupactive) {
+      HU_Stop()
+    }
 
     hu_plr = players[consoleplayer]
     message_on = false
@@ -35372,7 +37919,9 @@ var MAXSLIDEDOORS = 5;
         break
     }
 
-    for (i = 0; i < s.length; i++) HUlib_addCharToTextLine(w_title, s.charCodeAt(i))
+    for (i = 0; i < s.length; i++) {
+      HUlib_addCharToTextLine(w_title, s.charCodeAt(i))
+    }
 
     // create the chat widget
     HUlib_initIText(
@@ -35387,10 +37936,11 @@ var MAXSLIDEDOORS = 5;
     )
 
     // create the inputbuffer widgets
-    for (i = 0; i < MAXPLAYERS; i++)
+    for (i = 0; i < MAXPLAYERS; i++) {
       HUlib_initIText(w_inputbuffer[i], 0, 0, null, 0, function () {
         return always_off
       })
+    }
 
     headsupactive = true
   }
@@ -35398,7 +37948,9 @@ var MAXSLIDEDOORS = 5;
   function HU_Drawer() {
     HUlib_drawSText(w_message)
     HUlib_drawIText(w_chat)
-    if (automapactive) HUlib_drawTextLine(w_title, false)
+    if (automapactive) {
+      HUlib_drawTextLine(w_title, false)
+    }
   }
 
   function HU_Erase() {
@@ -35413,9 +37965,12 @@ var MAXSLIDEDOORS = 5;
     var c // JS: a (signed) "char" in C
 
     // tick down message counter if message is up
-    if (message_counter && !--message_counter) {
-      message_on = false
-      message_nottobefuckedwith = false
+    if (message_counter) {
+      message_counter = message_counter - 1
+      if (!message_counter) {
+        message_on = false
+        message_nottobefuckedwith = false
+      }
     }
 
     if (showMessages || message_dontfuckwithme) {
@@ -35436,15 +37991,19 @@ var MAXSLIDEDOORS = 5;
     // check for incoming chat characters
     if (netgame) {
       for (i = 0; i < MAXPLAYERS; i++) {
-        if (!playeringame[i]) continue
+        if (!playeringame[i]) {
+          continue
+        }
         // JS: C assigns "c = players[i].cmd.chatchar" inside the test
         if (i !== consoleplayer && players[i].cmd.chatchar) {
           c = int8(players[i].cmd.chatchar)
-          if (c <= HU_BROADCAST) chat_dest[i] = c
-          else {
-            if (c >= 97 && c <= 122)
+          if (c <= HU_BROADCAST) {
+            chat_dest[i] = c
+          } else {
+            if (c >= 97 && c <= 122) {
               // 'a'..'z'
               c = int8(shiftxform[c])
+            }
             rc = HUlib_keyInIText(w_inputbuffer[i], c)
             if (rc && c === KEY_ENTER) {
               if (
@@ -35460,8 +38019,11 @@ var MAXSLIDEDOORS = 5;
                 message_nottobefuckedwith = true
                 message_on = true
                 message_counter = HU_MSGTIMEOUT
-                if (gamemode === commercial) S_StartSound(null, sfx_radio)
-                else S_StartSound(null, sfx_tink)
+                if (gamemode === commercial) {
+                  S_StartSound(null, sfx_radio)
+                } else {
+                  S_StartSound(null, sfx_tink)
+                }
               }
               HUlib_resetIText(w_inputbuffer[i])
             }
@@ -35527,9 +38089,10 @@ var MAXSLIDEDOORS = 5;
 
     numplayers = 0
     for (i = 0; i < MAXPLAYERS; i++) {
-      if (playeringame[i])
+      if (playeringame[i]) {
         // JS: C adds the booleans
-        numplayers++
+        numplayers = numplayers + 1
+      }
     }
 
     if (ev.data1 === KEY_RSHIFT) {
@@ -35540,7 +38103,9 @@ var MAXSLIDEDOORS = 5;
       return false
     }
 
-    if (ev.type !== ev_keydown) return false
+    if (ev.type !== ev_keydown) {
+      return false
+    }
 
     if (!chat_on) {
       if (ev.data1 === HU_MSGREFRESH) {
@@ -35560,12 +38125,18 @@ var MAXSLIDEDOORS = 5;
               HU_queueChatChar(i + 1)
               break
             } else if (i === consoleplayer) {
-              num_nobrainers++
-              if (num_nobrainers < 3) hu_plr.message = HUSTR_TALKTOSELF1
-              else if (num_nobrainers < 6) hu_plr.message = HUSTR_TALKTOSELF2
-              else if (num_nobrainers < 9) hu_plr.message = HUSTR_TALKTOSELF3
-              else if (num_nobrainers < 32) hu_plr.message = HUSTR_TALKTOSELF4
-              else hu_plr.message = HUSTR_TALKTOSELF5
+              num_nobrainers = num_nobrainers + 1
+              if (num_nobrainers < 3) {
+                hu_plr.message = HUSTR_TALKTOSELF1
+              } else if (num_nobrainers < 6) {
+                hu_plr.message = HUSTR_TALKTOSELF2
+              } else if (num_nobrainers < 9) {
+                hu_plr.message = HUSTR_TALKTOSELF3
+              } else if (num_nobrainers < 32) {
+                hu_plr.message = HUSTR_TALKTOSELF4
+              } else {
+                hu_plr.message = HUSTR_TALKTOSELF5
+              }
             }
           }
         }
@@ -35575,7 +38146,9 @@ var MAXSLIDEDOORS = 5;
       // send a macro
       if (hu_altdown) {
         c = uint8(c - 48) // '0'
-        if (c > 9) return false
+        if (c > 9) {
+          return false
+        }
         // fprintf(stderr, "got here\n");
         macromessage = chat_macros[c]
 
@@ -35583,8 +38156,9 @@ var MAXSLIDEDOORS = 5;
         HU_queueChatChar(KEY_ENTER) // DEBUG!!!
 
         // send the macro message
-        for (i = 0; i < macromessage.length; i++)
+        for (i = 0; i < macromessage.length; i++) {
           HU_queueChatChar(macromessage.charCodeAt(i))
+        }
         HU_queueChatChar(KEY_ENTER)
 
         // leave chat mode and notify that it was sent
@@ -35597,13 +38171,17 @@ var MAXSLIDEDOORS = 5;
         eatkey = true
       } else {
         // JS: always true, see HU_Init
-        if (french) c = ForeignTranslation(c)
+        if (french) {
+          c = ForeignTranslation(c)
+        }
         if (hu_shiftdown || (c >= 97 && c <= 122)) {
           // 'a'..'z'
           // JS: shiftxform[] has 128 entries; for codes >= 128 the C
           // code reads past its end (undefined behaviour). They are
           // left unchanged here.
-          if (c < 128) c = shiftxform[c]
+          if (c < 128) {
+            c = shiftxform[c]
+          }
         }
         eatkey = HUlib_keyInIText(w_chat, c)
         if (eatkey) {
@@ -35619,7 +38197,9 @@ var MAXSLIDEDOORS = 5;
             hu_lastmessage = w_chat.l.l
             hu_plr.message = hu_lastmessage
           }
-        } else if (c === KEY_ESCAPE) chat_on = false
+        } else if (c === KEY_ESCAPE) {
+          chat_on = false
+        }
       }
     }
 
@@ -35793,8 +38373,11 @@ var MAXSLIDEDOORS = 5;
   function STlib_init() {
     // JS: the IWADs of DOOM 1.1 and earlier have no STTMINUS. Then no minus
     // sign is drawn (only negative frags have one).
-    if (W_CheckNumForName("STTMINUS") === -1) sttminus = null
-    else sttminus = W_CachePatchName("STTMINUS", PU_STATIC)
+    if (W_CheckNumForName("STTMINUS") === -1) {
+      sttminus = null
+    } else {
+      sttminus = W_CachePatchName("STTMINUS", PU_STATIC)
+    }
   }
 
   // ?
@@ -35814,6 +38397,7 @@ var MAXSLIDEDOORS = 5;
   //  based on differences from the old number.
   // Note: worth the trouble?
   //
+  // eslint-disable-next-line no-unused-vars
   function STlib_drawNum(n, refresh) {
     var numdigits = n.width
     var num = n.num()
@@ -35829,8 +38413,11 @@ var MAXSLIDEDOORS = 5;
     neg = num < 0
 
     if (neg) {
-      if (numdigits === 2 && num < -9) num = -9
-      else if (numdigits === 3 && num < -99) num = -99
+      if (numdigits === 2 && num < -9) {
+        num = -9
+      } else if (numdigits === 3 && num < -99) {
+        num = -99
+      }
 
       num = -num
     }
@@ -35838,32 +38425,43 @@ var MAXSLIDEDOORS = 5;
     // clear the area
     x = n.x - numdigits * w
 
-    if (n.y - ST_Y < 0) I_Error("drawNum: n->y - ST_Y < 0")
+    if (n.y - ST_Y < 0) {
+      I_Error("drawNum: n->y - ST_Y < 0")
+    }
 
     V_CopyRect(x, n.y - ST_Y, stlib_BG, w * numdigits, h, x, n.y, stlib_FG)
 
     // if non-number, do not draw it
-    if (num === 1994) return
+    if (num === 1994) {
+      return
+    }
 
     x = n.x
 
     // in the special case of 0, you draw 0
-    if (!num) V_DrawPatch(x - w, n.y, stlib_FG, n.p[0])
+    if (!num) {
+      V_DrawPatch(x - w, n.y, stlib_FG, n.p[0])
+    }
 
     // draw the new number
-    while (num && numdigits--) {
+    while (num && numdigits) {
+      numdigits = numdigits - 1
       x -= w
       V_DrawPatch(x, n.y, stlib_FG, n.p[num % 10])
       num = idiv(num, 10)
     }
 
     // draw a minus sign if necessary
-    if (neg && sttminus) V_DrawPatch(x - 8, n.y, stlib_FG, sttminus)
+    if (neg && sttminus) {
+      V_DrawPatch(x - 8, n.y, stlib_FG, sttminus)
+    }
   }
 
   //
   function STlib_updateNum(n, refresh) {
-    if (n.on()) STlib_drawNum(n, refresh)
+    if (n.on()) {
+      STlib_drawNum(n, refresh)
+    }
   }
 
   //
@@ -35874,7 +38472,9 @@ var MAXSLIDEDOORS = 5;
   }
 
   function STlib_updatePercent(per, refresh) {
-    if (refresh && per.n.on()) V_DrawPatch(per.n.x, per.n.y, stlib_FG, per.p)
+    if (refresh && per.n.on()) {
+      V_DrawPatch(per.n.x, per.n.y, stlib_FG, per.p)
+    }
 
     STlib_updateNum(per.n, refresh)
   }
@@ -35902,7 +38502,9 @@ var MAXSLIDEDOORS = 5;
         w = mi.p[mi.oldinum].width
         h = mi.p[mi.oldinum].height
 
-        if (y - ST_Y < 0) I_Error("updateMultIcon: y - ST_Y < 0")
+        if (y - ST_Y < 0) {
+          I_Error("updateMultIcon: y - ST_Y < 0")
+        }
 
         V_CopyRect(x, y - ST_Y, stlib_BG, w, h, x, y, stlib_FG)
       }
@@ -35933,10 +38535,15 @@ var MAXSLIDEDOORS = 5;
       w = bi.p.width
       h = bi.p.height
 
-      if (y - ST_Y < 0) I_Error("updateBinIcon: y - ST_Y < 0")
+      if (y - ST_Y < 0) {
+        I_Error("updateBinIcon: y - ST_Y < 0")
+      }
 
-      if (bi.val()) V_DrawPatch(bi.x, bi.y, stlib_FG, bi.p)
-      else V_CopyRect(x, y - ST_Y, stlib_BG, w, h, x, y, stlib_FG)
+      if (bi.val()) {
+        V_DrawPatch(bi.x, bi.y, stlib_FG, bi.p)
+      } else {
+        V_CopyRect(x, y - ST_Y, stlib_BG, w, h, x, y, stlib_FG)
+      }
 
       bi.oldval = bi.val()
     }
@@ -36001,7 +38608,9 @@ var MAXSLIDEDOORS = 5;
   // States for the chat code.
   // (st_chatstateenum_t)
   var StartChatState = 0
+  // eslint-disable-next-line no-unused-vars
   var WaitDestState = 1
+  // eslint-disable-next-line no-unused-vars
   var GetChatState = 2
 
   //=============================================================================
@@ -36025,16 +38634,20 @@ var MAXSLIDEDOORS = 5;
 
   // N/256*100% probability
   //  that the normal face state will change
+  // eslint-disable-next-line no-unused-vars
   var ST_FACEPROBABILITY = 96
 
   // For Responder
+  // eslint-disable-next-line no-unused-vars
   var ST_TOGGLECHAT = KEY_ENTER
 
   // Location of status bar
   var ST_X = 0
+  // eslint-disable-next-line no-unused-vars
   var ST_X2 = 104
 
   var ST_FX = 143
+  // eslint-disable-next-line no-unused-vars
   var ST_FY = 169
 
   // Should be set to patch width
@@ -36066,6 +38679,7 @@ var MAXSLIDEDOORS = 5;
   var ST_EVILGRINCOUNT = 2 * TICRATE
   var ST_STRAIGHTFACECOUNT = idiv(TICRATE, 2)
   var ST_TURNCOUNT = 1 * TICRATE
+  // eslint-disable-next-line no-unused-vars
   var ST_OUCHCOUNT = 1 * TICRATE
   var ST_RAMPAGEDELAY = 2 * TICRATE
 
@@ -36085,6 +38699,7 @@ var MAXSLIDEDOORS = 5;
   var ST_AMMOY = 171
 
   // HEALTH number pos.
+  // eslint-disable-next-line no-unused-vars
   var ST_HEALTHWIDTH = 3
   var ST_HEALTHX = 90
   var ST_HEALTHY = 171
@@ -36103,24 +38718,29 @@ var MAXSLIDEDOORS = 5;
   var ST_FRAGSWIDTH = 2
 
   // ARMOR number pos.
+  // eslint-disable-next-line no-unused-vars
   var ST_ARMORWIDTH = 3
   var ST_ARMORX = 221
   var ST_ARMORY = 171
 
   // Key icon positions.
   var ST_KEY0WIDTH = 8
+  // eslint-disable-next-line no-unused-vars
   var ST_KEY0HEIGHT = 5
   var ST_KEY0X = 239
   var ST_KEY0Y = 171
+  // eslint-disable-next-line no-unused-vars
   var ST_KEY1WIDTH = ST_KEY0WIDTH
   var ST_KEY1X = 239
   var ST_KEY1Y = 181
+  // eslint-disable-next-line no-unused-vars
   var ST_KEY2WIDTH = ST_KEY0WIDTH
   var ST_KEY2X = 239
   var ST_KEY2Y = 191
 
   // Ammunition counter.
   var ST_AMMO0WIDTH = 3
+  // eslint-disable-next-line no-unused-vars
   var ST_AMMO0HEIGHT = 6
   var ST_AMMO0X = 288
   var ST_AMMO0Y = 173
@@ -36137,6 +38757,7 @@ var MAXSLIDEDOORS = 5;
   // Indicate maximum ammunition.
   // Only needed because backpack exists.
   var ST_MAXAMMO0WIDTH = 3
+  // eslint-disable-next-line no-unused-vars
   var ST_MAXAMMO0HEIGHT = 5
   var ST_MAXAMMO0X = 314
   var ST_MAXAMMO0Y = 173
@@ -36151,54 +38772,78 @@ var MAXSLIDEDOORS = 5;
   var ST_MAXAMMO3Y = 185
 
   // pistol
+  // eslint-disable-next-line no-unused-vars
   var ST_WEAPON0X = 110
+  // eslint-disable-next-line no-unused-vars
   var ST_WEAPON0Y = 172
 
   // shotgun
+  // eslint-disable-next-line no-unused-vars
   var ST_WEAPON1X = 122
+  // eslint-disable-next-line no-unused-vars
   var ST_WEAPON1Y = 172
 
   // chain gun
+  // eslint-disable-next-line no-unused-vars
   var ST_WEAPON2X = 134
+  // eslint-disable-next-line no-unused-vars
   var ST_WEAPON2Y = 172
 
   // missile launcher
+  // eslint-disable-next-line no-unused-vars
   var ST_WEAPON3X = 110
+  // eslint-disable-next-line no-unused-vars
   var ST_WEAPON3Y = 181
 
   // plasma gun
+  // eslint-disable-next-line no-unused-vars
   var ST_WEAPON4X = 122
+  // eslint-disable-next-line no-unused-vars
   var ST_WEAPON4Y = 181
 
   // bfg
+  // eslint-disable-next-line no-unused-vars
   var ST_WEAPON5X = 134
+  // eslint-disable-next-line no-unused-vars
   var ST_WEAPON5Y = 181
 
   // WPNS title
+  // eslint-disable-next-line no-unused-vars
   var ST_WPNSX = 109
+  // eslint-disable-next-line no-unused-vars
   var ST_WPNSY = 191
 
   // DETH title
+  // eslint-disable-next-line no-unused-vars
   var ST_DETHX = 109
+  // eslint-disable-next-line no-unused-vars
   var ST_DETHY = 191
 
   //Incoming messages window location
   //UNUSED
-  // #define ST_MSGTEXTX	   (viewwindowx)
-  // #define ST_MSGTEXTY	   (viewwindowy+viewheight-18)
+  // #define ST_MSGTEXTX     (viewwindowx)
+  // #define ST_MSGTEXTY     (viewwindowy+viewheight-18)
+  // eslint-disable-next-line no-unused-vars
   var ST_MSGTEXTX = 0
+  // eslint-disable-next-line no-unused-vars
   var ST_MSGTEXTY = 0
   // Dimensions given in characters.
+  // eslint-disable-next-line no-unused-vars
   var ST_MSGWIDTH = 52
   // Or shall I say, in lines?
+  // eslint-disable-next-line no-unused-vars
   var ST_MSGHEIGHT = 1
 
+  // eslint-disable-next-line no-unused-vars
   var ST_OUTTEXTX = 0
+  // eslint-disable-next-line no-unused-vars
   var ST_OUTTEXTY = 6
 
   // Width, in characters again.
+  // eslint-disable-next-line no-unused-vars
   var ST_OUTWIDTH = 52
   // Height, in lines.
+  // eslint-disable-next-line no-unused-vars
   var ST_OUTHEIGHT = 1
 
   // JS: unused in C, and ST_CHATFONTWIDTH is not defined anywhere:
@@ -36207,7 +38852,9 @@ var MAXSLIDEDOORS = 5;
   // #define ST_MAPTITLEX \
   //     (SCREENWIDTH - ST_MAPWIDTH * ST_CHATFONTWIDTH)
 
+  // eslint-disable-next-line no-unused-vars
   var ST_MAPTITLEY = 0
+  // eslint-disable-next-line no-unused-vars
   var ST_MAPHEIGHT = 1
 
   // main player in game
@@ -36218,6 +38865,7 @@ var MAXSLIDEDOORS = 5;
   var st_firsttime = false
 
   // used to execute ST_Init() only once
+  // eslint-disable-next-line no-unused-vars
   var veryfirsttime = 1
 
   // lump number for PLAYPAL
@@ -36230,21 +38878,25 @@ var MAXSLIDEDOORS = 5;
   var st_msgcounter = 0
 
   // used when in chat
+  // eslint-disable-next-line no-unused-vars
   var st_chatstate = StartChatState
 
   // whether in automap or first-person
+  // eslint-disable-next-line no-unused-vars
   var st_gamestate = FirstPersonState
 
   // whether left-side main status bar is active
   var st_statusbaron = false
 
   // whether status bar chat is active
+  // eslint-disable-next-line no-unused-vars
   var st_chat = false
 
   // value of st_chat before message popped up
   var st_oldchat = false
 
   // whether chat window has the cursor on
+  // eslint-disable-next-line no-unused-vars
   var st_cursoron = false
 
   // !deathmatch
@@ -36495,7 +39147,9 @@ var MAXSLIDEDOORS = 5;
     if (st_statusbaron) {
       V_DrawPatch(ST_X, 0, stlib_BG, sbar)
 
-      if (netgame) V_DrawPatch(ST_FX, 0, stlib_BG, faceback)
+      if (netgame) {
+        V_DrawPatch(ST_FX, 0, stlib_BG, faceback)
+      }
 
       V_CopyRect(ST_X, 0, stlib_BG, ST_WIDTH, ST_HEIGHT, ST_X, ST_Y, stlib_FG)
     }
@@ -36521,7 +39175,7 @@ var MAXSLIDEDOORS = 5;
           break
 
         case AM_MSGEXITED:
-          //	fprintf(stderr, "AM exited\n");
+          //      fprintf(stderr, "AM exited\n");
           st_gamestate = FirstPersonState
           break
       }
@@ -36537,7 +39191,9 @@ var MAXSLIDEDOORS = 5;
         if (cht_CheckCheat(cheat_god, ev.data1)) {
           st_plyr.cheats ^= CF_GODMODE
           if (st_plyr.cheats & CF_GODMODE) {
-            if (st_plyr.mo) st_plyr.mo.health = 100
+            if (st_plyr.mo) {
+              st_plyr.mo.health = 100
+            }
 
             st_plyr.health = 100
             st_plyr.message = STSTR_DQDON
@@ -36550,9 +39206,13 @@ var MAXSLIDEDOORS = 5;
           st_plyr.armorpoints = 200
           st_plyr.armortype = 2
 
-          for (i = 0; i < NUMWEAPONS; i++) st_plyr.weaponowned[i] = true
+          for (i = 0; i < NUMWEAPONS; i++) {
+            st_plyr.weaponowned[i] = true
+          }
 
-          for (i = 0; i < NUMAMMO; i++) st_plyr.ammo[i] = st_plyr.maxammo[i]
+          for (i = 0; i < NUMAMMO; i++) {
+            st_plyr.ammo[i] = st_plyr.maxammo[i]
+          }
 
           st_plyr.message = STSTR_FAADDED
         }
@@ -36561,11 +39221,17 @@ var MAXSLIDEDOORS = 5;
           st_plyr.armorpoints = 200
           st_plyr.armortype = 2
 
-          for (i = 0; i < NUMWEAPONS; i++) st_plyr.weaponowned[i] = true
+          for (i = 0; i < NUMWEAPONS; i++) {
+            st_plyr.weaponowned[i] = true
+          }
 
-          for (i = 0; i < NUMAMMO; i++) st_plyr.ammo[i] = st_plyr.maxammo[i]
+          for (i = 0; i < NUMAMMO; i++) {
+            st_plyr.ammo[i] = st_plyr.maxammo[i]
+          }
 
-          for (i = 0; i < NUMCARDS; i++) st_plyr.cards[i] = true
+          for (i = 0; i < NUMCARDS; i++) {
+            st_plyr.cards[i] = true
+          }
 
           st_plyr.message = STSTR_KFAADDED
         }
@@ -36585,13 +39251,19 @@ var MAXSLIDEDOORS = 5;
           if (gamemode === commercial) {
             musnum = mus_runnin + (c0 - 48) * 10 + c1 - 48 - 1 // 48 = '0'
 
-            if ((c0 - 48) * 10 + c1 - 48 > 35) st_plyr.message = STSTR_NOMUS
-            else S_ChangeMusic(musnum, true)
+            if ((c0 - 48) * 10 + c1 - 48 > 35) {
+              st_plyr.message = STSTR_NOMUS
+            } else {
+              S_ChangeMusic(musnum, true)
+            }
           } else {
             musnum = mus_e1m1 + (c0 - 49) * 9 + (c1 - 49) // 49 = '1'
 
-            if ((c0 - 49) * 9 + c1 - 49 > 31) st_plyr.message = STSTR_NOMUS
-            else S_ChangeMusic(musnum, true)
+            if ((c0 - 49) * 9 + c1 - 49 > 31) {
+              st_plyr.message = STSTR_NOMUS
+            } else {
+              S_ChangeMusic(musnum, true)
+            }
           }
         }
         // Simplified, accepting both "noclip" and "idspispopd".
@@ -36602,15 +39274,22 @@ var MAXSLIDEDOORS = 5;
         ) {
           st_plyr.cheats ^= CF_NOCLIP
 
-          if (st_plyr.cheats & CF_NOCLIP) st_plyr.message = STSTR_NCON
-          else st_plyr.message = STSTR_NCOFF
+          if (st_plyr.cheats & CF_NOCLIP) {
+            st_plyr.message = STSTR_NCON
+          } else {
+            st_plyr.message = STSTR_NCOFF
+          }
         }
         // 'behold?' power-up cheats
         for (i = 0; i < 6; i++) {
           if (cht_CheckCheat(cheat_powerup[i], ev.data1)) {
-            if (!st_plyr.powers[i]) P_GivePower(st_plyr, i)
-            else if (i !== pw_strength) st_plyr.powers[i] = 1
-            else st_plyr.powers[i] = 0
+            if (!st_plyr.powers[i]) {
+              P_GivePower(st_plyr, i)
+            } else if (i !== pw_strength) {
+              st_plyr.powers[i] = 1
+            } else {
+              st_plyr.powers[i] = 0
+            }
 
             st_plyr.message = STSTR_BEHOLDX
           }
@@ -36660,18 +39339,30 @@ var MAXSLIDEDOORS = 5;
         // 0 there, so "epsd < 1" refused every map, and the test below
         // was "(epsd > 1) || (map > 34)". A map that the WAD does not
         // have stops the game when it is loaded, as in DOS.
-        if (gamemode !== commercial && epsd < 1) return false
+        if (gamemode !== commercial && epsd < 1) {
+          return false
+        }
 
-        if (map < 1) return false
+        if (map < 1) {
+          return false
+        }
 
         // Ohmygod - this is not going to work.
-        if (gamemode === retail && (epsd > 4 || map > 9)) return false
+        if (gamemode === retail && (epsd > 4 || map > 9)) {
+          return false
+        }
 
-        if (gamemode === registered && (epsd > 3 || map > 9)) return false
+        if (gamemode === registered && (epsd > 3 || map > 9)) {
+          return false
+        }
 
-        if (gamemode === shareware && (epsd > 1 || map > 9)) return false
+        if (gamemode === shareware && (epsd > 1 || map > 9)) {
+          return false
+        }
 
-        if (gamemode === commercial && map > 40) return false
+        if (gamemode === commercial && map > 40) {
+          return false
+        }
 
         // So be it.
         st_plyr.message = STSTR_CLEV
@@ -36781,13 +39472,13 @@ var MAXSLIDEDOORS = 5;
 
           if (diffang < ANG45) {
             // head-on
-            st_faceindex += ST_RAMPAGEOFFSET
+            st_faceindex = st_faceindex + ST_RAMPAGEOFFSET
           } else if (i) {
             // turn face right
-            st_faceindex += ST_TURNOFFSET
+            st_faceindex = st_faceindex + ST_TURNOFFSET
           } else {
             // turn face left
-            st_faceindex += ST_TURNOFFSET + 1
+            st_faceindex = st_faceindex + (ST_TURNOFFSET + 1)
           }
         }
       }
@@ -36813,11 +39504,14 @@ var MAXSLIDEDOORS = 5;
       if (st_plyr.attackdown) {
         if (st_lastattackdown === -1) {
           st_lastattackdown = ST_RAMPAGEDELAY
-        } else if (!--st_lastattackdown) {
-          st_priority = 5
-          st_faceindex = ST_calcPainOffset() + ST_RAMPAGEOFFSET
-          st_facecount = 1
-          st_lastattackdown = 1
+        } else {
+          st_lastattackdown = st_lastattackdown - 1
+          if (!st_lastattackdown) {
+            st_priority = 5
+            st_faceindex = ST_calcPainOffset() + ST_RAMPAGEOFFSET
+            st_facecount = 1
+            st_lastattackdown = 1
+          }
         }
       } else {
         st_lastattackdown = -1
@@ -36841,7 +39535,7 @@ var MAXSLIDEDOORS = 5;
       st_priority = 0
     }
 
-    st_facecount--
+    st_facecount = st_facecount - 1
   }
 
   // JS: was "static int largeammo = 1994" in ST_updateWidgets() in C.
@@ -36886,7 +39580,9 @@ var MAXSLIDEDOORS = 5;
     for (i = 0; i < 3; i++) {
       keyboxes[i] = st_plyr.cards[i] ? i : -1
 
-      if (st_plyr.cards[i + 3]) keyboxes[i] = i + 3
+      if (st_plyr.cards[i + 3]) {
+        keyboxes[i] = i + 3
+      }
     }
 
     // refresh everything if this is him coming back to life
@@ -36903,13 +39599,18 @@ var MAXSLIDEDOORS = 5;
     st_fragscount = 0
 
     for (i = 0; i < MAXPLAYERS; i++) {
-      if (i !== consoleplayer) st_fragscount += st_plyr.frags[i]
-      else st_fragscount -= st_plyr.frags[i]
+      if (i !== consoleplayer) {
+        st_fragscount = st_fragscount + st_plyr.frags[i]
+      } else {
+        st_fragscount -= st_plyr.frags[i]
+      }
     }
 
     // get rid of chat window if up because of message
     st_msgcounter = (st_msgcounter - 1) | 0
-    if (!st_msgcounter) st_chat = st_oldchat
+    if (!st_msgcounter) {
+      st_chat = st_oldchat
+    }
   }
 
   function ST_Ticker() {
@@ -36933,27 +39634,35 @@ var MAXSLIDEDOORS = 5;
       // slowly fade the berzerk out
       bzc = 12 - (st_plyr.powers[pw_strength] >> 6)
 
-      if (bzc > cnt) cnt = bzc
+      if (bzc > cnt) {
+        cnt = bzc
+      }
     }
 
     if (cnt) {
       palette = (cnt + 7) >> 3
 
-      if (palette >= NUMREDPALS) palette = NUMREDPALS - 1
+      if (palette >= NUMREDPALS) {
+        palette = NUMREDPALS - 1
+      }
 
-      palette += STARTREDPALS
+      palette = palette + STARTREDPALS
     } else if (st_plyr.bonuscount) {
       palette = (st_plyr.bonuscount + 7) >> 3
 
-      if (palette >= NUMBONUSPALS) palette = NUMBONUSPALS - 1
+      if (palette >= NUMBONUSPALS) {
+        palette = NUMBONUSPALS - 1
+      }
 
-      palette += STARTBONUSPALS
+      palette = palette + STARTBONUSPALS
     } else if (
       st_plyr.powers[pw_ironfeet] > 4 * 32 ||
       st_plyr.powers[pw_ironfeet] & 8
-    )
+    ) {
       palette = RADIATIONPAL
-    else palette = 0
+    } else {
+      palette = 0
+    }
 
     if (palette !== st_palette) {
       st_palette = palette
@@ -36987,11 +39696,15 @@ var MAXSLIDEDOORS = 5;
 
     STlib_updateBinIcon(w_armsbg, refresh)
 
-    for (i = 0; i < 6; i++) STlib_updateMultIcon(w_arms[i], refresh)
+    for (i = 0; i < 6; i++) {
+      STlib_updateMultIcon(w_arms[i], refresh)
+    }
 
     STlib_updateMultIcon(w_faces, refresh)
 
-    for (i = 0; i < 3; i++) STlib_updateMultIcon(w_keyboxes[i], refresh)
+    for (i = 0; i < 3; i++) {
+      STlib_updateMultIcon(w_keyboxes[i], refresh)
+    }
 
     STlib_updateNum(w_frags, refresh)
   }
@@ -37019,9 +39732,13 @@ var MAXSLIDEDOORS = 5;
     ST_doPaletteStuff()
 
     // If just after ST_Start(), refresh all
-    if (st_firsttime) ST_doRefresh()
+    if (st_firsttime) {
+      ST_doRefresh()
+    }
     // Otherwise, update as little as possible
-    else ST_diffDraw()
+    else {
+      ST_diffDraw()
+    }
   }
 
   function ST_loadGraphics() {
@@ -37076,33 +39793,43 @@ var MAXSLIDEDOORS = 5;
       W_CheckNumForName("STBAR") === -1 &&
       W_CheckNumForName("STMBARL") !== -1 &&
       W_CheckNumForName("STMBARR") !== -1
-    )
+    ) {
       sbar = ST_JoinPatches(
         W_CachePatchName("STMBARL", PU_STATIC),
         W_CachePatchName("STMBARR", PU_STATIC)
       )
-    else sbar = W_CachePatchName("STBAR", PU_STATIC)
+    } else {
+      sbar = W_CachePatchName("STBAR", PU_STATIC)
+    }
 
     // face states
     facenum = 0
     for (i = 0; i < ST_NUMPAINFACES; i++) {
       for (j = 0; j < ST_NUMSTRAIGHTFACES; j++) {
         namebuf = sprintf("STFST%d%d", i, j)
-        faces[facenum++] = W_CachePatchName(namebuf, PU_STATIC)
+        faces[facenum] = W_CachePatchName(namebuf, PU_STATIC)
+        facenum = facenum + 1
       }
       namebuf = sprintf("STFTR%d0", i) // turn right
-      faces[facenum++] = W_CachePatchName(namebuf, PU_STATIC)
+      faces[facenum] = W_CachePatchName(namebuf, PU_STATIC)
+      facenum = facenum + 1
       namebuf = sprintf("STFTL%d0", i) // turn left
-      faces[facenum++] = W_CachePatchName(namebuf, PU_STATIC)
+      faces[facenum] = W_CachePatchName(namebuf, PU_STATIC)
+      facenum = facenum + 1
       namebuf = sprintf("STFOUCH%d", i) // ouch!
-      faces[facenum++] = W_CachePatchName(namebuf, PU_STATIC)
+      faces[facenum] = W_CachePatchName(namebuf, PU_STATIC)
+      facenum = facenum + 1
       namebuf = sprintf("STFEVL%d", i) // evil grin ;)
-      faces[facenum++] = W_CachePatchName(namebuf, PU_STATIC)
+      faces[facenum] = W_CachePatchName(namebuf, PU_STATIC)
+      facenum = facenum + 1
       namebuf = sprintf("STFKILL%d", i) // pissed off
-      faces[facenum++] = W_CachePatchName(namebuf, PU_STATIC)
+      faces[facenum] = W_CachePatchName(namebuf, PU_STATIC)
+      facenum = facenum + 1
     }
-    faces[facenum++] = W_CachePatchName("STFGOD0", PU_STATIC)
-    faces[facenum++] = W_CachePatchName("STFDEAD0", PU_STATIC)
+    faces[facenum] = W_CachePatchName("STFGOD0", PU_STATIC)
+    facenum = facenum + 1
+    faces[facenum] = W_CachePatchName("STFDEAD0", PU_STATIC)
+    facenum = facenum + 1
   }
 
   //
@@ -37124,8 +39851,11 @@ var MAXSLIDEDOORS = 5;
     // leftoffset and topoffset: 0
 
     for (i = 0; i < width; i++) {
-      if (i < left.width) ofs = head + left.columnofs[i]
-      else ofs = head + left.data.length + right.columnofs[i - left.width]
+      if (i < left.width) {
+        ofs = head + left.columnofs[i]
+      } else {
+        ofs = head + left.data.length + right.columnofs[i - left.width]
+      }
       data[8 + i * 4] = ofs & 0xff
       data[9 + i * 4] = (ofs >> 8) & 0xff
       data[10 + i * 4] = (ofs >> 16) & 0xff
@@ -37149,6 +39879,7 @@ var MAXSLIDEDOORS = 5;
     //   of stminus yet. Dude.
   }
 
+  // eslint-disable-next-line no-unused-vars
   function ST_unloadData() {
     ST_unloadGraphics()
   }
@@ -37172,9 +39903,13 @@ var MAXSLIDEDOORS = 5;
 
     st_oldhealth = -1
 
-    for (i = 0; i < NUMWEAPONS; i++) oldweaponsowned[i] = st_plyr.weaponowned[i]
+    for (i = 0; i < NUMWEAPONS; i++) {
+      oldweaponsowned[i] = st_plyr.weaponowned[i]
+    }
 
-    for (i = 0; i < 3; i++) keyboxes[i] = -1
+    for (i = 0; i < 3; i++) {
+      keyboxes[i] = -1
+    }
 
     STlib_init()
   }
@@ -37457,7 +40192,9 @@ var MAXSLIDEDOORS = 5;
   var st_stopped = true
 
   function ST_Start() {
-    if (!st_stopped) ST_Stop()
+    if (!st_stopped) {
+      ST_Stop()
+    }
 
     ST_initData()
     ST_createWidgets()
@@ -37465,7 +40202,9 @@ var MAXSLIDEDOORS = 5;
   }
 
   function ST_Stop() {
-    if (st_stopped) return
+    if (st_stopped) {
+      return
+    }
 
     // JS: palette 0, the first 768 bytes of PLAYPAL.
     I_SetPalette(W_CacheLumpNum(lu_palette, PU_CACHE).subarray(0, 768))
@@ -37540,15 +40279,16 @@ var MAXSLIDEDOORS = 5;
   // This is supposedly ignored for commercial
   //  release (aka DOOM II), which had 34 maps
   //  in one episode. So there.
+  // eslint-disable-next-line no-unused-vars
   var NUMEPISODES = 4
   var NUMMAPS = 9
 
   // in tics
-  //U #define PAUSELEN		(TICRATE*2)
-  //U #define SCORESTEP		100
-  //U #define ANIMPERIOD		32
+  //U #define PAUSELEN            (TICRATE*2)
+  //U #define SCORESTEP           100
+  //U #define ANIMPERIOD          32
   // pixel distance from "(YOU)" to "PLAYER N"
-  //U #define STARDIST		10
+  //U #define STARDIST            10
   //U #define WK 1
 
   // GLOBAL LOCATIONS
@@ -37749,18 +40489,24 @@ var MAXSLIDEDOORS = 5;
   var wi_FB = 0
 
   // States for single-player
+  // eslint-disable-next-line no-unused-vars
   var SP_KILLS = 0
+  // eslint-disable-next-line no-unused-vars
   var SP_ITEMS = 2
+  // eslint-disable-next-line no-unused-vars
   var SP_SECRET = 4
+  // eslint-disable-next-line no-unused-vars
   var SP_FRAGS = 6
+  // eslint-disable-next-line no-unused-vars
   var SP_TIME = 8
   // #define SP_PAR ST_TIME   (JS: unused, and ST_TIME is not defined anywhere)
 
+  // eslint-disable-next-line no-unused-vars
   var SP_PAUSE = 1
 
   // in seconds
   var SHOWNEXTLOCDELAY = 4
-  //#define SHOWLASTLOCDELAY	SHOWNEXTLOCDELAY
+  //#define SHOWLASTLOCDELAY      SHOWNEXTLOCDELAY
 
   // used to accelerate or skip a stage
   var acceleratestage = 0
@@ -37786,6 +40532,7 @@ var MAXSLIDEDOORS = 5;
   var bcnt = 0
 
   // signals to refresh everything for one frame
+  // eslint-disable-next-line no-unused-vars
   var firstrefresh = 0
 
   var cnt_kills = [0, 0, 0, 0] // [MAXPLAYERS]
@@ -37799,7 +40546,7 @@ var MAXSLIDEDOORS = 5;
   var NUMCMAPS = 0
 
   //
-  //	GRAPHICS
+  //      GRAPHICS
   //
   // JS: the patches below were "static patch_t* NAME" in C; the ones with
   // a generic NAME got the "wi_" prefix.
@@ -37881,6 +40628,7 @@ var MAXSLIDEDOORS = 5;
 
   // The ticker is used to detect keys
   //  because of timing issues in netgames.
+  // eslint-disable-next-line no-unused-vars
   function WI_Responder(ev) {
     return false
   }
@@ -37902,7 +40650,7 @@ var MAXSLIDEDOORS = 5;
       )
 
       // draw "Finished!"
-      y += idiv(5 * lnames[wbs.last].height, 4)
+      y = y + idiv(5 * lnames[wbs.last].height, 4)
     }
 
     V_DrawPatch(idiv(SCREENWIDTH - wi_finished.width, 2), y, wi_FB, wi_finished)
@@ -37918,7 +40666,7 @@ var MAXSLIDEDOORS = 5;
     // draw level
     // JS: before MAP34 and above, only "Entering" (see WI_drawLF).
     if (wbs.next < lnames.length) {
-      y += idiv(5 * lnames[wbs.next].height, 4)
+      y = y + idiv(5 * lnames[wbs.next].height, 4)
 
       V_DrawPatch(
         idiv(SCREENWIDTH - lnames[wbs.next].width, 2),
@@ -37948,10 +40696,12 @@ var MAXSLIDEDOORS = 5;
       if (left >= 0 && right < SCREENWIDTH && top >= 0 && bottom < SCREENHEIGHT) {
         fits = true
       } else {
-        i++
+        i = i + 1
         // JS: the splat is passed as "&splat", a single patch, and the
         // C code then reads the memory after it. Stop here instead.
-        if (i < 2 && !c[i]) break
+        if (i < 2 && !c[i]) {
+          break
+        }
       }
     } while (!fits && i !== 2)
 
@@ -37967,9 +40717,13 @@ var MAXSLIDEDOORS = 5;
     var i
     var a
 
-    if (gamemode === commercial) return
+    if (gamemode === commercial) {
+      return
+    }
 
-    if (wbs.epsd > 2) return
+    if (wbs.epsd > 2) {
+      return
+    }
 
     for (i = 0; i < NUMANIMS[wbs.epsd]; i++) {
       a = wi_anims[wbs.epsd][i]
@@ -37978,10 +40732,13 @@ var MAXSLIDEDOORS = 5;
       a.ctr = -1
 
       // specify the next time to draw it
-      if (a.type === ANIM_ALWAYS) a.nexttic = bcnt + 1 + (M_Random() % a.period)
-      else if (a.type === ANIM_RANDOM)
+      if (a.type === ANIM_ALWAYS) {
+        a.nexttic = bcnt + 1 + (M_Random() % a.period)
+      } else if (a.type === ANIM_RANDOM) {
         a.nexttic = bcnt + 1 + a.data2 + (M_Random() % a.data1)
-      else if (a.type === ANIM_LEVEL) a.nexttic = bcnt + 1
+      } else if (a.type === ANIM_LEVEL) {
+        a.nexttic = bcnt + 1
+      }
     }
   }
 
@@ -37989,9 +40746,13 @@ var MAXSLIDEDOORS = 5;
     var i
     var a
 
-    if (gamemode === commercial) return
+    if (gamemode === commercial) {
+      return
+    }
 
-    if (wbs.epsd > 2) return
+    if (wbs.epsd > 2) {
+      return
+    }
 
     for (i = 0; i < NUMANIMS[wbs.epsd]; i++) {
       a = wi_anims[wbs.epsd][i]
@@ -37999,12 +40760,15 @@ var MAXSLIDEDOORS = 5;
       if (bcnt === a.nexttic) {
         switch (a.type) {
           case ANIM_ALWAYS:
-            if (++a.ctr >= a.nanims) a.ctr = 0
+            a.ctr = a.ctr + 1
+            if (a.ctr >= a.nanims) {
+              a.ctr = 0
+            }
             a.nexttic = bcnt + a.period
             break
 
           case ANIM_RANDOM:
-            a.ctr++
+            a.ctr = a.ctr + 1
             if (a.ctr === a.nanims) {
               a.ctr = -1
               a.nexttic = bcnt + a.data2 + (M_Random() % a.data1)
@@ -38016,8 +40780,10 @@ var MAXSLIDEDOORS = 5;
           case ANIM_LEVEL:
             // gawd-awful hack for level anims
             if (!(wi_state === StatCount && i === 7) && wbs.next === a.data1) {
-              a.ctr++
-              if (a.ctr === a.nanims) a.ctr--
+              a.ctr = a.ctr + 1
+              if (a.ctr === a.nanims) {
+                a.ctr = a.ctr - 1
+              }
               a.nexttic = bcnt + a.period
             }
             break
@@ -38034,14 +40800,20 @@ var MAXSLIDEDOORS = 5;
     // so the intermission animations were never drawn on Linux. The DOS
     // versions test "gamemode == commercial", which is what is done here.
     // (Only the picture is affected, not the game.)
-    if (gamemode === commercial) return
+    if (gamemode === commercial) {
+      return
+    }
 
-    if (wbs.epsd > 2) return
+    if (wbs.epsd > 2) {
+      return
+    }
 
     for (i = 0; i < NUMANIMS[wbs.epsd]; i++) {
       a = wi_anims[wbs.epsd][i]
 
-      if (a.ctr >= 0) V_DrawPatch(a.loc.x, a.loc.y, wi_FB, a.p[a.ctr])
+      if (a.ctr >= 0) {
+        V_DrawPatch(a.loc.x, a.loc.y, wi_FB, a.p[a.ctr])
+      }
     }
   }
 
@@ -38068,19 +40840,24 @@ var MAXSLIDEDOORS = 5;
 
         while (temp) {
           temp = idiv(temp, 10)
-          digits++
+          digits = digits + 1
         }
       }
     }
 
     neg = n < 0
-    if (neg) n = -n
+    if (neg) {
+      n = -n
+    }
 
     // if non-number, do not draw it
-    if (n === 1994) return 0
+    if (n === 1994) {
+      return 0
+    }
 
     // draw the new number
-    while (digits--) {
+    while (digits) {
+      digits = digits - 1
       x -= fontwidth
       V_DrawPatch(x, y, wi_FB, wi_num[n % 10])
       n = idiv(n, 10)
@@ -38089,16 +40866,19 @@ var MAXSLIDEDOORS = 5;
     // draw a minus sign if necessary
     if (neg) {
       x -= 8
-      if (wiminus)
+      if (wiminus) {
         // JS: see WI_loadData
         V_DrawPatch(x, y, wi_FB, wiminus)
+      }
     }
 
     return x
   }
 
   function WI_drawPercent(x, y, p) {
-    if (p < 0) return
+    if (p < 0) {
+      return
+    }
 
     V_DrawPatch(x, y, wi_FB, wi_percent)
     WI_drawNum(x, y, p, -1)
@@ -38112,7 +40892,9 @@ var MAXSLIDEDOORS = 5;
     var div
     var n
 
-    if (t < 0) return
+    if (t < 0) {
+      return
+    }
 
     if (t <= 61 * 59) {
       div = 1
@@ -38123,7 +40905,9 @@ var MAXSLIDEDOORS = 5;
         div *= 60
 
         // draw
-        if (div === 60 || idiv(t, div)) V_DrawPatch(x, y, wi_FB, wi_colon)
+        if (div === 60 || idiv(t, div)) {
+          V_DrawPatch(x, y, wi_FB, wi_colon)
+        }
       } while (idiv(t, div))
     } else {
       // "sucks"
@@ -38144,7 +40928,8 @@ var MAXSLIDEDOORS = 5;
   function WI_updateNoState() {
     WI_updateAnimatedBack()
 
-    if (!--wi_cnt) {
+    wi_cnt = wi_cnt - 1
+    if (!wi_cnt) {
       WI_End()
       G_WorldDone()
     }
@@ -38163,8 +40948,12 @@ var MAXSLIDEDOORS = 5;
   function WI_updateShowNextLoc() {
     WI_updateAnimatedBack()
 
-    if (!--wi_cnt || acceleratestage) WI_initNoState()
-    else snl_pointeron = (wi_cnt & 31) < 20
+    wi_cnt = wi_cnt - 1
+    if (!wi_cnt || acceleratestage) {
+      WI_initNoState()
+    } else {
+      snl_pointeron = (wi_cnt & 31) < 20
+    }
   }
 
   function WI_drawShowNextLoc() {
@@ -38186,17 +40975,25 @@ var MAXSLIDEDOORS = 5;
 
       // draw a splat on taken cities.
       // JS: "&splat" in C, a one element array here.
-      for (i = 0; i <= last; i++) WI_drawOnLnode(i, [wi_splat])
+      for (i = 0; i <= last; i++) {
+        WI_drawOnLnode(i, [wi_splat])
+      }
 
       // splat the secret level?
-      if (wbs.didsecret) WI_drawOnLnode(8, [wi_splat])
+      if (wbs.didsecret) {
+        WI_drawOnLnode(8, [wi_splat])
+      }
 
       // draw flashing ptr
-      if (snl_pointeron) WI_drawOnLnode(wbs.next, wi_yah)
+      if (snl_pointeron) {
+        WI_drawOnLnode(wbs.next, wi_yah)
+      }
     }
 
     // draws which level you are entering..
-    if (gamemode !== commercial || wbs.next !== 30) WI_drawEL()
+    if (gamemode !== commercial || wbs.next !== 30) {
+      WI_drawEL()
+    }
   }
 
   function WI_drawNoState() {
@@ -38210,14 +41007,14 @@ var MAXSLIDEDOORS = 5;
 
     for (i = 0; i < MAXPLAYERS; i++) {
       if (playeringame[i] && i !== playernum) {
-        frags += plrs[playernum].frags[i]
+        frags = frags + plrs[playernum].frags[i]
       }
     }
 
     // JDC hack - negative frags.
     frags -= plrs[playernum].frags[playernum]
     // UNUSED if (frags < 0)
-    // 	frags = 0;
+    //  frags = 0;
 
     return frags
   }
@@ -38240,7 +41037,11 @@ var MAXSLIDEDOORS = 5;
 
     for (i = 0; i < MAXPLAYERS; i++) {
       if (playeringame[i]) {
-        for (j = 0; j < MAXPLAYERS; j++) if (playeringame[j]) dm_frags[i][j] = 0
+        for (j = 0; j < MAXPLAYERS; j++) {
+          if (playeringame[j]) {
+            dm_frags[i][j] = 0
+          }
+        }
 
         dm_totals[i] = 0
       }
@@ -38262,8 +41063,11 @@ var MAXSLIDEDOORS = 5;
 
       for (i = 0; i < MAXPLAYERS; i++) {
         if (playeringame[i]) {
-          for (j = 0; j < MAXPLAYERS; j++)
-            if (playeringame[j]) dm_frags[i][j] = plrs[i].frags[j]
+          for (j = 0; j < MAXPLAYERS; j++) {
+            if (playeringame[j]) {
+              dm_frags[i][j] = plrs[i].frags[j]
+            }
+          }
 
           dm_totals[i] = WI_fragSum(i)
         }
@@ -38274,7 +41078,9 @@ var MAXSLIDEDOORS = 5;
     }
 
     if (dm_state === 2) {
-      if (!(bcnt & 3)) S_StartSound(null, sfx_pistol)
+      if (!(bcnt & 3)) {
+        S_StartSound(null, sfx_pistol)
+      }
 
       stillticking = false
 
@@ -38282,37 +41088,52 @@ var MAXSLIDEDOORS = 5;
         if (playeringame[i]) {
           for (j = 0; j < MAXPLAYERS; j++) {
             if (playeringame[j] && dm_frags[i][j] !== plrs[i].frags[j]) {
-              if (plrs[i].frags[j] < 0) dm_frags[i][j]--
-              else dm_frags[i][j]++
+              if (plrs[i].frags[j] < 0) {
+                dm_frags[i][j] = dm_frags[i][j] - 1
+              } else {
+                dm_frags[i][j] = dm_frags[i][j] + 1
+              }
 
-              if (dm_frags[i][j] > 99) dm_frags[i][j] = 99
+              if (dm_frags[i][j] > 99) {
+                dm_frags[i][j] = 99
+              }
 
-              if (dm_frags[i][j] < -99) dm_frags[i][j] = -99
+              if (dm_frags[i][j] < -99) {
+                dm_frags[i][j] = -99
+              }
 
               stillticking = true
             }
           }
           dm_totals[i] = WI_fragSum(i)
 
-          if (dm_totals[i] > 99) dm_totals[i] = 99
+          if (dm_totals[i] > 99) {
+            dm_totals[i] = 99
+          }
 
-          if (dm_totals[i] < -99) dm_totals[i] = -99
+          if (dm_totals[i] < -99) {
+            dm_totals[i] = -99
+          }
         }
       }
       if (!stillticking) {
         S_StartSound(null, sfx_barexp)
-        dm_state++
+        dm_state = dm_state + 1
       }
     } else if (dm_state === 4) {
       if (acceleratestage) {
         S_StartSound(null, sfx_slop)
 
-        if (gamemode === commercial) WI_initNoState()
-        else WI_initShowNextLoc()
+        if (gamemode === commercial) {
+          WI_initNoState()
+        } else {
+          WI_initShowNextLoc()
+        }
       }
     } else if (dm_state & 1) {
-      if (!--cnt_pause) {
-        dm_state++
+      cnt_pause = cnt_pause - 1
+      if (!cnt_pause) {
+        dm_state = dm_state + 1
         cnt_pause = TICRATE
       }
     }
@@ -38325,6 +41146,7 @@ var MAXSLIDEDOORS = 5;
     var y
     var w
 
+    // eslint-disable-next-line no-unused-vars
     var lh // line height
 
     lh = WI_SPACINGY
@@ -38377,8 +41199,8 @@ var MAXSLIDEDOORS = 5;
         // V_DrawPatch(DM_MATRIXX-SHORT(bp[i]->width)/2,
         //   y, FB, bp[i]);
       }
-      x += DM_SPACINGX
-      y += WI_SPACINGY
+      x = x + DM_SPACINGX
+      y = y + WI_SPACINGY
     }
 
     // draw stats
@@ -38390,13 +41212,15 @@ var MAXSLIDEDOORS = 5;
 
       if (playeringame[i]) {
         for (j = 0; j < MAXPLAYERS; j++) {
-          if (playeringame[j]) WI_drawNum(x + w, y, dm_frags[i][j], 2)
+          if (playeringame[j]) {
+            WI_drawNum(x + w, y, dm_frags[i][j], 2)
+          }
 
-          x += DM_SPACINGX
+          x = x + DM_SPACINGX
         }
         WI_drawNum(DM_TOTALSX + w, y, dm_totals[i], 2)
       }
-      y += WI_SPACINGY
+      y = y + WI_SPACINGY
     }
   }
 
@@ -38414,11 +41238,13 @@ var MAXSLIDEDOORS = 5;
     cnt_pause = TICRATE
 
     for (i = 0; i < MAXPLAYERS; i++) {
-      if (!playeringame[i]) continue
+      if (!playeringame[i]) {
+        continue
+      }
 
       cnt_kills[i] = cnt_items[i] = cnt_secret[i] = cnt_frags[i] = 0
 
-      dofrags += WI_fragSum(i)
+      dofrags = dofrags + WI_fragSum(i)
     }
 
     dofrags = dofrags ? 1 : 0 // JS: "!!dofrags" in C
@@ -38438,100 +41264,133 @@ var MAXSLIDEDOORS = 5;
       acceleratestage = 0
 
       for (i = 0; i < MAXPLAYERS; i++) {
-        if (!playeringame[i]) continue
+        if (!playeringame[i]) {
+          continue
+        }
 
         cnt_kills[i] = idiv(plrs[i].skills * 100, wbs.maxkills)
         cnt_items[i] = idiv(plrs[i].sitems * 100, wbs.maxitems)
         cnt_secret[i] = idiv(plrs[i].ssecret * 100, wbs.maxsecret)
 
-        if (dofrags) cnt_frags[i] = WI_fragSum(i)
+        if (dofrags) {
+          cnt_frags[i] = WI_fragSum(i)
+        }
       }
       S_StartSound(null, sfx_barexp)
       ng_state = 10
     }
 
     if (ng_state === 2) {
-      if (!(bcnt & 3)) S_StartSound(null, sfx_pistol)
+      if (!(bcnt & 3)) {
+        S_StartSound(null, sfx_pistol)
+      }
 
       stillticking = false
 
       for (i = 0; i < MAXPLAYERS; i++) {
-        if (!playeringame[i]) continue
+        if (!playeringame[i]) {
+          continue
+        }
 
-        cnt_kills[i] += 2
+        cnt_kills[i] = cnt_kills[i] + 2
 
-        if (cnt_kills[i] >= idiv(plrs[i].skills * 100, wbs.maxkills))
+        if (cnt_kills[i] >= idiv(plrs[i].skills * 100, wbs.maxkills)) {
           cnt_kills[i] = idiv(plrs[i].skills * 100, wbs.maxkills)
-        else stillticking = true
+        } else {
+          stillticking = true
+        }
       }
 
       if (!stillticking) {
         S_StartSound(null, sfx_barexp)
-        ng_state++
+        ng_state = ng_state + 1
       }
     } else if (ng_state === 4) {
-      if (!(bcnt & 3)) S_StartSound(null, sfx_pistol)
+      if (!(bcnt & 3)) {
+        S_StartSound(null, sfx_pistol)
+      }
 
       stillticking = false
 
       for (i = 0; i < MAXPLAYERS; i++) {
-        if (!playeringame[i]) continue
+        if (!playeringame[i]) {
+          continue
+        }
 
-        cnt_items[i] += 2
-        if (cnt_items[i] >= idiv(plrs[i].sitems * 100, wbs.maxitems))
+        cnt_items[i] = cnt_items[i] + 2
+        if (cnt_items[i] >= idiv(plrs[i].sitems * 100, wbs.maxitems)) {
           cnt_items[i] = idiv(plrs[i].sitems * 100, wbs.maxitems)
-        else stillticking = true
+        } else {
+          stillticking = true
+        }
       }
       if (!stillticking) {
         S_StartSound(null, sfx_barexp)
-        ng_state++
+        ng_state = ng_state + 1
       }
     } else if (ng_state === 6) {
-      if (!(bcnt & 3)) S_StartSound(null, sfx_pistol)
+      if (!(bcnt & 3)) {
+        S_StartSound(null, sfx_pistol)
+      }
 
       stillticking = false
 
       for (i = 0; i < MAXPLAYERS; i++) {
-        if (!playeringame[i]) continue
+        if (!playeringame[i]) {
+          continue
+        }
 
-        cnt_secret[i] += 2
+        cnt_secret[i] = cnt_secret[i] + 2
 
-        if (cnt_secret[i] >= idiv(plrs[i].ssecret * 100, wbs.maxsecret))
+        if (cnt_secret[i] >= idiv(plrs[i].ssecret * 100, wbs.maxsecret)) {
           cnt_secret[i] = idiv(plrs[i].ssecret * 100, wbs.maxsecret)
-        else stillticking = true
+        } else {
+          stillticking = true
+        }
       }
 
       if (!stillticking) {
         S_StartSound(null, sfx_barexp)
-        ng_state += 1 + 2 * (dofrags ? 0 : 1)
+        ng_state = ng_state + (1 + 2 * (dofrags ? 0 : 1))
       }
     } else if (ng_state === 8) {
-      if (!(bcnt & 3)) S_StartSound(null, sfx_pistol)
+      if (!(bcnt & 3)) {
+        S_StartSound(null, sfx_pistol)
+      }
 
       stillticking = false
 
       for (i = 0; i < MAXPLAYERS; i++) {
-        if (!playeringame[i]) continue
+        if (!playeringame[i]) {
+          continue
+        }
 
-        cnt_frags[i] += 1
+        cnt_frags[i] = cnt_frags[i] + 1
 
-        if (cnt_frags[i] >= (fsum = WI_fragSum(i))) cnt_frags[i] = fsum
-        else stillticking = true
+        if (cnt_frags[i] >= (fsum = WI_fragSum(i))) {
+          cnt_frags[i] = fsum
+        } else {
+          stillticking = true
+        }
       }
 
       if (!stillticking) {
         S_StartSound(null, sfx_pldeth)
-        ng_state++
+        ng_state = ng_state + 1
       }
     } else if (ng_state === 10) {
       if (acceleratestage) {
         S_StartSound(null, sfx_sgcock)
-        if (gamemode === commercial) WI_initNoState()
-        else WI_initShowNextLoc()
+        if (gamemode === commercial) {
+          WI_initNoState()
+        } else {
+          WI_initShowNextLoc()
+        }
       }
     } else if (ng_state & 1) {
-      if (!--cnt_pause) {
-        ng_state++
+      cnt_pause = cnt_pause - 1
+      if (!cnt_pause) {
+        ng_state = ng_state + 1
         cnt_pause = TICRATE
       }
     }
@@ -38572,36 +41431,43 @@ var MAXSLIDEDOORS = 5;
       wi_secret
     )
 
-    if (dofrags)
+    if (dofrags) {
       V_DrawPatch(
         NG_STATSX() + 4 * NG_SPACINGX - wi_frags.width,
         NG_STATSY,
         wi_FB,
         wi_frags
       )
+    }
 
     // draw stats
     y = NG_STATSY + wi_kills.height
 
     for (i = 0; i < MAXPLAYERS; i++) {
-      if (!playeringame[i]) continue
+      if (!playeringame[i]) {
+        continue
+      }
 
       x = NG_STATSX()
       V_DrawPatch(x - wi_p[i].width, y, wi_FB, wi_p[i])
 
-      if (i === wi_me) V_DrawPatch(x - wi_p[i].width, y, wi_FB, wi_star)
+      if (i === wi_me) {
+        V_DrawPatch(x - wi_p[i].width, y, wi_FB, wi_star)
+      }
 
-      x += NG_SPACINGX
+      x = x + NG_SPACINGX
       WI_drawPercent(x - pwidth, y + 10, cnt_kills[i])
-      x += NG_SPACINGX
+      x = x + NG_SPACINGX
       WI_drawPercent(x - pwidth, y + 10, cnt_items[i])
-      x += NG_SPACINGX
+      x = x + NG_SPACINGX
       WI_drawPercent(x - pwidth, y + 10, cnt_secret[i])
-      x += NG_SPACINGX
+      x = x + NG_SPACINGX
 
-      if (dofrags) WI_drawNum(x, y + 10, cnt_frags[i], -1)
+      if (dofrags) {
+        WI_drawNum(x, y + 10, cnt_frags[i], -1)
+      }
 
-      y += WI_SPACINGY
+      y = y + WI_SPACINGY
     }
   }
 
@@ -38633,63 +41499,76 @@ var MAXSLIDEDOORS = 5;
     }
 
     if (sp_state === 2) {
-      cnt_kills[0] += 2
+      cnt_kills[0] = cnt_kills[0] + 2
 
-      if (!(bcnt & 3)) S_StartSound(null, sfx_pistol)
+      if (!(bcnt & 3)) {
+        S_StartSound(null, sfx_pistol)
+      }
 
       if (cnt_kills[0] >= idiv(plrs[wi_me].skills * 100, wbs.maxkills)) {
         cnt_kills[0] = idiv(plrs[wi_me].skills * 100, wbs.maxkills)
         S_StartSound(null, sfx_barexp)
-        sp_state++
+        sp_state = sp_state + 1
       }
     } else if (sp_state === 4) {
-      cnt_items[0] += 2
+      cnt_items[0] = cnt_items[0] + 2
 
-      if (!(bcnt & 3)) S_StartSound(null, sfx_pistol)
+      if (!(bcnt & 3)) {
+        S_StartSound(null, sfx_pistol)
+      }
 
       if (cnt_items[0] >= idiv(plrs[wi_me].sitems * 100, wbs.maxitems)) {
         cnt_items[0] = idiv(plrs[wi_me].sitems * 100, wbs.maxitems)
         S_StartSound(null, sfx_barexp)
-        sp_state++
+        sp_state = sp_state + 1
       }
     } else if (sp_state === 6) {
-      cnt_secret[0] += 2
+      cnt_secret[0] = cnt_secret[0] + 2
 
-      if (!(bcnt & 3)) S_StartSound(null, sfx_pistol)
+      if (!(bcnt & 3)) {
+        S_StartSound(null, sfx_pistol)
+      }
 
       if (cnt_secret[0] >= idiv(plrs[wi_me].ssecret * 100, wbs.maxsecret)) {
         cnt_secret[0] = idiv(plrs[wi_me].ssecret * 100, wbs.maxsecret)
         S_StartSound(null, sfx_barexp)
-        sp_state++
+        sp_state = sp_state + 1
       }
     } else if (sp_state === 8) {
-      if (!(bcnt & 3)) S_StartSound(null, sfx_pistol)
+      if (!(bcnt & 3)) {
+        S_StartSound(null, sfx_pistol)
+      }
 
-      cnt_time += 3
+      cnt_time = cnt_time + 3
 
-      if (cnt_time >= idiv(plrs[wi_me].stime, TICRATE))
+      if (cnt_time >= idiv(plrs[wi_me].stime, TICRATE)) {
         cnt_time = idiv(plrs[wi_me].stime, TICRATE)
+      }
 
-      cnt_par += 3
+      cnt_par = cnt_par + 3
 
       if (cnt_par >= idiv(wbs.partime, TICRATE)) {
         cnt_par = idiv(wbs.partime, TICRATE)
 
         if (cnt_time >= idiv(plrs[wi_me].stime, TICRATE)) {
           S_StartSound(null, sfx_barexp)
-          sp_state++
+          sp_state = sp_state + 1
         }
       }
     } else if (sp_state === 10) {
       if (acceleratestage) {
         S_StartSound(null, sfx_sgcock)
 
-        if (gamemode === commercial) WI_initNoState()
-        else WI_initShowNextLoc()
+        if (gamemode === commercial) {
+          WI_initNoState()
+        } else {
+          WI_initShowNextLoc()
+        }
       }
     } else if (sp_state & 1) {
-      if (!--cnt_pause) {
-        sp_state++
+      cnt_pause = cnt_pause - 1
+      if (!cnt_pause) {
+        sp_state = sp_state + 1
         cnt_pause = TICRATE
       }
     }
@@ -38735,13 +41614,17 @@ var MAXSLIDEDOORS = 5;
       player = players[i]
       if (playeringame[i]) {
         if (player.cmd.buttons & BT_ATTACK) {
-          if (!player.attackdown) acceleratestage = 1
+          if (!player.attackdown) {
+            acceleratestage = 1
+          }
           player.attackdown = true
         } else {
           player.attackdown = false
         }
         if (player.cmd.buttons & BT_USE) {
-          if (!player.usedown) acceleratestage = 1
+          if (!player.usedown) {
+            acceleratestage = 1
+          }
           player.usedown = true
         } else {
           player.usedown = false
@@ -38753,21 +41636,28 @@ var MAXSLIDEDOORS = 5;
   // Updates stuff each tick
   function WI_Ticker() {
     // counter for general background animation
-    bcnt++
+    bcnt = bcnt + 1
 
     if (bcnt === 1) {
       // intermission music
-      if (gamemode === commercial) S_ChangeMusic(mus_dm2int, true)
-      else S_ChangeMusic(mus_inter, true)
+      if (gamemode === commercial) {
+        S_ChangeMusic(mus_dm2int, true)
+      } else {
+        S_ChangeMusic(mus_inter, true)
+      }
     }
 
     WI_checkForAccelerate()
 
     switch (wi_state) {
       case StatCount:
-        if (deathmatch) WI_updateDeathmatchStats()
-        else if (netgame) WI_updateNetgameStats()
-        else WI_updateStats()
+        if (deathmatch) {
+          WI_updateDeathmatchStats()
+        } else if (netgame) {
+          WI_updateNetgameStats()
+        } else {
+          WI_updateStats()
+        }
         break
 
       case ShowNextLoc:
@@ -38786,11 +41676,16 @@ var MAXSLIDEDOORS = 5;
     var name
     var a
 
-    if (gamemode === commercial) name = "INTERPIC"
-    else name = sprintf("WIMAP%d", wbs.epsd)
+    if (gamemode === commercial) {
+      name = "INTERPIC"
+    } else {
+      name = sprintf("WIMAP%d", wbs.epsd)
+    }
 
     if (gamemode === retail) {
-      if (wbs.epsd === 3) name = "INTERPIC"
+      if (wbs.epsd === 3) {
+        name = "INTERPIC"
+      }
     }
 
     // background
@@ -38858,8 +41753,11 @@ var MAXSLIDEDOORS = 5;
     // More hacks on minus sign.
     // JS: the IWADs of DOOM 1.1 and earlier have no WIMINUS. Then no minus
     // sign is drawn (only negative frags have one).
-    if (W_CheckNumForName("WIMINUS") === -1) wiminus = null
-    else wiminus = W_CachePatchName("WIMINUS", PU_STATIC)
+    if (W_CheckNumForName("WIMINUS") === -1) {
+      wiminus = null
+    } else {
+      wiminus = W_CachePatchName("WIMINUS", PU_STATIC)
+    }
 
     for (i = 0; i < 10; i++) {
       // numbers 0-9
@@ -38890,8 +41788,11 @@ var MAXSLIDEDOORS = 5;
     // not "language == french". Kept as in the original.
     if (french) {
       // "items"
-      if (netgame && !deathmatch) wi_items = W_CachePatchName("WIOBJ", PU_STATIC)
-      else wi_items = W_CachePatchName("WIOSTI", PU_STATIC)
+      if (netgame && !deathmatch) {
+        wi_items = W_CachePatchName("WIOBJ", PU_STATIC)
+      } else {
+        wi_items = W_CachePatchName("WIOSTI", PU_STATIC)
+      }
     } else {
       wi_items = W_CachePatchName("WIOSTI", PU_STATIC)
     }
@@ -38947,9 +41848,13 @@ var MAXSLIDEDOORS = 5;
   function WI_Drawer() {
     switch (wi_state) {
       case StatCount:
-        if (deathmatch) WI_drawDeathmatchStats()
-        else if (netgame) WI_drawNetgameStats()
-        else WI_drawStats()
+        if (deathmatch) {
+          WI_drawDeathmatchStats()
+        } else if (netgame) {
+          WI_drawNetgameStats()
+        } else {
+          WI_drawStats()
+        }
         break
 
       case ShowNextLoc:
@@ -38973,22 +41878,36 @@ var MAXSLIDEDOORS = 5;
     wi_me = wbs.pnum
     plrs = wbs.plyr
 
-    if (!wbs.maxkills) wbs.maxkills = 1
+    if (!wbs.maxkills) {
+      wbs.maxkills = 1
+    }
 
-    if (!wbs.maxitems) wbs.maxitems = 1
+    if (!wbs.maxitems) {
+      wbs.maxitems = 1
+    }
 
-    if (!wbs.maxsecret) wbs.maxsecret = 1
+    if (!wbs.maxsecret) {
+      wbs.maxsecret = 1
+    }
 
-    if (gamemode !== retail) if (wbs.epsd > 2) wbs.epsd -= 3
+    if (gamemode !== retail) {
+      if (wbs.epsd > 2) {
+        wbs.epsd -= 3
+      }
+    }
   }
 
   function WI_Start(wbstartstruct) {
     WI_initVariables(wbstartstruct)
     WI_loadData()
 
-    if (deathmatch) WI_initDeathmatchStats()
-    else if (netgame) WI_initNetgameStats()
-    else WI_initStats()
+    if (deathmatch) {
+      WI_initDeathmatchStats()
+    } else if (netgame) {
+      WI_initNetgameStats()
+    } else {
+      WI_initStats()
+    }
   }
 
   //### f_finale.js #############################################################
@@ -39034,18 +41953,30 @@ var MAXSLIDEDOORS = 5;
   var c5text = C5TEXT
   var c6text = C6TEXT
 
+  // eslint-disable-next-line no-unused-vars
   var p1text = P1TEXT
+  // eslint-disable-next-line no-unused-vars
   var p2text = P2TEXT
+  // eslint-disable-next-line no-unused-vars
   var p3text = P3TEXT
+  // eslint-disable-next-line no-unused-vars
   var p4text = P4TEXT
+  // eslint-disable-next-line no-unused-vars
   var p5text = P5TEXT
+  // eslint-disable-next-line no-unused-vars
   var p6text = P6TEXT
 
+  // eslint-disable-next-line no-unused-vars
   var t1text = T1TEXT
+  // eslint-disable-next-line no-unused-vars
   var t2text = T2TEXT
+  // eslint-disable-next-line no-unused-vars
   var t3text = T3TEXT
+  // eslint-disable-next-line no-unused-vars
   var t4text = T4TEXT
+  // eslint-disable-next-line no-unused-vars
   var t5text = T5TEXT
+  // eslint-disable-next-line no-unused-vars
   var t6text = T6TEXT
 
   var finaletext = null
@@ -39141,7 +42072,9 @@ var MAXSLIDEDOORS = 5;
   }
 
   function F_Responder(event) {
-    if (finalestage === 2) return F_CastResponder(event)
+    if (finalestage === 2) {
+      return F_CastResponder(event)
+    }
 
     return false
   }
@@ -39155,29 +42088,40 @@ var MAXSLIDEDOORS = 5;
     // check for skipping
     if (gamemode === commercial && finalecount > 50) {
       // go on to the next level
-      for (i = 0; i < MAXPLAYERS; i++) if (players[i].cmd.buttons) break
+      for (i = 0; i < MAXPLAYERS; i++) {
+        if (players[i].cmd.buttons) {
+          break
+        }
+      }
 
       if (i < MAXPLAYERS) {
-        if (gamemap === 30) F_StartCast()
-        else gameaction = ga_worlddone
+        if (gamemap === 30) {
+          F_StartCast()
+        } else {
+          gameaction = ga_worlddone
+        }
       }
     }
 
     // advance animation
-    finalecount++
+    finalecount = finalecount + 1
 
     if (finalestage === 2) {
       F_CastTicker()
       return
     }
 
-    if (gamemode === commercial) return
+    if (gamemode === commercial) {
+      return
+    }
 
     if (!finalestage && finalecount > finaletext.length * TEXTSPEED + TEXTWAIT) {
       finalecount = 0
       finalestage = 1
       wipegamestate = -1 // force a wipe
-      if (gameepisode === 3) S_StartMusic(mus_bunny)
+      if (gameepisode === 3) {
+        S_StartMusic(mus_bunny)
+      }
     }
   }
 
@@ -39209,11 +42153,11 @@ var MAXSLIDEDOORS = 5;
     for (y = 0; y < SCREENHEIGHT; y++) {
       for (x = 0; x < idiv(SCREENWIDTH, 64); x++) {
         memcpy(screen, dest, src, (y & 63) << 6, 64)
-        dest += 64
+        dest = dest + 64
       }
       if (SCREENWIDTH & 63) {
         memcpy(screen, dest, src, (y & 63) << 6, SCREENWIDTH & 63)
-        dest += SCREENWIDTH & 63
+        dest = dest + (SCREENWIDTH & 63)
       }
     }
 
@@ -39225,15 +42169,20 @@ var MAXSLIDEDOORS = 5;
     ch = 0 // JS: index in finaletext
 
     count = idiv(finalecount - 10, TEXTSPEED)
-    if (count < 0) count = 0
+    if (count < 0) {
+      count = 0
+    }
     for (; count; count--) {
       // JS: the end of the string is the C NUL character
-      if (ch >= finaletext.length) break
-      c = finaletext.charCodeAt(ch++)
+      if (ch >= finaletext.length) {
+        break
+      }
+      c = finaletext.charCodeAt(ch)
+      ch = ch + 1
       if (c === 10) {
         // '\n'
         cx = 10
-        cy += 11
+        cy = cy + 11
         continue
       }
 
@@ -39242,14 +42191,16 @@ var MAXSLIDEDOORS = 5;
       // the end of hu_font[] for '`'. That would crash here, so that
       // character is drawn as a space instead.
       if (c < 0 || c >= HU_FONTSIZE) {
-        cx += 4
+        cx = cx + 4
         continue
       }
 
       w = hu_font[c].width
-      if (cx + w > SCREENWIDTH) break
+      if (cx + w > SCREENWIDTH) {
+        break
+      }
       V_DrawPatch(cx, cy, 0, hu_font[c])
-      cx += w
+      cx = cx + w
     }
   }
 
@@ -39320,15 +42271,21 @@ var MAXSLIDEDOORS = 5;
     // JS: replaces the C "goto stopattack" (see below)
     var stopattack = false
 
-    if (--casttics > 0) return // not time to change state yet
+    casttics = casttics - 1
+    if (casttics > 0) {
+      return
+    } // not time to change state yet
 
     if (caststate.tics === -1 || caststate.nextstate === S_NULL) {
       // switch from deathstate to next monster
-      castnum++
+      castnum = castnum + 1
       castdeath = false
-      if (castorder[castnum].name === null) castnum = 0
-      if (mobjinfo[castorder[castnum].type].seesound)
+      if (castorder[castnum].name === null) {
+        castnum = 0
+      }
+      if (mobjinfo[castorder[castnum].type].seesound) {
         S_StartSound(null, mobjinfo[castorder[castnum].type].seesound)
+      }
       caststate = states[mobjinfo[castorder[castnum].type].seestate]
       castframes = 0
     } else {
@@ -39338,7 +42295,7 @@ var MAXSLIDEDOORS = 5;
       } else {
         st = caststate.nextstate
         caststate = states[st]
-        castframes++
+        castframes = castframes + 1
 
         // sound hacks....
         switch (st) {
@@ -39407,7 +42364,9 @@ var MAXSLIDEDOORS = 5;
             break
         }
 
-        if (sfx) S_StartSound(null, sfx)
+        if (sfx) {
+          S_StartSound(null, sfx)
+        }
       }
     }
 
@@ -39417,14 +42376,18 @@ var MAXSLIDEDOORS = 5;
       if (castframes === 12) {
         // go into attack frame
         castattacking = true
-        if (castonmelee)
+        if (castonmelee) {
           caststate = states[mobjinfo[castorder[castnum].type].meleestate]
-        else caststate = states[mobjinfo[castorder[castnum].type].missilestate]
+        } else {
+          caststate = states[mobjinfo[castorder[castnum].type].missilestate]
+        }
         castonmelee ^= 1
         if (caststate === states[S_NULL]) {
-          if (castonmelee)
+          if (castonmelee) {
             caststate = states[mobjinfo[castorder[castnum].type].meleestate]
-          else caststate = states[mobjinfo[castorder[castnum].type].missilestate]
+          } else {
+            caststate = states[mobjinfo[castorder[castnum].type].missilestate]
+          }
         }
       }
 
@@ -39432,8 +42395,9 @@ var MAXSLIDEDOORS = 5;
         if (
           castframes === 24 ||
           caststate === states[mobjinfo[castorder[castnum].type].seestate]
-        )
+        ) {
           stopattack = true
+        }
       }
     }
 
@@ -39445,7 +42409,9 @@ var MAXSLIDEDOORS = 5;
     }
 
     casttics = caststate.tics
-    if (casttics === -1) casttics = 15
+    if (casttics === -1) {
+      casttics = 15
+    }
   }
 
   //
@@ -39453,9 +42419,13 @@ var MAXSLIDEDOORS = 5;
   //
 
   function F_CastResponder(ev) {
-    if (ev.type !== ev_keydown) return false
+    if (ev.type !== ev_keydown) {
+      return false
+    }
 
-    if (castdeath) return true // already in dying frames
+    if (castdeath) {
+      return true
+    } // already in dying frames
 
     // go into death frame
     castdeath = true
@@ -39463,8 +42433,9 @@ var MAXSLIDEDOORS = 5;
     casttics = caststate.tics
     castframes = 0
     castattacking = false
-    if (mobjinfo[castorder[castnum].type].deathsound)
+    if (mobjinfo[castorder[castnum].type].deathsound) {
       S_StartSound(null, mobjinfo[castorder[castnum].type].deathsound)
+    }
 
     return true
   }
@@ -39486,12 +42457,12 @@ var MAXSLIDEDOORS = 5;
       c = HUlib_toupper(c) - HU_FONTSTART
       // JS: "c > HU_FONTSIZE" in C, see F_TextWrite
       if (c < 0 || c >= HU_FONTSIZE) {
-        width += 4
+        width = width + 4
         continue
       }
 
       w = hu_font[c].width
-      width += w
+      width = width + w
     }
 
     // draw it
@@ -39501,13 +42472,13 @@ var MAXSLIDEDOORS = 5;
       c = HUlib_toupper(c) - HU_FONTSTART
       // JS: "c > HU_FONTSIZE" in C, see F_TextWrite
       if (c < 0 || c >= HU_FONTSIZE) {
-        cx += 4
+        cx = cx + 4
         continue
       }
 
       w = hu_font[c].width
       V_DrawPatch(cx, 180, 0, hu_font[c])
-      cx += w
+      cx = cx + w
     }
   }
 
@@ -39533,8 +42504,11 @@ var MAXSLIDEDOORS = 5;
     flip = !!sprframe.flip[0]
 
     patch = W_CachePatchNum(lump + firstspritelump, PU_CACHE)
-    if (flip) V_DrawPatchFlipped(160, 170, 0, patch)
-    else V_DrawPatch(160, 170, 0, patch)
+    if (flip) {
+      V_DrawPatchFlipped(160, 170, 0, patch)
+    } else {
+      V_DrawPatch(160, 170, 0, patch)
+    }
   }
 
   //
@@ -39563,9 +42537,11 @@ var MAXSLIDEDOORS = 5;
       dest = desttop + data[column] * SCREENWIDTH
       count = data[column + 1]
 
-      while (count--) {
-        screen[dest] = data[source++]
-        dest += SCREENWIDTH
+      while (count) {
+        count = count - 1
+        screen[dest] = data[source]
+        source = source + 1
+        dest = dest + SCREENWIDTH
       }
       column = column + data[column + 1] + 4
     }
@@ -39591,15 +42567,24 @@ var MAXSLIDEDOORS = 5;
     V_MarkRect(0, 0, SCREENWIDTH, SCREENHEIGHT)
 
     scrolled = 320 - idiv(finalecount - 230, 2)
-    if (scrolled > 320) scrolled = 320
-    if (scrolled < 0) scrolled = 0
-
-    for (x = 0; x < SCREENWIDTH; x++) {
-      if (x + scrolled < 320) F_DrawPatchCol(x, p1, x + scrolled)
-      else F_DrawPatchCol(x, p2, x + scrolled - 320)
+    if (scrolled > 320) {
+      scrolled = 320
+    }
+    if (scrolled < 0) {
+      scrolled = 0
     }
 
-    if (finalecount < 1130) return
+    for (x = 0; x < SCREENWIDTH; x++) {
+      if (x + scrolled < 320) {
+        F_DrawPatchCol(x, p1, x + scrolled)
+      } else {
+        F_DrawPatchCol(x, p2, x + scrolled - 320)
+      }
+    }
+
+    if (finalecount < 1130) {
+      return
+    }
     if (finalecount < 1180) {
       V_DrawPatch(
         idiv(SCREENWIDTH - 13 * 8, 2),
@@ -39612,7 +42597,9 @@ var MAXSLIDEDOORS = 5;
     }
 
     stage = idiv(finalecount - 1180, 5)
-    if (stage > 6) stage = 6
+    if (stage > 6) {
+      stage = 6
+    }
     if (stage > laststage) {
       S_StartSound(null, sfx_pistol)
       laststage = stage
@@ -39636,13 +42623,16 @@ var MAXSLIDEDOORS = 5;
       return
     }
 
-    if (!finalestage) F_TextWrite()
-    else {
+    if (!finalestage) {
+      F_TextWrite()
+    } else {
       switch (gameepisode) {
         case 1:
-          if (gamemode === retail)
+          if (gamemode === retail) {
             V_DrawPatch(0, 0, 0, W_CachePatchName("CREDIT", PU_CACHE))
-          else V_DrawPatch(0, 0, 0, W_CachePatchName("HELP2", PU_CACHE))
+          } else {
+            V_DrawPatch(0, 0, 0, W_CachePatchName("HELP2", PU_CACHE))
+          }
           break
         case 2:
           V_DrawPatch(0, 0, 0, W_CachePatchName("VICTORY2", PU_CACHE))
@@ -39705,7 +42695,9 @@ var MAXSLIDEDOORS = 5;
   // For use if I do walls with outsides/insides
   var REDS = 256 - 5 * 16
   var REDRANGE = 16
+  // eslint-disable-next-line no-unused-vars
   var BLUES = 256 - 4 * 16 + 8
+  // eslint-disable-next-line no-unused-vars
   var BLUERANGE = 8
   var GREENS = 7 * 16
   var GREENRANGE = 16
@@ -39720,21 +42712,28 @@ var MAXSLIDEDOORS = 5;
 
   // Automap colors
   var BACKGROUND = BLACK
+  // eslint-disable-next-line no-unused-vars
   var YOURCOLORS = WHITE
+  // eslint-disable-next-line no-unused-vars
   var YOURRANGE = 0
   var WALLCOLORS = REDS
   var WALLRANGE = REDRANGE
   var TSWALLCOLORS = GRAYS
+  // eslint-disable-next-line no-unused-vars
   var TSWALLRANGE = GRAYSRANGE
   var FDWALLCOLORS = BROWNS
+  // eslint-disable-next-line no-unused-vars
   var FDWALLRANGE = BROWNRANGE
   var CDWALLCOLORS = YELLOWS
+  // eslint-disable-next-line no-unused-vars
   var CDWALLRANGE = YELLOWRANGE
   var THINGCOLORS = GREENS
   var THINGRANGE = GREENRANGE
   var SECRETWALLCOLORS = WALLCOLORS
+  // eslint-disable-next-line no-unused-vars
   var SECRETWALLRANGE = WALLRANGE
   var GRIDCOLORS = GRAYS + idiv(GRAYSRANGE, 2)
+  // eslint-disable-next-line no-unused-vars
   var GRIDRANGE = 0
   var XHAIRCOLORS = GRAYS
 
@@ -39813,6 +42812,7 @@ var MAXSLIDEDOORS = 5;
     this.b = new mpoint_t(bx, by)
   }
 
+  // eslint-disable-next-line no-unused-vars
   function islope_t() {
     this.slp = 0 // fixed_t
     this.islp = 0 // fixed_t
@@ -39888,6 +42888,7 @@ var MAXSLIDEDOORS = 5;
       new mline_t(0, R, (-0.867 * R) | 0, (-0.5 * R) | 0),
     ]
   })()
+  // eslint-disable-next-line no-unused-vars
   var NUMTRIANGLEGUYLINES = triangle_guy.length
 
   var thintriangle_guy = (function () {
@@ -39904,6 +42905,7 @@ var MAXSLIDEDOORS = 5;
   // JS: was "static int grid" in C (renamed, too generic for a global)
   var am_grid = 0
 
+  // eslint-disable-next-line no-unused-vars
   var leveljuststarted = 1 // kluge until AM_LevelInit() is called
 
   var automapactive = false
@@ -39927,10 +42929,10 @@ var MAXSLIDEDOORS = 5;
   var mtof_zoommul = 0 // how far the window zooms in each tic (map coords)
   var ftom_zoommul = 0 // how far the window zooms in each tic (fb coords)
 
-  var m_x = 0,
-    m_y = 0 // LL x,y where the window is on the map (map coords)
-  var m_x2 = 0,
-    m_y2 = 0 // UR x,y where the window is on the map (map coords)
+  var m_x = 0
+  var m_y = 0 // LL x,y where the window is on the map (map coords)
+  var m_x2 = 0
+  var m_y2 = 0 // UR x,y where the window is on the map (map coords)
 
   //
   // width/height of window on map (map coords)
@@ -39948,17 +42950,19 @@ var MAXSLIDEDOORS = 5;
   var max_h = 0 // max_y-min_y
 
   // based on player size
+  // eslint-disable-next-line no-unused-vars
   var min_w = 0
+  // eslint-disable-next-line no-unused-vars
   var min_h = 0
 
   var min_scale_mtof = 0 // used to tell when to stop zooming out
   var max_scale_mtof = 0 // used to tell when to stop zooming in
 
   // old stuff for recovery later
-  var old_m_w = 0,
-    old_m_h = 0
-  var old_m_x = 0,
-    old_m_y = 0
+  var old_m_w = 0
+  var old_m_h = 0
+  var old_m_x = 0
+  var old_m_y = 0
 
   // old location used by the Follower routine
   var f_oldloc = new mpoint_t()
@@ -39994,15 +42998,23 @@ var MAXSLIDEDOORS = 5;
   // segment in map coordinates (with the upright y-axis n' all) so
   // that it can be used with the brain-dead drawing stuff.
 
+  // eslint-disable-next-line no-unused-vars
   function AM_getIslope(ml, is) {
-    var dx, dy
+    var dx
+    var dy
 
     dy = (ml.a.y - ml.b.y) | 0
     dx = (ml.b.x - ml.a.x) | 0
-    if (!dy) is.islp = dx < 0 ? -MAXINT : MAXINT
-    else is.islp = FixedDiv(dx, dy)
-    if (!dx) is.slp = dy < 0 ? -MAXINT : MAXINT
-    else is.slp = FixedDiv(dy, dx)
+    if (!dy) {
+      is.islp = dx < 0 ? -MAXINT : MAXINT
+    } else {
+      is.islp = FixedDiv(dx, dy)
+    }
+    if (!dx) {
+      is.slp = dy < 0 ? -MAXINT : MAXINT
+    } else {
+      is.slp = FixedDiv(dy, dx)
+    }
   }
 
   //
@@ -40072,11 +43084,17 @@ var MAXSLIDEDOORS = 5;
     max_x = max_y = -MAXINT
 
     for (i = 0; i < numvertexes; i++) {
-      if (vertexes[i].x < min_x) min_x = vertexes[i].x
-      else if (vertexes[i].x > max_x) max_x = vertexes[i].x
+      if (vertexes[i].x < min_x) {
+        min_x = vertexes[i].x
+      } else if (vertexes[i].x > max_x) {
+        max_x = vertexes[i].x
+      }
 
-      if (vertexes[i].y < min_y) min_y = vertexes[i].y
-      else if (vertexes[i].y > max_y) max_y = vertexes[i].y
+      if (vertexes[i].y < min_y) {
+        min_y = vertexes[i].y
+      } else if (vertexes[i].y > max_y) {
+        max_y = vertexes[i].y
+      }
     }
 
     max_w = (max_x - min_x) | 0
@@ -40104,11 +43122,17 @@ var MAXSLIDEDOORS = 5;
     m_x = (m_x + m_paninc.x) | 0
     m_y = (m_y + m_paninc.y) | 0
 
-    if (((m_x + idiv(m_w, 2)) | 0) > max_x) m_x = (max_x - idiv(m_w, 2)) | 0
-    else if (((m_x + idiv(m_w, 2)) | 0) < min_x) m_x = (min_x - idiv(m_w, 2)) | 0
+    if (((m_x + idiv(m_w, 2)) | 0) > max_x) {
+      m_x = (max_x - idiv(m_w, 2)) | 0
+    } else if (((m_x + idiv(m_w, 2)) | 0) < min_x) {
+      m_x = (min_x - idiv(m_w, 2)) | 0
+    }
 
-    if (((m_y + idiv(m_h, 2)) | 0) > max_y) m_y = (max_y - idiv(m_h, 2)) | 0
-    else if (((m_y + idiv(m_h, 2)) | 0) < min_y) m_y = (min_y - idiv(m_h, 2)) | 0
+    if (((m_y + idiv(m_h, 2)) | 0) > max_y) {
+      m_y = (max_y - idiv(m_h, 2)) | 0
+    } else if (((m_y + idiv(m_h, 2)) | 0) < min_y) {
+      m_y = (min_y - idiv(m_h, 2)) | 0
+    }
 
     m_x2 = (m_x + m_w) | 0
     m_y2 = (m_y + m_h) | 0
@@ -40142,8 +43166,13 @@ var MAXSLIDEDOORS = 5;
 
     // find player to center on initially
     pnum = consoleplayer
-    if (!playeringame[pnum])
-      for (pnum = 0; pnum < MAXPLAYERS; pnum++) if (playeringame[pnum]) break
+    if (!playeringame[pnum]) {
+      for (pnum = 0; pnum < MAXPLAYERS; pnum++) {
+        if (playeringame[pnum]) {
+          break
+        }
+      }
+    }
 
     am_plr = players[pnum]
     m_x = (am_plr.mo.x - idiv(m_w, 2)) | 0
@@ -40181,7 +43210,9 @@ var MAXSLIDEDOORS = 5;
   function AM_clearMarks() {
     var i
 
-    for (i = 0; i < AM_NUMMARKPOINTS; i++) markpoints[i].x = -1 // means empty
+    for (i = 0; i < AM_NUMMARKPOINTS; i++) {
+      markpoints[i].x = -1
+    } // means empty
     markpointnum = 0
   }
 
@@ -40200,7 +43231,9 @@ var MAXSLIDEDOORS = 5;
 
     AM_findMinMaxBoundaries()
     scale_mtof = FixedDiv(min_scale_mtof, (0.7 * FRACUNIT) | 0)
-    if (scale_mtof > max_scale_mtof) scale_mtof = min_scale_mtof
+    if (scale_mtof > max_scale_mtof) {
+      scale_mtof = min_scale_mtof
+    }
     scale_ftom = FixedDiv(FRACUNIT, scale_mtof)
   }
 
@@ -40233,7 +43266,9 @@ var MAXSLIDEDOORS = 5;
   //
   //
   function AM_Start() {
-    if (!am_stopped) AM_Stop()
+    if (!am_stopped) {
+      AM_Stop()
+    }
     am_stopped = false
     if (am_lastlevel !== gamemap || am_lastepisode !== gameepisode) {
       AM_LevelInit()
@@ -40264,6 +43299,7 @@ var MAXSLIDEDOORS = 5;
 
   // JS: were "static int cheatstate=0" and "static int bigstate=0" in
   // AM_Responder() in C. (Its "static char buffer[20]" is a JS string.)
+  // eslint-disable-next-line no-unused-vars
   var am_cheatstate = 0
   var am_bigstate = 0
 
@@ -40285,20 +43321,32 @@ var MAXSLIDEDOORS = 5;
       rc = true
       switch (ev.data1) {
         case AM_PANRIGHTKEY: // pan right
-          if (!followplayer) m_paninc.x = FTOM(F_PANINC)
-          else rc = false
+          if (!followplayer) {
+            m_paninc.x = FTOM(F_PANINC)
+          } else {
+            rc = false
+          }
           break
         case AM_PANLEFTKEY: // pan left
-          if (!followplayer) m_paninc.x = -FTOM(F_PANINC)
-          else rc = false
+          if (!followplayer) {
+            m_paninc.x = -FTOM(F_PANINC)
+          } else {
+            rc = false
+          }
           break
         case AM_PANUPKEY: // pan up
-          if (!followplayer) m_paninc.y = FTOM(F_PANINC)
-          else rc = false
+          if (!followplayer) {
+            m_paninc.y = FTOM(F_PANINC)
+          } else {
+            rc = false
+          }
           break
         case AM_PANDOWNKEY: // pan down
-          if (!followplayer) m_paninc.y = -FTOM(F_PANINC)
-          else rc = false
+          if (!followplayer) {
+            m_paninc.y = -FTOM(F_PANINC)
+          } else {
+            rc = false
+          }
           break
         case AM_ZOOMOUTKEY: // zoom out
           mtof_zoommul = M_ZOOMOUT
@@ -40351,16 +43399,24 @@ var MAXSLIDEDOORS = 5;
       rc = false
       switch (ev.data1) {
         case AM_PANRIGHTKEY:
-          if (!followplayer) m_paninc.x = 0
+          if (!followplayer) {
+            m_paninc.x = 0
+          }
           break
         case AM_PANLEFTKEY:
-          if (!followplayer) m_paninc.x = 0
+          if (!followplayer) {
+            m_paninc.x = 0
+          }
           break
         case AM_PANUPKEY:
-          if (!followplayer) m_paninc.y = 0
+          if (!followplayer) {
+            m_paninc.y = 0
+          }
           break
         case AM_PANDOWNKEY:
-          if (!followplayer) m_paninc.y = 0
+          if (!followplayer) {
+            m_paninc.y = 0
+          }
           break
         case AM_ZOOMOUTKEY:
         case AM_ZOOMINKEY:
@@ -40381,9 +43437,13 @@ var MAXSLIDEDOORS = 5;
     scale_mtof = FixedMul(scale_mtof, mtof_zoommul)
     scale_ftom = FixedDiv(FRACUNIT, scale_mtof)
 
-    if (scale_mtof < min_scale_mtof) AM_minOutWindowScale()
-    else if (scale_mtof > max_scale_mtof) AM_maxOutWindowScale()
-    else AM_activateNewScale()
+    if (scale_mtof < min_scale_mtof) {
+      AM_minOutWindowScale()
+    } else if (scale_mtof > max_scale_mtof) {
+      AM_maxOutWindowScale()
+    } else {
+      AM_activateNewScale()
+    }
   }
 
   //
@@ -40415,11 +43475,15 @@ var MAXSLIDEDOORS = 5;
   //
   //
   //
+  // eslint-disable-next-line no-unused-vars
   function AM_updateLightLev() {
     // Change light level
     if (amclock > am_nexttic) {
-      lightlev = litelevels[litelevelscnt++]
-      if (litelevelscnt === litelevels.length) litelevelscnt = 0
+      lightlev = litelevels[litelevelscnt]
+      litelevelscnt = litelevelscnt + 1
+      if (litelevelscnt === litelevels.length) {
+        litelevelscnt = 0
+      }
       am_nexttic = amclock + 6 - (amclock % 6)
     }
   }
@@ -40428,17 +43492,25 @@ var MAXSLIDEDOORS = 5;
   // Updates on Game Tick
   //
   function AM_Ticker() {
-    if (!automapactive) return
+    if (!automapactive) {
+      return
+    }
 
-    amclock++
+    amclock = amclock + 1
 
-    if (followplayer) AM_doFollowPlayer()
+    if (followplayer) {
+      AM_doFollowPlayer()
+    }
 
     // Change the zoom if necessary
-    if (ftom_zoommul !== FRACUNIT) AM_changeWindowScale()
+    if (ftom_zoommul !== FRACUNIT) {
+      AM_changeWindowScale()
+    }
 
     // Change x,y location
-    if (m_paninc.x || m_paninc.y) AM_changeWindowLoc()
+    if (m_paninc.x || m_paninc.y) {
+      AM_changeWindowLoc()
+    }
 
     // Update light level
     // AM_updateLightLev();
@@ -40469,10 +43541,16 @@ var MAXSLIDEDOORS = 5;
   // Returns the outcode instead.
   function DOOUTCODE(mx, my) {
     var oc = 0
-    if (my < 0) oc |= AM_TOP
-    else if (my >= f_h) oc |= AM_BOTTOM
-    if (mx < 0) oc |= AM_LEFT
-    else if (mx >= f_w) oc |= AM_RIGHT
+    if (my < 0) {
+      oc |= AM_TOP
+    } else if (my >= f_h) {
+      oc |= AM_BOTTOM
+    }
+    if (mx < 0) {
+      oc |= AM_LEFT
+    } else if (mx >= f_w) {
+      oc |= AM_RIGHT
+    }
     return oc
   }
 
@@ -40487,21 +43565,37 @@ var MAXSLIDEDOORS = 5;
     var dy
 
     // do trivial rejects and outcodes
-    if (ml.a.y > m_y2) outcode1 = AM_TOP
-    else if (ml.a.y < m_y) outcode1 = AM_BOTTOM
+    if (ml.a.y > m_y2) {
+      outcode1 = AM_TOP
+    } else if (ml.a.y < m_y) {
+      outcode1 = AM_BOTTOM
+    }
 
-    if (ml.b.y > m_y2) outcode2 = AM_TOP
-    else if (ml.b.y < m_y) outcode2 = AM_BOTTOM
+    if (ml.b.y > m_y2) {
+      outcode2 = AM_TOP
+    } else if (ml.b.y < m_y) {
+      outcode2 = AM_BOTTOM
+    }
 
-    if (outcode1 & outcode2) return false // trivially outside
+    if (outcode1 & outcode2) {
+      return false
+    } // trivially outside
 
-    if (ml.a.x < m_x) outcode1 |= AM_LEFT
-    else if (ml.a.x > m_x2) outcode1 |= AM_RIGHT
+    if (ml.a.x < m_x) {
+      outcode1 |= AM_LEFT
+    } else if (ml.a.x > m_x2) {
+      outcode1 |= AM_RIGHT
+    }
 
-    if (ml.b.x < m_x) outcode2 |= AM_LEFT
-    else if (ml.b.x > m_x2) outcode2 |= AM_RIGHT
+    if (ml.b.x < m_x) {
+      outcode2 |= AM_LEFT
+    } else if (ml.b.x > m_x2) {
+      outcode2 |= AM_RIGHT
+    }
 
-    if (outcode1 & outcode2) return false // trivially outside
+    if (outcode1 & outcode2) {
+      return false
+    } // trivially outside
 
     // transform to frame-buffer coordinates.
     fl.a.x = CXMTOF(ml.a.x)
@@ -40512,13 +43606,18 @@ var MAXSLIDEDOORS = 5;
     outcode1 = DOOUTCODE(fl.a.x, fl.a.y)
     outcode2 = DOOUTCODE(fl.b.x, fl.b.y)
 
-    if (outcode1 & outcode2) return false
+    if (outcode1 & outcode2) {
+      return false
+    }
 
     while (outcode1 | outcode2) {
       // may be partially inside box
       // find an outside point
-      if (outcode1) outside = outcode1
-      else outside = outcode2
+      if (outcode1) {
+        outside = outcode1
+      } else {
+        outside = outcode2
+      }
 
       // clip to each side
       if (outside & AM_TOP) {
@@ -40554,7 +43653,9 @@ var MAXSLIDEDOORS = 5;
         outcode2 = DOOUTCODE(fl.b.x, fl.b.y)
       }
 
-      if (outcode1 & outcode2) return false // trivially outside
+      if (outcode1 & outcode2) {
+        return false
+      } // trivially outside
     }
 
     return true
@@ -40591,7 +43692,7 @@ var MAXSLIDEDOORS = 5;
       // JS: the C code prints "fuck %d \r" to stderr here. The counter
       // is kept, the debug message is not printed (it would flood the
       // console every frame).
-      am_fuck++
+      am_fuck = am_fuck + 1
       return
     }
 
@@ -40612,25 +43713,29 @@ var MAXSLIDEDOORS = 5;
       d = ay - idiv(ax, 2)
       while (1) {
         am_fb[y * f_w + x] = color // PUTDOT(x,y,color)
-        if (x === fl.b.x) return
+        if (x === fl.b.x) {
+          return
+        }
         if (d >= 0) {
-          y += sy
+          y = y + sy
           d -= ax
         }
-        x += sx
-        d += ay
+        x = x + sx
+        d = d + ay
       }
     } else {
       d = ax - idiv(ay, 2)
       while (1) {
         am_fb[y * f_w + x] = color // PUTDOT(x, y, color)
-        if (y === fl.b.y) return
+        if (y === fl.b.y) {
+          return
+        }
         if (d >= 0) {
-          x += sx
+          x = x + sx
           d -= ay
         }
-        y += sy
-        d += ax
+        y = y + sy
+        d = d + ax
       }
     }
   }
@@ -40642,25 +43747,30 @@ var MAXSLIDEDOORS = 5;
   // Clip lines, draw visible part sof lines.
   //
   function AM_drawMline(ml, color) {
-    if (AM_clipMline(ml, am_fl)) AM_drawFline(am_fl, color) // draws it on frame buffer using fb coords
+    if (AM_clipMline(ml, am_fl)) {
+      AM_drawFline(am_fl, color)
+    } // draws it on frame buffer using fb coords
   }
 
   //
   // Draws flat (floor/ceiling tile) aligned grid lines.
   //
   function AM_drawGrid(color) {
-    var x, y
-    var start, end
+    var x
+    var y
+    var start
+    var end
     var ml = new mline_t()
 
     // Figure out start of vertical gridlines
     start = m_x
-    if (((start - bmaporgx) | 0) % (MAPBLOCKUNITS << FRACBITS))
+    if (((start - bmaporgx) | 0) % (MAPBLOCKUNITS << FRACBITS)) {
       start =
         (start +
           (MAPBLOCKUNITS << FRACBITS) -
           (((start - bmaporgx) | 0) % (MAPBLOCKUNITS << FRACBITS))) |
         0
+    }
     end = (m_x + m_w) | 0
 
     // draw vertical gridlines
@@ -40674,12 +43784,13 @@ var MAXSLIDEDOORS = 5;
 
     // Figure out start of horizontal gridlines
     start = m_y
-    if (((start - bmaporgy) | 0) % (MAPBLOCKUNITS << FRACBITS))
+    if (((start - bmaporgy) | 0) % (MAPBLOCKUNITS << FRACBITS)) {
       start =
         (start +
           (MAPBLOCKUNITS << FRACBITS) -
           (((start - bmaporgy) | 0) % (MAPBLOCKUNITS << FRACBITS))) |
         0
+    }
     end = (m_y + m_h) | 0
 
     // draw horizontal gridlines
@@ -40709,7 +43820,9 @@ var MAXSLIDEDOORS = 5;
       l.b.x = lines[i].v2.x
       l.b.y = lines[i].v2.y
       if (cheating || lines[i].flags & ML_MAPPED) {
-        if (lines[i].flags & LINE_NEVERSEE && !cheating) continue
+        if (lines[i].flags & LINE_NEVERSEE && !cheating) {
+          continue
+        }
         if (!lines[i].backsector) {
           AM_drawMline(l, WALLCOLORS + lightlev)
         } else {
@@ -40718,8 +43831,11 @@ var MAXSLIDEDOORS = 5;
             AM_drawMline(l, WALLCOLORS + idiv(WALLRANGE, 2))
           } else if (lines[i].flags & ML_SECRET) {
             // secret door
-            if (cheating) AM_drawMline(l, SECRETWALLCOLORS + lightlev)
-            else AM_drawMline(l, WALLCOLORS + lightlev)
+            if (cheating) {
+              AM_drawMline(l, SECRETWALLCOLORS + lightlev)
+            } else {
+              AM_drawMline(l, WALLCOLORS + lightlev)
+            }
           } else if (
             lines[i].backsector.floorheight !== lines[i].frontsector.floorheight
           ) {
@@ -40733,7 +43849,9 @@ var MAXSLIDEDOORS = 5;
           }
         }
       } else if (am_plr.powers[pw_allmap]) {
-        if (!(lines[i].flags & LINE_NEVERSEE)) AM_drawMline(l, GRAYS + 3)
+        if (!(lines[i].flags & LINE_NEVERSEE)) {
+          AM_drawMline(l, GRAYS + 3)
+        }
       }
     }
   }
@@ -40774,7 +43892,9 @@ var MAXSLIDEDOORS = 5;
         l.a.y = FixedMul(scale, l.a.y)
       }
 
-      if (angle) AM_rotate(l.a, angle)
+      if (angle) {
+        AM_rotate(l.a, angle)
+      }
 
       l.a.x = (l.a.x + x) | 0
       l.a.y = (l.a.y + y) | 0
@@ -40787,7 +43907,9 @@ var MAXSLIDEDOORS = 5;
         l.b.y = FixedMul(scale, l.b.y)
       }
 
-      if (angle) AM_rotate(l.b, angle)
+      if (angle) {
+        AM_rotate(l.b, angle)
+      }
 
       l.b.x = (l.b.x + x) | 0
       l.b.y = (l.b.y + y) | 0
@@ -40806,7 +43928,7 @@ var MAXSLIDEDOORS = 5;
     var color
 
     if (!netgame) {
-      if (cheating)
+      if (cheating) {
         AM_drawLineCharacter(
           cheat_player_arrow,
           NUMCHEATPLYRLINES,
@@ -40816,7 +43938,7 @@ var MAXSLIDEDOORS = 5;
           am_plr.mo.x,
           am_plr.mo.y
         )
-      else
+      } else {
         AM_drawLineCharacter(
           player_arrow,
           NUMPLYRLINES,
@@ -40826,20 +43948,28 @@ var MAXSLIDEDOORS = 5;
           am_plr.mo.x,
           am_plr.mo.y
         )
+      }
       return
     }
 
     for (i = 0; i < MAXPLAYERS; i++) {
-      their_color++
+      their_color = their_color + 1
       p = players[i]
 
-      if (deathmatch && !singledemo && p !== am_plr) continue
+      if (deathmatch && !singledemo && p !== am_plr) {
+        continue
+      }
 
-      if (!playeringame[i]) continue
+      if (!playeringame[i]) {
+        continue
+      }
 
-      if (p.powers[pw_invisibility])
-        color = 246 // *close* to black
-      else color = their_colors[their_color]
+      if (p.powers[pw_invisibility]) {
+        color = 246
+      } // *close* to black
+      else {
+        color = their_colors[their_color]
+      }
 
       AM_drawLineCharacter(
         player_arrow,
@@ -40853,6 +43983,7 @@ var MAXSLIDEDOORS = 5;
     }
   }
 
+  // eslint-disable-next-line no-unused-vars
   function AM_drawThings(colors, colorrange) {
     var i
     var t
@@ -40875,7 +44006,11 @@ var MAXSLIDEDOORS = 5;
   }
 
   function AM_drawMarks() {
-    var i, fx, fy, w, h
+    var i
+    var fx
+    var fy
+    var w
+    var h
 
     for (i = 0; i < AM_NUMMARKPOINTS; i++) {
       if (markpoints[i].x !== -1) {
@@ -40885,8 +44020,9 @@ var MAXSLIDEDOORS = 5;
         h = 6 // because something's wrong with the wad, i guess
         fx = CXMTOF(markpoints[i].x)
         fy = CYMTOF(markpoints[i].y)
-        if (fx >= f_x && fx <= f_w - w && fy >= f_y && fy <= f_h - h)
+        if (fx >= f_x && fx <= f_w - w && fy >= f_y && fy <= f_h - h) {
           V_DrawPatch(fx, fy, am_FB, marknums[i])
+        }
       }
     }
   }
@@ -40896,13 +44032,19 @@ var MAXSLIDEDOORS = 5;
   }
 
   function AM_Drawer() {
-    if (!automapactive) return
+    if (!automapactive) {
+      return
+    }
 
     AM_clearFB(BACKGROUND)
-    if (am_grid) AM_drawGrid(GRIDCOLORS)
+    if (am_grid) {
+      AM_drawGrid(GRIDCOLORS)
+    }
     AM_drawWalls()
     AM_drawPlayers()
-    if (cheating === 2) AM_drawThings(THINGCOLORS, THINGRANGE)
+    if (cheating === 2) {
+      AM_drawThings(THINGCOLORS, THINGRANGE)
+    }
     AM_drawCrosshair(XHAIRCOLORS)
 
     AM_drawMarks()
@@ -40976,7 +44118,9 @@ var MAXSLIDEDOORS = 5;
   var messageString = null
 
   // message x & y
+  // eslint-disable-next-line no-unused-vars
   var messx = 0
+  // eslint-disable-next-line no-unused-vars
   var messy = 0
   var messageLastMenuActive = false
 
@@ -41057,9 +44201,13 @@ var MAXSLIDEDOORS = 5;
   // DOOM MENU
   //
   // (enum main_e)
+  // eslint-disable-next-line no-unused-vars
   var newgame = 0
+  // eslint-disable-next-line no-unused-vars
   var options = 1
+  // eslint-disable-next-line no-unused-vars
   var loadgame = 2
+  // eslint-disable-next-line no-unused-vars
   var savegame = 3
   var readthis = 4
   var quitdoom = 5
@@ -41082,8 +44230,11 @@ var MAXSLIDEDOORS = 5;
   //
   // (enum episodes_e)
   var ep1 = 0
+  // eslint-disable-next-line no-unused-vars
   var ep2 = 1
+  // eslint-disable-next-line no-unused-vars
   var ep3 = 2
+  // eslint-disable-next-line no-unused-vars
   var ep4 = 3
   var ep_end = 4
 
@@ -41108,9 +44259,12 @@ var MAXSLIDEDOORS = 5;
   // NEW GAME
   //
   // (enum newgame_e)
+  // eslint-disable-next-line no-unused-vars
   var killthings = 0
+  // eslint-disable-next-line no-unused-vars
   var toorough = 1
   var hurtme = 2
+  // eslint-disable-next-line no-unused-vars
   var violence = 3
   var nightmare = 4
   var newg_end = 5
@@ -41137,13 +44291,17 @@ var MAXSLIDEDOORS = 5;
   // OPTIONS MENU
   //
   // (enum options_e)
+  // eslint-disable-next-line no-unused-vars
   var endgame = 0
   var messages = 1
   var detail = 2
   var scrnsize = 3
+  // eslint-disable-next-line no-unused-vars
   var option_empty1 = 4
   var mousesens = 5
+  // eslint-disable-next-line no-unused-vars
   var option_empty2 = 6
+  // eslint-disable-next-line no-unused-vars
   var soundvol = 7
   var opt_end = 8
 
@@ -41172,6 +44330,7 @@ var MAXSLIDEDOORS = 5;
   // Read This! MENU 1 & 2
   //
   // (enum read_e)
+  // eslint-disable-next-line no-unused-vars
   var rdthsempty1 = 0
   var read1_end = 1
 
@@ -41188,6 +44347,7 @@ var MAXSLIDEDOORS = 5;
   )
 
   // (enum read_e2)
+  // eslint-disable-next-line no-unused-vars
   var rdthsempty2 = 0
   var read2_end = 1
 
@@ -41208,8 +44368,10 @@ var MAXSLIDEDOORS = 5;
   //
   // (enum sound_e)
   var sfx_vol = 0
+  // eslint-disable-next-line no-unused-vars
   var sfx_empty1 = 1
   var music_vol = 2
+  // eslint-disable-next-line no-unused-vars
   var sfx_empty2 = 3
   var sound_end = 4
 
@@ -41249,7 +44411,9 @@ var MAXSLIDEDOORS = 5;
   // "E1M3" or "MAP07".
   //
   function M_SaveDescription() {
-    if (gamemode === commercial) return sprintf("MAP%02d", gamemap)
+    if (gamemode === commercial) {
+      return sprintf("MAP%02d", gamemap)
+    }
     return sprintf("E%dM%d", gameepisode, gamemap)
   }
 
@@ -41280,12 +44444,15 @@ var MAXSLIDEDOORS = 5;
   // quickload.
   //
   function M_QuickLoadFile(data) {
-    if (M_LoadFile(data)) S_StartSound(null, sfx_swtchx)
+    if (M_LoadFile(data)) {
+      S_StartSound(null, sfx_swtchx)
+    }
   }
 
   //
   // Selected from DOOM menu
   //
+  // eslint-disable-next-line no-unused-vars
   function M_LoadGame(choice) {
     if (netgame) {
       M_StartMessage(LOADNET, null, false)
@@ -41301,13 +44468,16 @@ var MAXSLIDEDOORS = 5;
   //
   // Selected from DOOM menu
   //
+  // eslint-disable-next-line no-unused-vars
   function M_SaveGame(choice) {
     if (!usergame) {
       M_StartMessage(SAVEDEAD, null, false)
       return
     }
 
-    if (gamestate !== GS_LEVEL) return
+    if (gamestate !== GS_LEVEL) {
+      return
+    }
 
     // JS: saved (and downloaded) at once, instead of the SaveDef menu
     G_SaveGame(0, M_SaveDescription())
@@ -41324,7 +44494,9 @@ var MAXSLIDEDOORS = 5;
       return
     }
 
-    if (gamestate !== GS_LEVEL) return
+    if (gamestate !== GS_LEVEL) {
+      return
+    }
 
     G_SaveGame(0, M_SaveDescription())
     // JS: the sound of the C M_QuickSaveResponse, after the "y" that
@@ -41408,6 +44580,7 @@ var MAXSLIDEDOORS = 5;
     )
   }
 
+  // eslint-disable-next-line no-unused-vars
   function M_Sound(choice) {
     M_SetupNextMenu(SoundDef)
   }
@@ -41415,10 +44588,14 @@ var MAXSLIDEDOORS = 5;
   function M_SfxVol(choice) {
     switch (choice) {
       case 0:
-        if (snd_SfxVolume) snd_SfxVolume--
+        if (snd_SfxVolume) {
+          snd_SfxVolume = snd_SfxVolume - 1
+        }
         break
       case 1:
-        if (snd_SfxVolume < 15) snd_SfxVolume++
+        if (snd_SfxVolume < 15) {
+          snd_SfxVolume = snd_SfxVolume + 1
+        }
         break
     }
 
@@ -41428,10 +44605,14 @@ var MAXSLIDEDOORS = 5;
   function M_MusicVol(choice) {
     switch (choice) {
       case 0:
-        if (snd_MusicVolume) snd_MusicVolume--
+        if (snd_MusicVolume) {
+          snd_MusicVolume = snd_MusicVolume - 1
+        }
         break
       case 1:
-        if (snd_MusicVolume < 15) snd_MusicVolume++
+        if (snd_MusicVolume < 15) {
+          snd_MusicVolume = snd_MusicVolume + 1
+        }
         break
     }
 
@@ -41453,14 +44634,18 @@ var MAXSLIDEDOORS = 5;
     V_DrawPatchDirect(54, 38, 0, W_CachePatchName("M_SKILL", PU_CACHE))
   }
 
+  // eslint-disable-next-line no-unused-vars
   function M_NewGame(choice) {
     if (netgame && !demoplayback) {
       M_StartMessage(NEWGAME, null, false)
       return
     }
 
-    if (gamemode === commercial) M_SetupNextMenu(NewDef)
-    else M_SetupNextMenu(EpiDef)
+    if (gamemode === commercial) {
+      M_SetupNextMenu(NewDef)
+    } else {
+      M_SetupNextMenu(EpiDef)
+    }
   }
 
   //
@@ -41473,9 +44658,10 @@ var MAXSLIDEDOORS = 5;
   }
 
   function M_VerifyNightmare(ch) {
-    if (ch !== 121)
+    if (ch !== 121) {
       // 'y'
       return
+    }
 
     G_DeferedInitNew(nightmare, epi + 1, 1)
     M_ClearMenus()
@@ -41547,6 +44733,7 @@ var MAXSLIDEDOORS = 5;
     )
   }
 
+  // eslint-disable-next-line no-unused-vars
   function M_Options(choice) {
     M_SetupNextMenu(OptionsDef)
   }
@@ -41554,13 +44741,17 @@ var MAXSLIDEDOORS = 5;
   //
   //      Toggle messages on/off
   //
+  // eslint-disable-next-line no-unused-vars
   function M_ChangeMessages(choice) {
     // warning: unused parameter `int choice'
     choice = 0
     showMessages = 1 - showMessages
 
-    if (!showMessages) players[consoleplayer].message = MSGOFF
-    else players[consoleplayer].message = MSGON
+    if (!showMessages) {
+      players[consoleplayer].message = MSGOFF
+    } else {
+      players[consoleplayer].message = MSGON
+    }
 
     message_dontfuckwithme = true
   }
@@ -41569,15 +44760,17 @@ var MAXSLIDEDOORS = 5;
   // M_EndGame
   //
   function M_EndGameResponse(ch) {
-    if (ch !== 121)
+    if (ch !== 121) {
       // 'y'
       return
+    }
 
     currentMenu.lastOn = itemOn
     M_ClearMenus()
     D_StartTitle()
   }
 
+  // eslint-disable-next-line no-unused-vars
   function M_EndGame(choice) {
     choice = 0
     if (!usergame) {
@@ -41596,16 +44789,19 @@ var MAXSLIDEDOORS = 5;
   //
   // M_ReadThis
   //
+  // eslint-disable-next-line no-unused-vars
   function M_ReadThis(choice) {
     choice = 0
     M_SetupNextMenu(ReadDef1)
   }
 
+  // eslint-disable-next-line no-unused-vars
   function M_ReadThis2(choice) {
     choice = 0
     M_SetupNextMenu(ReadDef2)
   }
 
+  // eslint-disable-next-line no-unused-vars
   function M_FinishReadThis(choice) {
     choice = 0
     M_SetupNextMenu(MainDef)
@@ -41637,13 +44833,16 @@ var MAXSLIDEDOORS = 5;
   ]
 
   function M_QuitResponse(ch) {
-    if (ch !== 121)
+    if (ch !== 121) {
       // 'y'
       return
+    }
     if (!netgame) {
-      if (gamemode === commercial)
+      if (gamemode === commercial) {
         S_StartSound(null, quitsounds2[(gametic >> 2) & 7])
-      else S_StartSound(null, quitsounds[(gametic >> 2) & 7])
+      } else {
+        S_StartSound(null, quitsounds[(gametic >> 2) & 7])
+      }
       // JS: I_Quit runs after the wait, when the sound was heard, and
       // nothing runs meanwhile: I_WaitVBL does not return (a page can
       // not sleep, see I_WaitVBL in i_system.js).
@@ -41652,12 +44851,16 @@ var MAXSLIDEDOORS = 5;
     I_Quit()
   }
 
+  // eslint-disable-next-line no-unused-vars
   function M_QuitDOOM(choice) {
     // We pick index 0 which is language sensitive,
     //  or one at random, between 1 and maximum number.
     // JS: sprintf(endstring, "%s\n\n"DOSY, ...) in C.
-    if (language !== english) endstring = endmsg[0] + "\n\n" + DOSY
-    else endstring = endmsg[(gametic % (NUM_QUITMESSAGES - 2)) + 1] + "\n\n" + DOSY
+    if (language !== english) {
+      endstring = endmsg[0] + "\n\n" + DOSY
+    } else {
+      endstring = endmsg[(gametic % (NUM_QUITMESSAGES - 2)) + 1] + "\n\n" + DOSY
+    }
 
     M_StartMessage(endstring, M_QuitResponse, true)
   }
@@ -41665,14 +44868,19 @@ var MAXSLIDEDOORS = 5;
   function M_ChangeSensitivity(choice) {
     switch (choice) {
       case 0:
-        if (mouseSensitivity) mouseSensitivity--
+        if (mouseSensitivity) {
+          mouseSensitivity = mouseSensitivity - 1
+        }
         break
       case 1:
-        if (mouseSensitivity < 9) mouseSensitivity++
+        if (mouseSensitivity < 9) {
+          mouseSensitivity = mouseSensitivity + 1
+        }
         break
     }
   }
 
+  // eslint-disable-next-line no-unused-vars
   function M_ChangeDetail(choice) {
     choice = 0
     detailLevel = 1 - detailLevel
@@ -41695,14 +44903,14 @@ var MAXSLIDEDOORS = 5;
     switch (choice) {
       case 0:
         if (screenSize > 0) {
-          screenblocks--
-          screenSize--
+          screenblocks = screenblocks - 1
+          screenSize = screenSize - 1
         }
         break
       case 1:
         if (screenSize < 8) {
-          screenblocks++
-          screenSize++
+          screenblocks = screenblocks + 1
+          screenSize = screenSize + 1
         }
         break
     }
@@ -41719,10 +44927,10 @@ var MAXSLIDEDOORS = 5;
 
     xx = x
     V_DrawPatchDirect(xx, y, 0, W_CachePatchName("M_THERML", PU_CACHE))
-    xx += 8
+    xx = xx + 8
     for (i = 0; i < thermWidth; i++) {
       V_DrawPatchDirect(xx, y, 0, W_CachePatchName("M_THERMM", PU_CACHE))
-      xx += 8
+      xx = xx + 8
     }
     V_DrawPatchDirect(xx, y, 0, W_CachePatchName("M_THERMR", PU_CACHE))
 
@@ -41734,6 +44942,7 @@ var MAXSLIDEDOORS = 5;
     )
   }
 
+  // eslint-disable-next-line no-unused-vars
   function M_DrawEmptyCell(menu, item) {
     V_DrawPatchDirect(
       menu.x - 10,
@@ -41743,6 +44952,7 @@ var MAXSLIDEDOORS = 5;
     )
   }
 
+  // eslint-disable-next-line no-unused-vars
   function M_DrawSelCell(menu, item) {
     V_DrawPatchDirect(
       menu.x - 10,
@@ -41763,6 +44973,7 @@ var MAXSLIDEDOORS = 5;
     return
   }
 
+  // eslint-disable-next-line no-unused-vars
   function M_StopMessage() {
     menuactive = messageLastMenuActive
     messageToPrint = 0
@@ -41778,8 +44989,11 @@ var MAXSLIDEDOORS = 5;
 
     for (i = 0; i < string.length; i++) {
       c = HUlib_toupper(string.charCodeAt(i)) - HU_FONTSTART
-      if (c < 0 || c >= HU_FONTSIZE) w += 4
-      else w += hu_font[c].width
+      if (c < 0 || c >= HU_FONTSIZE) {
+        w = w + 4
+      } else {
+        w = w + hu_font[c].width
+      }
     }
 
     return w
@@ -41794,7 +45008,11 @@ var MAXSLIDEDOORS = 5;
     var height = hu_font[0].height
 
     h = height
-    for (i = 0; i < string.length; i++) if (string.charAt(i) === "\n") h += height
+    for (i = 0; i < string.length; i++) {
+      if (string.charAt(i) === "\n") {
+        h = h + height
+      }
+    }
 
     return h
   }
@@ -41819,20 +45037,22 @@ var MAXSLIDEDOORS = 5;
       if (c === 10) {
         // '\n'
         cx = x
-        cy += 12
+        cy = cy + 12
         continue
       }
 
       c = HUlib_toupper(c) - HU_FONTSTART
       if (c < 0 || c >= HU_FONTSIZE) {
-        cx += 4
+        cx = cx + 4
         continue
       }
 
       w = hu_font[c].width
-      if (cx + w > SCREENWIDTH) break
+      if (cx + w > SCREENWIDTH) {
+        break
+      }
       V_DrawPatchDirect(cx, cy, 0, hu_font[c])
-      cx += w
+      cx = cx + w
     }
   }
 
@@ -41885,7 +45105,7 @@ var MAXSLIDEDOORS = 5;
       }
     } else {
       if (ev.type === ev_mouse && menu_mousewait < I_GetTime()) {
-        menu_mousey += ev.data3
+        menu_mousey = menu_mousey + ev.data3
         if (menu_mousey < menu_lasty - 30) {
           ch = KEY_DOWNARROW
           menu_mousewait = I_GetTime() + 5
@@ -41894,11 +45114,11 @@ var MAXSLIDEDOORS = 5;
         } else if (menu_mousey > menu_lasty + 30) {
           ch = KEY_UPARROW
           menu_mousewait = I_GetTime() + 5
-          menu_lasty += 30
+          menu_lasty = menu_lasty + 30
           menu_mousey = menu_lasty // C: mousey = lasty += 30;
         }
 
-        menu_mousex += ev.data2
+        menu_mousex = menu_mousex + ev.data2
         if (menu_mousex < menu_lastx - 30) {
           ch = KEY_LEFTARROW
           menu_mousewait = I_GetTime() + 5
@@ -41907,7 +45127,7 @@ var MAXSLIDEDOORS = 5;
         } else if (menu_mousex > menu_lastx + 30) {
           ch = KEY_RIGHTARROW
           menu_mousewait = I_GetTime() + 5
-          menu_lastx += 30
+          menu_lastx = menu_lastx + 30
           menu_mousex = menu_lastx // C: mousex = lastx += 30;
         }
 
@@ -41925,20 +45145,25 @@ var MAXSLIDEDOORS = 5;
       }
     }
 
-    if (ch === -1) return false
+    if (ch === -1) {
+      return false
+    }
 
     // Take care of any messages that need input
     if (messageToPrint) {
       if (
         messageNeedsInput === true &&
         !(ch === 32 || ch === 110 || ch === 121 || ch === KEY_ESCAPE)
-      )
+      ) {
         // ' ', 'n', 'y'
         return false
+      }
 
       menuactive = messageLastMenuActive
       messageToPrint = 0
-      if (messageRoutine) messageRoutine(ch)
+      if (messageRoutine) {
+        messageRoutine(ch)
+      }
 
       menuactive = false
       S_StartSound(null, sfx_swtchx)
@@ -41951,16 +45176,20 @@ var MAXSLIDEDOORS = 5;
     }
 
     // F-Keys
-    if (!menuactive)
+    if (!menuactive) {
       switch (ch) {
         case KEY_MINUS: // Screen size down
-          if (automapactive || chat_on) return false
+          if (automapactive || chat_on) {
+            return false
+          }
           M_SizeDisplay(0)
           S_StartSound(null, sfx_stnmov)
           return true
 
         case KEY_EQUALS: // Screen size up
-          if (automapactive || chat_on) return false
+          if (automapactive || chat_on) {
+            return false
+          }
           M_SizeDisplay(1)
           S_StartSound(null, sfx_stnmov)
           return true
@@ -41968,8 +45197,11 @@ var MAXSLIDEDOORS = 5;
         case KEY_F1: // Help key
           M_StartControlPanel()
 
-          if (gamemode === retail) currentMenu = ReadDef2
-          else currentMenu = ReadDef1
+          if (gamemode === retail) {
+            currentMenu = ReadDef2
+          } else {
+            currentMenu = ReadDef1
+          }
 
           itemOn = 0
           S_StartSound(null, sfx_swtchn)
@@ -42025,12 +45257,15 @@ var MAXSLIDEDOORS = 5;
           return true
 
         case KEY_F11: // gamma toggle
-          usegamma++
-          if (usegamma > 4) usegamma = 0
+          usegamma = usegamma + 1
+          if (usegamma > 4) {
+            usegamma = 0
+          }
           players[consoleplayer].message = gammamsg[usegamma]
           I_SetPalette(W_CacheLumpName("PLAYPAL", PU_CACHE))
           return true
       }
+    }
 
     // Pop-up menu?
     if (!menuactive) {
@@ -42046,16 +45281,22 @@ var MAXSLIDEDOORS = 5;
     switch (ch) {
       case KEY_DOWNARROW:
         do {
-          if (itemOn + 1 > currentMenu.numitems - 1) itemOn = 0
-          else itemOn++
+          if (itemOn + 1 > currentMenu.numitems - 1) {
+            itemOn = 0
+          } else {
+            itemOn = itemOn + 1
+          }
           S_StartSound(null, sfx_pstop)
         } while (currentMenu.menuitems[itemOn].status === -1)
         return true
 
       case KEY_UPARROW:
         do {
-          if (!itemOn) itemOn = currentMenu.numitems - 1
-          else itemOn--
+          if (!itemOn) {
+            itemOn = currentMenu.numitems - 1
+          } else {
+            itemOn = itemOn - 1
+          }
           S_StartSound(null, sfx_pstop)
         } while (currentMenu.menuitems[itemOn].status === -1)
         return true
@@ -42112,18 +45353,20 @@ var MAXSLIDEDOORS = 5;
         return true
 
       default:
-        for (i = itemOn + 1; i < currentMenu.numitems; i++)
+        for (i = itemOn + 1; i < currentMenu.numitems; i++) {
           if (currentMenu.menuitems[i].alphaKey === ch) {
             itemOn = i
             S_StartSound(null, sfx_pstop)
             return true
           }
-        for (i = 0; i <= itemOn; i++)
+        }
+        for (i = 0; i <= itemOn; i++) {
           if (currentMenu.menuitems[i].alphaKey === ch) {
             itemOn = i
             S_StartSound(null, sfx_pstop)
             return true
           }
+        }
         break
     }
 
@@ -42135,7 +45378,9 @@ var MAXSLIDEDOORS = 5;
   //
   function M_StartControlPanel() {
     // intro might call this repeatedly
-    if (menuactive) return
+    if (menuactive) {
+      return
+    }
 
     menuactive = true
     currentMenu = MainDef // JDC
@@ -42167,28 +45412,33 @@ var MAXSLIDEDOORS = 5;
         // JS: like the C code, the length of the rest of the message
         // (strlen(messageString+start)) is computed again after
         // "start" has moved, in the test after the loop.
-        for (i = 0; i < messageString.length - start; i++)
+        for (i = 0; i < messageString.length - start; i++) {
           if (messageString.charAt(start + i) === "\n") {
             string = messageString.substring(start, start + i)
-            start += i + 1
+            start = start + (i + 1)
             break
           }
+        }
 
         if (i === messageString.length - start) {
           string = messageString.substring(start)
-          start += i
+          start = start + i
         }
 
         x = 160 - idiv(M_StringWidth(string), 2)
         M_WriteText(x, y, string)
-        y += hu_font[0].height
+        y = y + hu_font[0].height
       }
       return
     }
 
-    if (!menuactive) return
+    if (!menuactive) {
+      return
+    }
 
-    if (currentMenu.routine) currentMenu.routine() // call Draw routine
+    if (currentMenu.routine) {
+      currentMenu.routine()
+    } // call Draw routine
 
     // DRAW MENU
     x = currentMenu.x
@@ -42196,14 +45446,15 @@ var MAXSLIDEDOORS = 5;
     max = currentMenu.numitems
 
     for (i = 0; i < max; i++) {
-      if (currentMenu.menuitems[i].name.length)
+      if (currentMenu.menuitems[i].name.length) {
         V_DrawPatchDirect(
           x,
           y,
           0,
           W_CachePatchName(currentMenu.menuitems[i].name, PU_CACHE)
         )
-      y += LINEHEIGHT
+      }
+      y = y + LINEHEIGHT
     }
 
     // DRAW SKULL
@@ -42236,7 +45487,8 @@ var MAXSLIDEDOORS = 5;
   // M_Ticker
   //
   function M_Ticker() {
-    if (--skullAnimCounter <= 0) {
+    skullAnimCounter = skullAnimCounter - 1
+    if (skullAnimCounter <= 0) {
       whichSkull ^= 1
       skullAnimCounter = 8
     }
@@ -42265,8 +45517,8 @@ var MAXSLIDEDOORS = 5;
         //  page. I use CREDIT as second page now, but
         //  kept this hack for educational purposes.
         MainMenu[readthis].copyFrom(MainMenu[quitdoom])
-        MainDef.numitems--
-        MainDef.y += 8
+        MainDef.numitems = MainDef.numitems - 1
+        MainDef.y = MainDef.y + 8
         NewDef.prevMenu = MainDef
         ReadDef1.routine = M_DrawReadThis1
         ReadDef1.x = 330
@@ -42278,7 +45530,7 @@ var MAXSLIDEDOORS = 5;
       //  branching to an ad screen.
       case registered:
         // We need to remove the fourth episode.
-        EpiDef.numitems--
+        EpiDef.numitems = EpiDef.numitems - 1
         break
       case retail:
       // We are fine.
@@ -42289,7 +45541,9 @@ var MAXSLIDEDOORS = 5;
     // JS: the IWADs of DOOM 1.1 and earlier have no M_NMARE: there was no
     // nightmare skill yet. Their skill menu has four items, as it had in
     // 1.1 (-skill 5 still starts a game on nightmare).
-    if (W_CheckNumForName("M_NMARE") === -1) NewDef.numitems = nightmare
+    if (W_CheckNumForName("M_NMARE") === -1) {
+      NewDef.numitems = nightmare
+    }
   }
 
   //### m_misc.js ###############################################################
@@ -42319,6 +45573,7 @@ var MAXSLIDEDOORS = 5;
   // Returns the final X coordinate
   // HU_Init must have been called to init the font
   //
+  // eslint-disable-next-line no-unused-vars
   function M_DrawText(x, y, direct, string) {
     var c
     var w
@@ -42327,24 +45582,30 @@ var MAXSLIDEDOORS = 5;
     for (i = 0; i < string.length; i++) {
       // toupper (*string) - HU_FONTSTART
       c = string.charCodeAt(i)
-      if (c >= 97 && c <= 122)
+      if (c >= 97 && c <= 122) {
         // 'a'..'z'
         c -= 32
+      }
       c -= HU_FONTSTART
 
       // JS: the C test is "c > HU_FONTSIZE", which lets c == HU_FONTSIZE
       // (the '`' character) read past the end of hu_font[]. That would
       // crash here, so that character is skipped too.
       if (c < 0 || c >= HU_FONTSIZE) {
-        x += 4
+        x = x + 4
         continue
       }
 
       w = hu_font[c].width
-      if (x + w > SCREENWIDTH) break
-      if (direct) V_DrawPatchDirect(x, y, 0, hu_font[c])
-      else V_DrawPatch(x, y, 0, hu_font[c])
-      x += w
+      if (x + w > SCREENWIDTH) {
+        break
+      }
+      if (direct) {
+        V_DrawPatchDirect(x, y, 0, hu_font[c])
+      } else {
+        V_DrawPatch(x, y, 0, hu_font[c])
+      }
+      x = x + w
     }
 
     return x
@@ -42370,7 +45631,9 @@ var MAXSLIDEDOORS = 5;
   function M_WriteFile(name, source, length) {
     var copy
 
-    if (length > source.length) return false
+    if (length > source.length) {
+      return false
+    }
 
     copy = new Uint8Array(length)
     copy.set(source.subarray(0, length))
@@ -42391,7 +45654,9 @@ var MAXSLIDEDOORS = 5;
   function M_ReadFile(name) {
     var data = m_files["$" + name]
 
-    if (!data) return null
+    if (!data) {
+      return null
+    }
 
     return new Uint8Array(data) // a copy
   }
@@ -42902,14 +46167,16 @@ var MAXSLIDEDOORS = 5;
         defaults[i].defaultvalue < 0xfff
       ) {
         v = M_GetDefault(defaults[i])
-        f += sprintf("%s\t\t%i\n", defaults[i].name, v)
+        f = f + sprintf("%s\t\t%i\n", defaults[i].name, v)
       } else {
-        f += sprintf('%s\t\t"%s"\n', defaults[i].name, M_GetDefault(defaults[i]))
+        f = f + sprintf('%s\t\t"%s"\n', defaults[i].name, M_GetDefault(defaults[i]))
       }
     }
 
     bytes = new Uint8Array(f.length)
-    for (i = 0; i < f.length; i++) bytes[i] = f.charCodeAt(i) & 0xff
+    for (i = 0; i < f.length; i++) {
+      bytes[i] = f.charCodeAt(i) & 0xff
+    }
 
     // can't write the file, but don't complain
     M_WriteFile(defaultfile, bytes, bytes.length)
@@ -42928,18 +46195,27 @@ var MAXSLIDEDOORS = 5;
 
     if (hex) {
       m = /^[ \t\n\v\f\r]*([-+]?)(?:0[xX])?([0-9a-fA-F]+)/.exec(text)
-      if (!m) return null
+      if (!m) {
+        return null
+      }
       value = parseInt(m[2], 16)
     } else {
       m = /^[ \t\n\v\f\r]*([-+]?)(0[xX][0-9a-fA-F]+|0[0-7]*|[1-9][0-9]*)/.exec(text)
-      if (!m) return null
-      if (m[2].charAt(1) === "x" || m[2].charAt(1) === "X")
+      if (!m) {
+        return null
+      }
+      if (m[2].charAt(1) === "x" || m[2].charAt(1) === "X") {
         value = parseInt(m[2].substring(2), 16)
-      else if (m[2].charAt(0) === "0") value = parseInt(m[2], 8)
-      else value = parseInt(m[2], 10)
+      } else if (m[2].charAt(0) === "0") {
+        value = parseInt(m[2], 8)
+      } else {
+        value = parseInt(m[2], 10)
+      }
     }
 
-    if (m[1] === "-") value = -value
+    if (m[1] === "-") {
+      value = -value
+    }
     return value | 0
   }
 
@@ -42960,21 +46236,26 @@ var MAXSLIDEDOORS = 5;
 
     // set everything to base values
     numdefaults = defaults.length
-    for (i = 0; i < numdefaults; i++)
+    for (i = 0; i < numdefaults; i++) {
       M_SetDefault(defaults[i], defaults[i].defaultvalue)
+    }
 
     // check for a custom default file
     i = M_CheckParm("-config")
     if (i && i < myargc - 1) {
       defaultfile = myargv[i + 1]
       printf("\tdefault file: %s\n", defaultfile)
-    } else defaultfile = basedefault
+    } else {
+      defaultfile = basedefault
+    }
 
     // read the file in, overriding any set defaults
     file = M_ReadFile(defaultfile)
     if (file !== null) {
       text = ""
-      for (i = 0; i < file.length; i++) text += String.fromCharCode(file[i])
+      for (i = 0; i < file.length; i++) {
+        text = text + String.fromCharCode(file[i])
+      }
 
       // JS: each match of this expression is one
       //   fscanf (f, "%79s %[^\n]\n", def, strparm)
@@ -42999,17 +46280,24 @@ var MAXSLIDEDOORS = 5;
             // JS: drop the first and the last character (the quotes)
             newstring = strparm.slice(1, strparm.length - 1)
           } else if (strparm.charAt(0) === "0" && strparm.charAt(1) === "x") {
-            if (M_ScanInt(strparm.substring(2), true) !== null)
+            if (M_ScanInt(strparm.substring(2), true) !== null) {
               parm = M_ScanInt(strparm.substring(2), true)
+            }
           } else {
-            if (M_ScanInt(strparm, false) !== null) parm = M_ScanInt(strparm, false)
+            if (M_ScanInt(strparm, false) !== null) {
+              parm = M_ScanInt(strparm, false)
+            }
           }
-          for (i = 0; i < numdefaults; i++)
+          for (i = 0; i < numdefaults; i++) {
             if (def === defaults[i].name) {
-              if (!isstring) M_SetDefault(defaults[i], parm)
-              else M_SetDefault(defaults[i], newstring)
+              if (!isstring) {
+                M_SetDefault(defaults[i], parm)
+              } else {
+                M_SetDefault(defaults[i], newstring)
+              }
               break
             }
+          }
         }
       }
     }
@@ -43082,16 +46370,26 @@ var MAXSLIDEDOORS = 5;
     d = 0
 
     for (i = 0; i < width * height; i++) {
-      if ((data[d] & 0xc0) !== 0xc0) pcx[pack++] = data[d++]
-      else {
-        pcx[pack++] = 0xc1
-        pcx[pack++] = data[d++]
+      if ((data[d] & 0xc0) !== 0xc0) {
+        pcx[pack] = data[d]
+        pack = pack + 1
+        d = d + 1
+      } else {
+        pcx[pack] = 0xc1
+        pack = pack + 1
+        pcx[pack] = data[d]
+        pack = pack + 1
+        d = d + 1
       }
     }
 
     // write the palette
-    pcx[pack++] = 0x0c // palette ID byte
-    for (i = 0; i < 768; i++) pcx[pack++] = palette[i]
+    pcx[pack] = 0x0c
+    pack = pack + 1 // palette ID byte
+    for (i = 0; i < 768; i++) {
+      pcx[pack] = palette[i]
+      pack = pack + 1
+    }
 
     // write output file
     length = pack
@@ -43122,9 +46420,13 @@ var MAXSLIDEDOORS = 5;
 
     for (i = 0; i <= 99; i++) {
       lbmname = "DOOM" + idiv(i, 10) + (i % 10) + ".pcx"
-      if (!screenshotnames.hasOwnProperty(lbmname)) break // file doesn't exist
+      if (!screenshotnames.hasOwnProperty(lbmname)) {
+        break
+      } // file doesn't exist
     }
-    if (i === 100) I_Error("M_ScreenShot: Couldn't create a PCX")
+    if (i === 100) {
+      I_Error("M_ScreenShot: Couldn't create a PCX")
+    }
     screenshotnames[lbmname] = true
 
     // save the pcx file
@@ -43179,8 +46481,9 @@ var MAXSLIDEDOORS = 5;
     // JS: C reads -port before it looks for -net, so the message is printed
     // in a single player game too. There is no port to change here.
     p = M_CheckParm("-port")
-    if (p && p < myargc - 1)
-      printf("using alternate port %i\n", parseInt(myargv[p + 1], 10) | 0) // atoi
+    if (p && p < myargc - 1) {
+      printf("using alternate port %i\n", parseInt(myargv[p + 1], 10) | 0)
+    } // atoi
 
     // single player game
     netgame = false
@@ -43192,9 +46495,11 @@ var MAXSLIDEDOORS = 5;
 
   function I_NetCmd() {
     // JS: there is never anybody else to talk to.
-    if (doomcom.command === CMD_GET) doomcom.remotenode = -1
-    else if (doomcom.command !== CMD_SEND)
+    if (doomcom.command === CMD_GET) {
+      doomcom.remotenode = -1
+    } else if (doomcom.command !== CMD_SEND) {
       I_Error("Bad net cmd: %i\n", doomcom.command)
+    }
   }
 
   //### d_net.js ################################################################
@@ -43269,7 +46574,9 @@ var MAXSLIDEDOORS = 5;
     this.starttic = src.starttic
     this.player = src.player
     this.numtics = src.numtics
-    for (i = 0; i < BACKUPTICS; i++) this.cmds[i].copyFrom(src.cmds[i])
+    for (i = 0; i < BACKUPTICS; i++) {
+      this.cmds[i].copyFrom(src.cmds[i])
+    }
   }
 
   function doomcom_t() {
@@ -43377,6 +46684,7 @@ var MAXSLIDEDOORS = 5;
   })
 
   var maketic = 0
+  // eslint-disable-next-line no-unused-vars
   var lastnettic = 0
   var skiptics = 0
   var ticdup = 1
@@ -43412,9 +46720,15 @@ var MAXSLIDEDOORS = 5;
 
     delta = low - (maketic & 0xff)
 
-    if (delta >= -64 && delta <= 64) return (maketic & ~0xff) + low
-    if (delta > 64) return (maketic & ~0xff) - 256 + low
-    if (delta < -64) return (maketic & ~0xff) + 256 + low
+    if (delta >= -64 && delta <= 64) {
+      return (maketic & ~0xff) + low
+    }
+    if (delta > 64) {
+      return (maketic & ~0xff) - 256 + low
+    }
+    if (delta < -64) {
+      return (maketic & ~0xff) + 256 + low
+    }
 
     I_Error("ExpandTics: strange value %i at maketic %i", low, maketic)
     return 0
@@ -43432,9 +46746,13 @@ var MAXSLIDEDOORS = 5;
       return
     }
 
-    if (demoplayback) return
+    if (demoplayback) {
+      return
+    }
 
-    if (!netgame) I_Error("Tried to transmit to another node")
+    if (!netgame) {
+      I_Error("Tried to transmit to another node")
+    }
 
     doomcom.command = CMD_SEND
     doomcom.remotenode = node
@@ -43455,19 +46773,28 @@ var MAXSLIDEDOORS = 5;
       return true
     }
 
-    if (!netgame) return false
+    if (!netgame) {
+      return false
+    }
 
-    if (demoplayback) return false
+    if (demoplayback) {
+      return false
+    }
 
     doomcom.command = CMD_GET
     I_NetCmd()
 
-    if (doomcom.remotenode === -1) return false
-
-    if (doomcom.datalength !== NetbufferSize()) return false
-
-    if (NetbufferChecksum() !== (netbuffer.checksum & NCMD_CHECKSUM) >>> 0)
+    if (doomcom.remotenode === -1) {
       return false
+    }
+
+    if (doomcom.datalength !== NetbufferSize()) {
+      return false
+    }
+
+    if (NetbufferChecksum() !== (netbuffer.checksum & NCMD_CHECKSUM) >>> 0) {
+      return false
+    }
 
     return true
   }
@@ -43487,7 +46814,9 @@ var MAXSLIDEDOORS = 5;
     var start
 
     while (HGetPacket()) {
-      if (netbuffer.checksum & NCMD_SETUP) continue // extra setup packet
+      if (netbuffer.checksum & NCMD_SETUP) {
+        continue
+      } // extra setup packet
 
       netconsole = netbuffer.player & ~PL_DRONE
       netnode = doomcom.remotenode
@@ -43499,17 +46828,23 @@ var MAXSLIDEDOORS = 5;
 
       // check for exiting the game
       if (netbuffer.checksum & NCMD_EXIT) {
-        if (!nodeingame[netnode]) continue
+        if (!nodeingame[netnode]) {
+          continue
+        }
         nodeingame[netnode] = false
         playeringame[netconsole] = false
         exitmsg = "Player " + (netconsole + 1) + " left the game"
         players[consoleplayer].message = exitmsg
-        if (demorecording) G_CheckDemoStatus()
+        if (demorecording) {
+          G_CheckDemoStatus()
+        }
         continue
       }
 
       // check for a remote game kill
-      if (netbuffer.checksum & NCMD_KILL) I_Error("Killed by network driver")
+      if (netbuffer.checksum & NCMD_KILL) {
+        I_Error("Killed by network driver")
+      }
 
       nodeforplayer[netconsole] = netnode
 
@@ -43518,13 +46853,17 @@ var MAXSLIDEDOORS = 5;
         resendto[netnode] = ExpandTics(netbuffer.retransmitfrom)
         resendcount[netnode] = RESENDCOUNT
       } else {
-        resendcount[netnode]--
+        resendcount[netnode] = resendcount[netnode] - 1
       }
 
       // check for out of order / duplicated packet
-      if (realend === nettics[netnode]) continue
+      if (realend === nettics[netnode]) {
+        continue
+      }
 
-      if (realend < nettics[netnode]) continue
+      if (realend < nettics[netnode]) {
+        continue
+      }
 
       // check for a missed packet
       if (realstart > nettics[netnode]) {
@@ -43541,9 +46880,9 @@ var MAXSLIDEDOORS = 5;
 
       while (nettics[netnode] < realend) {
         dest = netcmds[netconsole][nettics[netnode] % BACKUPTICS]
-        nettics[netnode]++
+        nettics[netnode] = nettics[netnode] + 1
         dest.copyFrom(netbuffer.cmds[src])
-        src++
+        src = src + 1
       }
     }
   }
@@ -43584,14 +46923,18 @@ var MAXSLIDEDOORS = 5;
       for (i = 0; i < newtics; i++) {
         I_StartTic()
         D_ProcessEvents()
-        if (maketic - gameticdiv >= BACKUPTICS / 2 - 1) break // can't hold any more
+        if (maketic - gameticdiv >= BACKUPTICS / 2 - 1) {
+          break
+        } // can't hold any more
 
         //printf ("mk:%i ",maketic);
         G_BuildTiccmd(localcmds[maketic % BACKUPTICS])
-        maketic++
+        maketic = maketic + 1
       }
 
-      if (singletics) return // singletic update is syncronous
+      if (singletics) {
+        return
+      } // singletic update is syncronous
 
       // send the packet to the other nodes
       for (i = 0; i < doomcom.numnodes; i++) {
@@ -43601,13 +46944,15 @@ var MAXSLIDEDOORS = 5;
           realstart = resendto[i]
           netbuffer.starttic = realstart & 0xff
           netbuffer.numtics = (maketic - realstart) & 0xff
-          if (netbuffer.numtics > BACKUPTICS)
+          if (netbuffer.numtics > BACKUPTICS) {
             I_Error("NetUpdate: netbuffer->numtics > BACKUPTICS")
+          }
 
           resendto[i] = maketic - doomcom.extratics
 
-          for (j = 0; j < netbuffer.numtics; j++)
+          for (j = 0; j < netbuffer.numtics; j++) {
             netbuffer.cmds[j].copyFrom(localcmds[(realstart + j) % BACKUPTICS])
+          }
 
           if (remoteresend[i]) {
             netbuffer.retransmitfrom = nettics[i] & 0xff // JS: byte
@@ -43651,7 +46996,9 @@ var MAXSLIDEDOORS = 5;
 
     // I_InitNetwork sets doomcom and netgame
     I_InitNetwork()
-    if (doomcom.id !== DOOMCOM_ID) I_Error("Doomcom buffer invalid!")
+    if (doomcom.id !== DOOMCOM_ID) {
+      I_Error("Doomcom buffer invalid!")
+    }
 
     netbuffer = doomcom.data
     consoleplayer = displayplayer = doomcom.consoleplayer
@@ -43667,10 +47014,16 @@ var MAXSLIDEDOORS = 5;
     // read values out of doomcom
     ticdup = doomcom.ticdup
     maxsend = idiv(BACKUPTICS, 2 * ticdup) - 1
-    if (maxsend < 1) maxsend = 1
+    if (maxsend < 1) {
+      maxsend = 1
+    }
 
-    for (i = 0; i < doomcom.numplayers; i++) playeringame[i] = true
-    for (i = 0; i < doomcom.numnodes; i++) nodeingame[i] = true
+    for (i = 0; i < doomcom.numplayers; i++) {
+      playeringame[i] = true
+    }
+    for (i = 0; i < doomcom.numnodes; i++) {
+      nodeingame[i] = true
+    }
 
     printf(
       "player %i of %i (%i nodes)\n",
@@ -43689,14 +47042,19 @@ var MAXSLIDEDOORS = 5;
     var i
     var j
 
-    if (!netgame || !usergame || consoleplayer === -1 || demoplayback) return
+    if (!netgame || !usergame || consoleplayer === -1 || demoplayback) {
+      return
+    }
 
     // send a bunch of packets for security
     netbuffer.player = consoleplayer
     netbuffer.numtics = 0
     for (i = 0; i < 4; i++) {
-      for (j = 1; j < doomcom.numnodes; j++)
-        if (nodeingame[j]) HSendPacket(j, NCMD_EXIT)
+      for (j = 1; j < doomcom.numnodes; j++) {
+        if (nodeingame[j]) {
+          HSendPacket(j, NCMD_EXIT)
+        }
+      }
       I_WaitVBL(1)
     }
   }
@@ -43704,6 +47062,7 @@ var MAXSLIDEDOORS = 5;
   //
   // TryRunTics
   //
+  // eslint-disable-next-line no-unused-vars
   var frametics = [0, 0, 0, 0]
   var frameon = 0
   var frameskip = [0, 0, 0, 0]
@@ -43742,30 +47101,42 @@ var MAXSLIDEDOORS = 5;
     numplaying = 0
     for (i = 0; i < doomcom.numnodes; i++) {
       if (nodeingame[i]) {
-        numplaying++
-        if (nettics[i] < lowtic) lowtic = nettics[i]
+        numplaying = numplaying + 1
+        if (nettics[i] < lowtic) {
+          lowtic = nettics[i]
+        }
       }
     }
     availabletics = lowtic - idiv(gametic, ticdup)
 
     // decide how many tics to run
-    if (realtics < availabletics - 1) counts = realtics + 1
-    else if (realtics < availabletics) counts = realtics
-    else counts = availabletics
+    if (realtics < availabletics - 1) {
+      counts = realtics + 1
+    } else if (realtics < availabletics) {
+      counts = realtics
+    } else {
+      counts = availabletics
+    }
 
-    if (counts < 1) counts = 1
+    if (counts < 1) {
+      counts = 1
+    }
 
-    frameon++
+    frameon = frameon + 1
 
     if (!demoplayback) {
       // ideally nettics[0] should be 1 - 3 tics above lowtic
       // if we are consistantly slower, speed up time
-      for (i = 0; i < MAXPLAYERS; i++) if (playeringame[i]) break
+      for (i = 0; i < MAXPLAYERS; i++) {
+        if (playeringame[i]) {
+          break
+        }
+      }
       if (consoleplayer === i) {
         // the key player does not adapt
       } else {
         if (nettics[0] <= nettics[nodeforplayer[i]]) {
-          gametime--
+          gametime = gametime - 1
           // printf ("-");
         }
         frameskip[frameon & 3] = oldnettics > nettics[nodeforplayer[i]] ? 1 : 0
@@ -43780,18 +47151,25 @@ var MAXSLIDEDOORS = 5;
     // wait for new tics if needed
     // JS: instead of waiting, give up until the next frame.
     if (lowtic < idiv(gametic, ticdup) + counts) {
-      if (lowtic < idiv(gametic, ticdup)) I_Error("TryRunTics: lowtic < gametic")
+      if (lowtic < idiv(gametic, ticdup)) {
+        I_Error("TryRunTics: lowtic < gametic")
+      }
       return false
     }
 
     // run the count * ticdup dics
-    while (counts--) {
+    while (counts) {
+      counts = counts - 1
       for (i = 0; i < ticdup; i++) {
-        if (idiv(gametic, ticdup) > lowtic) I_Error("gametic>lowtic")
-        if (advancedemo) D_DoAdvanceDemo()
+        if (idiv(gametic, ticdup) > lowtic) {
+          I_Error("gametic>lowtic")
+        }
+        if (advancedemo) {
+          D_DoAdvanceDemo()
+        }
         M_Ticker()
         G_Ticker()
-        gametic++
+        gametic = gametic + 1
 
         // modify command for duplicated tics
         if (i !== ticdup - 1) {
@@ -43799,7 +47177,9 @@ var MAXSLIDEDOORS = 5;
           for (j = 0; j < MAXPLAYERS; j++) {
             cmd = netcmds[j][buf]
             cmd.chatchar = 0
-            if (cmd.buttons & BT_SPECIAL) cmd.buttons = 0
+            if (cmd.buttons & BT_SPECIAL) {
+              cmd.buttons = 0
+            }
           }
         }
       }
@@ -43861,6 +47241,7 @@ var MAXSLIDEDOORS = 5;
 
   var timingdemo = false // if true, exit with report on completion
   var nodrawers = false // for comparative timing purposes
+  // eslint-disable-next-line no-unused-vars
   var noblit = false // for comparative timing purposes
   var starttime = 0 // for comparative timing purposes
 
@@ -43881,6 +47262,7 @@ var MAXSLIDEDOORS = 5;
   var consoleplayer = 0 // player taking events and displaying
   var displayplayer = 0 // view being displayed
   var gametic = 0
+  // eslint-disable-next-line no-unused-vars
   var levelstarttic = 0 // gametic at level start
   var totalkills = 0 // for intermission
   var totalitems = 0
@@ -43991,6 +47373,7 @@ var MAXSLIDEDOORS = 5;
 
   // for statistics driver
   // JS: see G_DoCompleted. There is no statistics driver in a browser.
+  // eslint-disable-next-line no-unused-vars
   var statcopy = null
 
   //
@@ -43999,6 +47382,7 @@ var MAXSLIDEDOORS = 5;
   // word: forwardmove, sidemove and angleturn, in little endian order.
   // (Nothing calls this function.)
   //
+  // eslint-disable-next-line no-unused-vars
   function G_CmdChecksum(cmd) {
     var sum = 0
 
@@ -44054,47 +47438,70 @@ var MAXSLIDEDOORS = 5;
       joyxmove > 0 ||
       gamekeydown[key_right] ||
       gamekeydown[key_left]
-    )
-      turnheld += ticdup
-    else turnheld = 0
+    ) {
+      turnheld = turnheld + ticdup
+    } else {
+      turnheld = 0
+    }
 
-    if (turnheld < SLOWTURNTICS)
-      tspeed = 2 // slow turn
-    else tspeed = speed
+    if (turnheld < SLOWTURNTICS) {
+      tspeed = 2
+    } // slow turn
+    else {
+      tspeed = speed
+    }
 
     // let movement keys cancel each other out
     if (strafe) {
       if (gamekeydown[key_right]) {
         // fprintf(stderr, "strafe right\n");
-        side += sidemove[speed]
+        side = side + sidemove[speed]
       }
       if (gamekeydown[key_left]) {
         //  fprintf(stderr, "strafe left\n");
         side -= sidemove[speed]
       }
-      if (joyxmove > 0) side += sidemove[speed]
-      if (joyxmove < 0) side -= sidemove[speed]
+      if (joyxmove > 0) {
+        side = side + sidemove[speed]
+      }
+      if (joyxmove < 0) {
+        side -= sidemove[speed]
+      }
     } else {
-      if (gamekeydown[key_right])
+      if (gamekeydown[key_right]) {
         cmd.angleturn = int16(cmd.angleturn - angleturn[tspeed])
-      if (gamekeydown[key_left])
+      }
+      if (gamekeydown[key_left]) {
         cmd.angleturn = int16(cmd.angleturn + angleturn[tspeed])
-      if (joyxmove > 0) cmd.angleturn = int16(cmd.angleturn - angleturn[tspeed])
-      if (joyxmove < 0) cmd.angleturn = int16(cmd.angleturn + angleturn[tspeed])
+      }
+      if (joyxmove > 0) {
+        cmd.angleturn = int16(cmd.angleturn - angleturn[tspeed])
+      }
+      if (joyxmove < 0) {
+        cmd.angleturn = int16(cmd.angleturn + angleturn[tspeed])
+      }
     }
 
     if (gamekeydown[key_up]) {
       // fprintf(stderr, "up\n");
-      forward += forwardmove[speed]
+      forward = forward + forwardmove[speed]
     }
     if (gamekeydown[key_down]) {
       // fprintf(stderr, "down\n");
       forward -= forwardmove[speed]
     }
-    if (joyymove < 0) forward += forwardmove[speed]
-    if (joyymove > 0) forward -= forwardmove[speed]
-    if (gamekeydown[key_straferight]) side += sidemove[speed]
-    if (gamekeydown[key_strafeleft]) side -= sidemove[speed]
+    if (joyymove < 0) {
+      forward = forward + forwardmove[speed]
+    }
+    if (joyymove > 0) {
+      forward -= forwardmove[speed]
+    }
+    if (gamekeydown[key_straferight]) {
+      side = side + sidemove[speed]
+    }
+    if (gamekeydown[key_strafeleft]) {
+      side -= sidemove[speed]
+    }
 
     // buttons
     cmd.chatchar = uint8(HU_dequeueChatChar())
@@ -44103,8 +47510,9 @@ var MAXSLIDEDOORS = 5;
       gamekeydown[key_fire] ||
       mousearray[mousebuttons + mousebfire] ||
       joyarray[joybuttons + joybfire]
-    )
+    ) {
       cmd.buttons |= BT_ATTACK
+    }
 
     if (gamekeydown[key_use] || joyarray[joybuttons + joybuse]) {
       cmd.buttons |= BT_USE
@@ -44113,26 +47521,33 @@ var MAXSLIDEDOORS = 5;
     }
 
     // chainsaw overrides
-    for (i = 0; i < NUMWEAPONS - 1; i++)
+    for (i = 0; i < NUMWEAPONS - 1; i++) {
       if (gamekeydown["1".charCodeAt(0) + i]) {
         cmd.buttons |= BT_CHANGE
         cmd.buttons = uint8(cmd.buttons | (i << BT_WEAPONSHIFT))
         break
       }
+    }
 
     // mouse
-    if (mousearray[mousebuttons + mousebforward]) forward += forwardmove[speed]
+    if (mousearray[mousebuttons + mousebforward]) {
+      forward = forward + forwardmove[speed]
+    }
 
     // forward double click
     if (mousearray[mousebuttons + mousebforward] !== dclickstate && dclicktime > 1) {
       dclickstate = mousearray[mousebuttons + mousebforward]
-      if (dclickstate) dclicks++
+      if (dclickstate) {
+        dclicks = dclicks + 1
+      }
       if (dclicks === 2) {
         cmd.buttons |= BT_USE
         dclicks = 0
-      } else dclicktime = 0
+      } else {
+        dclicktime = 0
+      }
     } else {
-      dclicktime += ticdup
+      dclicktime = dclicktime + ticdup
       if (dclicktime > 20) {
         dclicks = 0
         dclickstate = 0
@@ -44147,29 +47562,42 @@ var MAXSLIDEDOORS = 5;
         : 0
     if (bstrafe !== dclickstate2 && dclicktime2 > 1) {
       dclickstate2 = bstrafe
-      if (dclickstate2) dclicks2++
+      if (dclickstate2) {
+        dclicks2 = dclicks2 + 1
+      }
       if (dclicks2 === 2) {
         cmd.buttons |= BT_USE
         dclicks2 = 0
-      } else dclicktime2 = 0
+      } else {
+        dclicktime2 = 0
+      }
     } else {
-      dclicktime2 += ticdup
+      dclicktime2 = dclicktime2 + ticdup
       if (dclicktime2 > 20) {
         dclicks2 = 0
         dclickstate2 = 0
       }
     }
 
-    forward += mousey
-    if (strafe) side += mousex * 2
-    else cmd.angleturn = int16(cmd.angleturn - mousex * 0x8)
+    forward = forward + mousey
+    if (strafe) {
+      side = side + mousex * 2
+    } else {
+      cmd.angleturn = int16(cmd.angleturn - mousex * 0x8)
+    }
 
     mousex = mousey = 0
 
-    if (forward > MAXPLMOVE()) forward = MAXPLMOVE()
-    else if (forward < -MAXPLMOVE()) forward = -MAXPLMOVE()
-    if (side > MAXPLMOVE()) side = MAXPLMOVE()
-    else if (side < -MAXPLMOVE()) side = -MAXPLMOVE()
+    if (forward > MAXPLMOVE()) {
+      forward = MAXPLMOVE()
+    } else if (forward < -MAXPLMOVE()) {
+      forward = -MAXPLMOVE()
+    }
+    if (side > MAXPLMOVE()) {
+      side = MAXPLMOVE()
+    } else if (side < -MAXPLMOVE()) {
+      side = -MAXPLMOVE()
+    }
 
     cmd.forwardmove = int8(cmd.forwardmove + forward)
     cmd.sidemove = int8(cmd.sidemove + side)
@@ -44210,19 +47638,25 @@ var MAXSLIDEDOORS = 5;
     // its episode, set by G_InitNew (SKY4 for episode 4), as in DOS.
     if (gamemode === commercial) {
       skytexture = R_TextureNumForName("SKY3")
-      if (gamemap < 12) skytexture = R_TextureNumForName("SKY1")
-      else if (gamemap < 21) skytexture = R_TextureNumForName("SKY2")
+      if (gamemap < 12) {
+        skytexture = R_TextureNumForName("SKY1")
+      } else if (gamemap < 21) {
+        skytexture = R_TextureNumForName("SKY2")
+      }
     }
 
     levelstarttic = gametic // for time calculation
 
-    if (wipegamestate === GS_LEVEL) wipegamestate = -1 // force a wipe
+    if (wipegamestate === GS_LEVEL) {
+      wipegamestate = -1
+    } // force a wipe
 
     gamestate = GS_LEVEL
 
     for (i = 0; i < MAXPLAYERS; i++) {
-      if (playeringame[i] && players[i].playerstate === PST_DEAD)
+      if (playeringame[i] && players[i].playerstate === PST_DEAD) {
         players[i].playerstate = PST_REBORN
+      }
       memset(players[i].frags, 0)
     }
 
@@ -44258,8 +47692,10 @@ var MAXSLIDEDOORS = 5;
     ) {
       // spy mode
       do {
-        displayplayer++
-        if (displayplayer === MAXPLAYERS) displayplayer = 0
+        displayplayer = displayplayer + 1
+        if (displayplayer === MAXPLAYERS) {
+          displayplayer = 0
+        }
       } while (!playeringame[displayplayer] && displayplayer !== consoleplayer)
       return true
     }
@@ -44289,13 +47725,21 @@ var MAXSLIDEDOORS = 5;
       //     return true;
       // }
       // #endif
-      if (HU_Responder(ev)) return true // chat ate the event
-      if (ST_Responder(ev)) return true // status window ate it
-      if (AM_Responder(ev)) return true // automap ate it
+      if (HU_Responder(ev)) {
+        return true
+      } // chat ate the event
+      if (ST_Responder(ev)) {
+        return true
+      } // status window ate it
+      if (AM_Responder(ev)) {
+        return true
+      } // automap ate it
     }
 
     if (gamestate === GS_FINALE) {
-      if (F_Responder(ev)) return true // finale ate the event
+      if (F_Responder(ev)) {
+        return true
+      } // finale ate the event
     }
 
     switch (ev.type) {
@@ -44304,11 +47748,15 @@ var MAXSLIDEDOORS = 5;
           sendpause = true
           return true
         }
-        if (ev.data1 < NUMKEYS) gamekeydown[ev.data1] = true
+        if (ev.data1 < NUMKEYS) {
+          gamekeydown[ev.data1] = true
+        }
         return true // eat key down events
 
       case ev_keyup:
-        if (ev.data1 < NUMKEYS) gamekeydown[ev.data1] = false
+        if (ev.data1 < NUMKEYS) {
+          gamekeydown[ev.data1] = false
+        }
         return false // always let key up events filter down
 
       case ev_mouse:
@@ -44345,8 +47793,11 @@ var MAXSLIDEDOORS = 5;
     var cmd
 
     // do player reborns if needed
-    for (i = 0; i < MAXPLAYERS; i++)
-      if (playeringame[i] && players[i].playerstate === PST_REBORN) G_DoReborn(i)
+    for (i = 0; i < MAXPLAYERS; i++) {
+      if (playeringame[i] && players[i].playerstate === PST_REBORN) {
+        G_DoReborn(i)
+      }
+    }
 
     // do things to change the game state
     while (gameaction !== ga_nothing) {
@@ -44394,8 +47845,12 @@ var MAXSLIDEDOORS = 5;
 
         cmd.copyFrom(netcmds[i][buf])
 
-        if (demoplayback) G_ReadDemoTiccmd(cmd)
-        if (demorecording) G_WriteDemoTiccmd(cmd)
+        if (demoplayback) {
+          G_ReadDemoTiccmd(cmd)
+        }
+        if (demorecording) {
+          G_WriteDemoTiccmd(cmd)
+        }
 
         // check for turbo cheats
         if (
@@ -44417,8 +47872,11 @@ var MAXSLIDEDOORS = 5;
           }
           // JS: consistancy[][] is an Int16Array: the value is
           // truncated to a short, like in C.
-          if (players[i].mo) consistancy[i][buf] = players[i].mo.x
-          else consistancy[i][buf] = rndindex
+          if (players[i].mo) {
+            consistancy[i][buf] = players[i].mo.x
+          } else {
+            consistancy[i][buf] = rndindex
+          }
         }
       }
     }
@@ -44430,12 +47888,17 @@ var MAXSLIDEDOORS = 5;
           switch (players[i].cmd.buttons & BT_SPECIALMASK) {
             case BTS_PAUSE:
               paused = !paused // C: paused ^= 1
-              if (paused) S_PauseSound()
-              else S_ResumeSound()
+              if (paused) {
+                S_PauseSound()
+              } else {
+                S_ResumeSound()
+              }
               break
 
             case BTS_SAVEGAME:
-              if (savedescription === "") savedescription = "NET GAME"
+              if (savedescription === "") {
+                savedescription = "NET GAME"
+              }
               savegameslot = (players[i].cmd.buttons & BTS_SAVEMASK) >> BTS_SAVESHIFT
               gameaction = ga_savegame
               break
@@ -44477,7 +47940,9 @@ var MAXSLIDEDOORS = 5;
   // Called at the start.
   // Called by the game initialization functions.
   //
+  // eslint-disable-next-line no-unused-vars
   function G_InitPlayer(player) {
+    // eslint-disable-next-line no-unused-vars
     var p
 
     // set up the saved info
@@ -44542,7 +48007,9 @@ var MAXSLIDEDOORS = 5;
     p.weaponowned[wp_pistol] = true
     p.ammo[am_clip] = 50
 
-    for (i = 0; i < NUMAMMO; i++) p.maxammo[i] = maxammo[i]
+    for (i = 0; i < NUMAMMO; i++) {
+      p.maxammo[i] = maxammo[i]
+    }
   }
 
   //
@@ -44561,24 +48028,30 @@ var MAXSLIDEDOORS = 5;
 
     if (!players[playernum].mo) {
       // first spawn of level, before corpses
-      for (i = 0; i < playernum; i++)
+      for (i = 0; i < playernum; i++) {
         if (
           players[i].mo.x === mthing.x << FRACBITS &&
           players[i].mo.y === mthing.y << FRACBITS
-        )
+        ) {
           return false
+        }
+      }
       return true
     }
 
     x = mthing.x << FRACBITS
     y = mthing.y << FRACBITS
 
-    if (!P_CheckPosition(players[playernum].mo, x, y)) return false
+    if (!P_CheckPosition(players[playernum].mo, x, y)) {
+      return false
+    }
 
     // flush an old corpse if needed
-    if (bodyqueslot >= BODYQUESIZE) P_RemoveMobj(bodyque[bodyqueslot % BODYQUESIZE])
+    if (bodyqueslot >= BODYQUESIZE) {
+      P_RemoveMobj(bodyque[bodyqueslot % BODYQUESIZE])
+    }
     bodyque[bodyqueslot % BODYQUESIZE] = players[playernum].mo
-    bodyqueslot++
+    bodyqueslot = bodyqueslot + 1
 
     // spawn a teleport fog
     ss = R_PointInSubsector(x, y)
@@ -44599,7 +48072,9 @@ var MAXSLIDEDOORS = 5;
       MT_TFOG
     )
 
-    if (players[consoleplayer].viewz !== 1) S_StartSound(mo, sfx_telept) // don't start sound on first frame
+    if (players[consoleplayer].viewz !== 1) {
+      S_StartSound(mo, sfx_telept)
+    } // don't start sound on first frame
 
     return true
   }
@@ -44617,7 +48092,9 @@ var MAXSLIDEDOORS = 5;
     // JS: "deathmatch_p - deathmatchstarts" in C. deathmatch_p is the index
     // of the next free entry of deathmatchstarts[] (see p_setup.js).
     selections = deathmatch_p
-    if (selections < 4) I_Error("Only %i deathmatch spots, 4 required", selections)
+    if (selections < 4) {
+      I_Error("Only %i deathmatch spots, 4 required", selections)
+    }
 
     for (j = 0; j < 20; j++) {
       i = P_Random() % selections
@@ -44733,8 +48210,11 @@ var MAXSLIDEDOORS = 5;
   // Here's for the german edition.
   function G_SecretExitLevel() {
     // IF NO WOLF3D LEVELS, NO SECRET EXIT!
-    if (gamemode === commercial && W_CheckNumForName("map31") < 0) secretexit = false
-    else secretexit = true
+    if (gamemode === commercial && W_CheckNumForName("map31") < 0) {
+      secretexit = false
+    } else {
+      secretexit = true
+    }
     gameaction = ga_completed
   }
 
@@ -44743,19 +48223,28 @@ var MAXSLIDEDOORS = 5;
 
     gameaction = ga_nothing
 
-    for (i = 0; i < MAXPLAYERS; i++) if (playeringame[i]) G_PlayerFinishLevel(i) // take away cards and stuff
+    for (i = 0; i < MAXPLAYERS; i++) {
+      if (playeringame[i]) {
+        G_PlayerFinishLevel(i)
+      }
+    } // take away cards and stuff
 
-    if (automapactive) AM_Stop()
+    if (automapactive) {
+      AM_Stop()
+    }
 
-    if (gamemode !== commercial)
+    if (gamemode !== commercial) {
       switch (gamemap) {
         case 8:
           gameaction = ga_victory
           return
         case 9:
-          for (i = 0; i < MAXPLAYERS; i++) players[i].didsecret = true
+          for (i = 0; i < MAXPLAYERS; i++) {
+            players[i].didsecret = true
+          }
           break
       }
+    }
 
     //#if 0  Hmmm - why?
     if (gamemap === 8 && gamemode !== commercial) {
@@ -44766,7 +48255,9 @@ var MAXSLIDEDOORS = 5;
 
     if (gamemap === 9 && gamemode !== commercial) {
       // exit secret level
-      for (i = 0; i < MAXPLAYERS; i++) players[i].didsecret = true
+      for (i = 0; i < MAXPLAYERS; i++) {
+        players[i].didsecret = true
+      }
     }
     //#endif
 
@@ -44776,7 +48267,7 @@ var MAXSLIDEDOORS = 5;
 
     // wminfo.next is 0 biased, unlike gamemap
     if (gamemode === commercial) {
-      if (secretexit)
+      if (secretexit) {
         switch (gamemap) {
           case 15:
             wminfo.next = 30
@@ -44785,7 +48276,7 @@ var MAXSLIDEDOORS = 5;
             wminfo.next = 31
             break
         }
-      else
+      } else {
         switch (gamemap) {
           case 31:
           case 32:
@@ -44794,9 +48285,11 @@ var MAXSLIDEDOORS = 5;
           default:
             wminfo.next = gamemap
         }
+      }
     } else {
-      if (secretexit)
-        wminfo.next = 8 // go to secret level
+      if (secretexit) {
+        wminfo.next = 8
+      } // go to secret level
       else if (gamemap === 9) {
         // returning from secret level
         switch (gameepisode) {
@@ -44813,7 +48306,9 @@ var MAXSLIDEDOORS = 5;
             wminfo.next = 2
             break
         }
-      } else wminfo.next = gamemap // go to next level
+      } else {
+        wminfo.next = gamemap
+      } // go to next level
     }
 
     wminfo.maxkills = totalkills
@@ -44824,10 +48319,14 @@ var MAXSLIDEDOORS = 5;
       // JS: cpars has 32 entries. For MAP33 and above (a WAD that has
       // them, with -warp) C reads past its end, whatever is in memory
       // there; here the par time is 0.
-      if (gamemap <= 32) wminfo.partime = 35 * cpars[gamemap - 1]
-      else wminfo.partime = 0
-    } else if (gameepisode < 4) wminfo.partime = 35 * pars[gameepisode][gamemap]
-    else {
+      if (gamemap <= 32) {
+        wminfo.partime = 35 * cpars[gamemap - 1]
+      } else {
+        wminfo.partime = 0
+      }
+    } else if (gameepisode < 4) {
+      wminfo.partime = 35 * pars[gameepisode][gamemap]
+    } else {
       // JS: pars[] has no row for episode 4. The C code reads past the
       // end of pars, which is the cpars array that follows it in memory:
       // pars[4][gamemap] is cpars[gamemap]. (The intermission does not
@@ -44864,13 +48363,17 @@ var MAXSLIDEDOORS = 5;
   function G_WorldDone() {
     gameaction = ga_worlddone
 
-    if (secretexit) players[consoleplayer].didsecret = true
+    if (secretexit) {
+      players[consoleplayer].didsecret = true
+    }
 
     if (gamemode === commercial) {
       switch (gamemap) {
         case 15:
         case 31:
-          if (!secretexit) break
+          if (!secretexit) {
+            break
+          }
         // fall through
         case 6:
         case 11:
@@ -44929,40 +48432,57 @@ var MAXSLIDEDOORS = 5;
     var ingame = []
     var i
 
-    if (data.length < p + 3 + MAXPLAYERS + 3 + 1) return false
+    if (data.length < p + 3 + MAXPLAYERS + 3 + 1) {
+      return false
+    }
     if (
       readString(data, g_SAVESTRINGSIZE, VERSIONSIZE) !==
       sprintf("version %i", VERSION)
-    )
+    ) {
       return false
-    if (data[data.length - 1] !== 0x1d) return false // consistancy marker
+    }
+    if (data[data.length - 1] !== 0x1d) {
+      return false
+    } // consistancy marker
 
-    if (data[p] > sk_nightmare) return false
+    if (data[p] > sk_nightmare) {
+      return false
+    }
 
     // The level G_InitNew loads for them (it changes an episode or a map
     // out of its limits, which a save game of this game does not have).
     episode = data[p + 1]
     map = data[p + 2]
-    if (episode < 1 || map < 1) return false
+    if (episode < 1 || map < 1) {
+      return false
+    }
     if (gamemode === commercial) {
-      if (episode > 3) return false
+      if (episode > 3) {
+        return false
+      }
       level = sprintf("MAP%02d", map)
     } else {
       if (
         map > 9 ||
         episode > (gamemode === retail ? 4 : gamemode === shareware ? 1 : 3)
-      )
+      ) {
         return false
+      }
       level = sprintf("E%dM%d", episode, map)
     }
     lumpnum = W_CheckNumForName(level)
-    if (lumpnum === -1 || lumpnum + ML_BLOCKMAP >= numlumps) return false
+    if (lumpnum === -1 || lumpnum + ML_BLOCKMAP >= numlumps) {
+      return false
+    }
 
-    for (i = 0; i < MAXPLAYERS; i++) ingame.push(data[p + 3 + i] !== 0)
+    for (i = 0; i < MAXPLAYERS; i++) {
+      ingame.push(data[p + 3 + i] !== 0)
+    }
     return P_CheckSaveGame(data, p + 3 + MAXPLAYERS + 3, ingame, lumpnum)
   }
 
   function G_DoLoadGame() {
+    // eslint-disable-next-line no-unused-vars
     var length
     var i
     var a
@@ -44975,28 +48495,41 @@ var MAXSLIDEDOORS = 5;
     // JS: M_ReadFile returns the bytes (or null). The C version bombs out
     // when the file can not be read, so do the same here.
     savebuffer = M_ReadFile(savename)
-    if (savebuffer === null) I_Error("Couldn't read file %s", savename)
+    if (savebuffer === null) {
+      I_Error("Couldn't read file %s", savename)
+    }
     length = savebuffer.length
     save_p = g_SAVESTRINGSIZE
 
     // skip the description field
     // JS: strcmp of the NUL terminated text at save_p with vcheck
     vcheck = sprintf("version %i", VERSION)
-    if (readString(savebuffer, save_p, VERSIONSIZE) !== vcheck) return // bad version
-    save_p += VERSIONSIZE
+    if (readString(savebuffer, save_p, VERSIONSIZE) !== vcheck) {
+      return
+    } // bad version
+    save_p = save_p + VERSIONSIZE
 
-    gameskill = savebuffer[save_p++]
-    gameepisode = savebuffer[save_p++]
-    gamemap = savebuffer[save_p++]
-    for (i = 0; i < MAXPLAYERS; i++) playeringame[i] = savebuffer[save_p++] !== 0
+    gameskill = savebuffer[save_p]
+    save_p = save_p + 1
+    gameepisode = savebuffer[save_p]
+    save_p = save_p + 1
+    gamemap = savebuffer[save_p]
+    save_p = save_p + 1
+    for (i = 0; i < MAXPLAYERS; i++) {
+      playeringame[i] = savebuffer[save_p] !== 0
+      save_p = save_p + 1
+    }
 
     // load a base level
     G_InitNew(gameskill, gameepisode, gamemap)
 
     // get the times
-    a = savebuffer[save_p++]
-    b = savebuffer[save_p++]
-    c = savebuffer[save_p++]
+    a = savebuffer[save_p]
+    save_p = save_p + 1
+    b = savebuffer[save_p]
+    save_p = save_p + 1
+    c = savebuffer[save_p]
+    save_p = save_p + 1
     leveltime = (a << 16) + (b << 8) + c
 
     // dearchive all the modifications
@@ -45005,12 +48538,16 @@ var MAXSLIDEDOORS = 5;
     P_UnArchiveThinkers()
     P_UnArchiveSpecials()
 
-    if (savebuffer[save_p] !== 0x1d) I_Error("Bad savegame")
+    if (savebuffer[save_p] !== 0x1d) {
+      I_Error("Bad savegame")
+    }
 
     // done
     // JS: Z_Free (savebuffer) removed (garbage collector)
 
-    if (setsizeneeded) R_ExecuteSetViewSize()
+    if (setsizeneeded) {
+      R_ExecuteSetViewSize()
+    }
 
     // draw the pattern into the back screen
     R_FillBackScreen()
@@ -45045,24 +48582,35 @@ var MAXSLIDEDOORS = 5;
 
     // JS: memcpy (save_p, description, SAVESTRINGSIZE): the text, padded
     // with zeros.
-    for (i = 0; i < g_SAVESTRINGSIZE && i < description.length; i++)
+    for (i = 0; i < g_SAVESTRINGSIZE && i < description.length; i++) {
       savebuffer[save_p + i] = description.charCodeAt(i) & 0xff
-    save_p += g_SAVESTRINGSIZE
+    }
+    save_p = save_p + g_SAVESTRINGSIZE
     // JS: name2 is zero padded to VERSIONSIZE bytes, like the memset in C
     name2 = sprintf("version %i", VERSION)
-    for (i = 0; i < VERSIONSIZE && i < name2.length; i++)
+    for (i = 0; i < VERSIONSIZE && i < name2.length; i++) {
       savebuffer[save_p + i] = name2.charCodeAt(i)
-    save_p += VERSIONSIZE
+    }
+    save_p = save_p + VERSIONSIZE
 
     // JS: savebuffer is a Uint8Array, stores keep the low 8 bits like
     // the C byte stores.
-    savebuffer[save_p++] = gameskill
-    savebuffer[save_p++] = gameepisode
-    savebuffer[save_p++] = gamemap
-    for (i = 0; i < MAXPLAYERS; i++) savebuffer[save_p++] = playeringame[i] ? 1 : 0
-    savebuffer[save_p++] = leveltime >> 16
-    savebuffer[save_p++] = leveltime >> 8
-    savebuffer[save_p++] = leveltime
+    savebuffer[save_p] = gameskill
+    save_p = save_p + 1
+    savebuffer[save_p] = gameepisode
+    save_p = save_p + 1
+    savebuffer[save_p] = gamemap
+    save_p = save_p + 1
+    for (i = 0; i < MAXPLAYERS; i++) {
+      savebuffer[save_p] = playeringame[i] ? 1 : 0
+      save_p = save_p + 1
+    }
+    savebuffer[save_p] = leveltime >> 16
+    save_p = save_p + 1
+    savebuffer[save_p] = leveltime >> 8
+    save_p = save_p + 1
+    savebuffer[save_p] = leveltime
+    save_p = save_p + 1
 
     P_ArchivePlayers()
     P_ArchiveWorld()
@@ -45131,44 +48679,67 @@ var MAXSLIDEDOORS = 5;
     // JS: skill_t has no negative value, so gcc makes it unsigned, and
     // this test is unsigned in C: a skill below 0 (-skill 0 gives -1) is
     // taken as nightmare too.
-    if (skill >>> 0 > sk_nightmare) skill = sk_nightmare
+    if (skill >>> 0 > sk_nightmare) {
+      skill = sk_nightmare
+    }
 
     // This was quite messy with SPECIAL and commented parts.
     // Supposedly hacks to make the latest edition work.
     // It might not work properly.
-    if (episode < 1) episode = 1
-
-    if (gamemode === retail) {
-      if (episode > 4) episode = 4
-    } else if (gamemode === shareware) {
-      if (episode > 1) episode = 1 // only start episode 1 on shareware
-    } else {
-      if (episode > 3) episode = 3
+    if (episode < 1) {
+      episode = 1
     }
 
-    if (map < 1) map = 1
+    if (gamemode === retail) {
+      if (episode > 4) {
+        episode = 4
+      }
+    } else if (gamemode === shareware) {
+      if (episode > 1) {
+        episode = 1
+      } // only start episode 1 on shareware
+    } else {
+      if (episode > 3) {
+        episode = 3
+      }
+    }
 
-    if (map > 9 && gamemode !== commercial) map = 9
+    if (map < 1) {
+      map = 1
+    }
+
+    if (map > 9 && gamemode !== commercial) {
+      map = 9
+    }
 
     M_ClearRandom()
 
-    if (skill === sk_nightmare || respawnparm) respawnmonsters = true
-    else respawnmonsters = false
+    if (skill === sk_nightmare || respawnparm) {
+      respawnmonsters = true
+    } else {
+      respawnmonsters = false
+    }
 
     if (fastparm || (skill === sk_nightmare && gameskill !== sk_nightmare)) {
-      for (i = S_SARG_RUN1; i <= S_SARG_PAIN2; i++) states[i].tics >>= 1
+      for (i = S_SARG_RUN1; i <= S_SARG_PAIN2; i++) {
+        states[i].tics >>= 1
+      }
       mobjinfo[MT_BRUISERSHOT].speed = 20 * FRACUNIT
       mobjinfo[MT_HEADSHOT].speed = 20 * FRACUNIT
       mobjinfo[MT_TROOPSHOT].speed = 20 * FRACUNIT
     } else if (skill !== sk_nightmare && gameskill === sk_nightmare) {
-      for (i = S_SARG_RUN1; i <= S_SARG_PAIN2; i++) states[i].tics <<= 1
+      for (i = S_SARG_RUN1; i <= S_SARG_PAIN2; i++) {
+        states[i].tics <<= 1
+      }
       mobjinfo[MT_BRUISERSHOT].speed = 15 * FRACUNIT
       mobjinfo[MT_HEADSHOT].speed = 10 * FRACUNIT
       mobjinfo[MT_TROOPSHOT].speed = 10 * FRACUNIT
     }
 
     // force players to be initialized upon first level load
-    for (i = 0; i < MAXPLAYERS; i++) players[i].playerstate = PST_REBORN
+    for (i = 0; i < MAXPLAYERS; i++) {
+      players[i].playerstate = PST_REBORN
+    }
 
     usergame = true // will be set false if a demo
     paused = false
@@ -45184,9 +48755,12 @@ var MAXSLIDEDOORS = 5;
     // set the sky map for the episode
     if (gamemode === commercial) {
       skytexture = R_TextureNumForName("SKY3")
-      if (gamemap < 12) skytexture = R_TextureNumForName("SKY1")
-      else if (gamemap < 21) skytexture = R_TextureNumForName("SKY2")
-    } else
+      if (gamemap < 12) {
+        skytexture = R_TextureNumForName("SKY1")
+      } else if (gamemap < 21) {
+        skytexture = R_TextureNumForName("SKY2")
+      }
+    } else {
       switch (episode) {
         case 1:
           skytexture = R_TextureNumForName("SKY1")
@@ -45201,6 +48775,7 @@ var MAXSLIDEDOORS = 5;
           skytexture = R_TextureNumForName("SKY4")
           break
       }
+    }
 
     G_DoLoadLevel()
   }
@@ -45218,22 +48793,31 @@ var MAXSLIDEDOORS = 5;
       G_CheckDemoStatus()
       return
     }
-    cmd.forwardmove = int8(demobuffer[demo_p++])
-    cmd.sidemove = int8(demobuffer[demo_p++])
-    cmd.angleturn = int16(demobuffer[demo_p++] << 8)
-    cmd.buttons = demobuffer[demo_p++]
+    cmd.forwardmove = int8(demobuffer[demo_p])
+    demo_p = demo_p + 1
+    cmd.sidemove = int8(demobuffer[demo_p])
+    demo_p = demo_p + 1
+    cmd.angleturn = int16(demobuffer[demo_p] << 8)
+    demo_p = demo_p + 1
+    cmd.buttons = demobuffer[demo_p]
+    demo_p = demo_p + 1
   }
 
   function G_WriteDemoTiccmd(cmd) {
-    if (gamekeydown["q".charCodeAt(0)])
+    if (gamekeydown["q".charCodeAt(0)]) {
       // press q to end demo recording
       G_CheckDemoStatus()
+    }
     // JS: demobuffer is a Uint8Array, stores keep the low 8 bits like
     // the C byte stores.
-    demobuffer[demo_p++] = cmd.forwardmove
-    demobuffer[demo_p++] = cmd.sidemove
-    demobuffer[demo_p++] = (cmd.angleturn + 128) >> 8
-    demobuffer[demo_p++] = cmd.buttons
+    demobuffer[demo_p] = cmd.forwardmove
+    demo_p = demo_p + 1
+    demobuffer[demo_p] = cmd.sidemove
+    demo_p = demo_p + 1
+    demobuffer[demo_p] = (cmd.angleturn + 128) >> 8
+    demo_p = demo_p + 1
+    demobuffer[demo_p] = cmd.buttons
+    demo_p = demo_p + 1
     demo_p -= 4
     if (demo_p > demoend - 16) {
       // no more space
@@ -45255,13 +48839,17 @@ var MAXSLIDEDOORS = 5;
     demoname = name + ".lmp"
     maxsize = 0x20000
     i = M_CheckParm("-maxdemo")
-    if (i && i < myargc - 1) maxsize = (parseInt(myargv[i + 1], 10) || 0) * 1024 // atoi
+    if (i && i < myargc - 1) {
+      maxsize = (parseInt(myargv[i + 1], 10) || 0) * 1024
+    } // atoi
     // JS: with a size of 0 or less C writes the header past the buffer,
     // and with one too large Z_Malloc fails. Both stop with a message.
-    if (maxsize <= 0) I_Error("G_RecordDemo: -maxdemo must be at least 1")
+    if (maxsize <= 0) {
+      I_Error("G_RecordDemo: -maxdemo must be at least 1")
+    }
     try {
       demobuffer = new Uint8Array(maxsize)
-    } catch (e) {
+    } catch (err) {
       I_Error("Z_Malloc: failed on allocation of %s bytes", String(maxsize))
     }
     demoend = maxsize
@@ -45275,17 +48863,29 @@ var MAXSLIDEDOORS = 5;
     demo_p = 0
 
     // JS: booleans are stored as 1 or 0 by the Uint8Array.
-    demobuffer[demo_p++] = VERSION
-    demobuffer[demo_p++] = gameskill
-    demobuffer[demo_p++] = gameepisode
-    demobuffer[demo_p++] = gamemap
-    demobuffer[demo_p++] = deathmatch
-    demobuffer[demo_p++] = respawnparm
-    demobuffer[demo_p++] = fastparm
-    demobuffer[demo_p++] = nomonsters
-    demobuffer[demo_p++] = consoleplayer
+    demobuffer[demo_p] = VERSION
+    demo_p = demo_p + 1
+    demobuffer[demo_p] = gameskill
+    demo_p = demo_p + 1
+    demobuffer[demo_p] = gameepisode
+    demo_p = demo_p + 1
+    demobuffer[demo_p] = gamemap
+    demo_p = demo_p + 1
+    demobuffer[demo_p] = deathmatch
+    demo_p = demo_p + 1
+    demobuffer[demo_p] = respawnparm
+    demo_p = demo_p + 1
+    demobuffer[demo_p] = fastparm
+    demo_p = demo_p + 1
+    demobuffer[demo_p] = nomonsters
+    demo_p = demo_p + 1
+    demobuffer[demo_p] = consoleplayer
+    demo_p = demo_p + 1
 
-    for (i = 0; i < MAXPLAYERS; i++) demobuffer[demo_p++] = playeringame[i]
+    for (i = 0; i < MAXPLAYERS; i++) {
+      demobuffer[demo_p] = playeringame[i]
+      demo_p = demo_p + 1
+    }
   }
 
   //
@@ -45315,16 +48915,21 @@ var MAXSLIDEDOORS = 5;
     // (W_CacheLumpName bombs out if it does not exist either).
     // demobuffer is a read only view of the lump: playback never writes.
     demobuffer = null
-    if (W_CheckNumForName(defdemoname) === -1)
+    if (W_CheckNumForName(defdemoname) === -1) {
       demobuffer = M_ReadFile(defdemoname + ".lmp")
-    if (demobuffer === null) demobuffer = W_CacheLumpName(defdemoname, PU_STATIC)
+    }
+    if (demobuffer === null) {
+      demobuffer = W_CacheLumpName(defdemoname, PU_STATIC)
+    }
     demo_p = 0
 
     // JS: demos of version 1.9 (109) are accepted too: their game logic
     // is the same as 1.10, and the IWADs that people own are from 1.9.
-    version = demobuffer[demo_p++]
-    if (version !== VERSION && version !== 109)
+    version = demobuffer[demo_p]
+    demo_p = demo_p + 1
+    if (version !== VERSION && version !== 109) {
       problem = "Demo is from a different game version!"
+    }
     // JS: C reads a demo shorter than its header, or a console player that
     // is not in the game, past its arrays, and crashes later. Such a demo
     // is refused like one of another version.
@@ -45332,30 +48937,44 @@ var MAXSLIDEDOORS = 5;
       demobuffer.length < 13 ||
       demobuffer[8] >= MAXPLAYERS ||
       !demobuffer[9 + demobuffer[8]]
-    )
+    ) {
       problem = "Demo has a bad header!"
+    }
     if (problem) {
       // JS: in the demo loop of the title screen, C goes on with the
       // next page. With -playdemo or -timedemo no level is loaded, and C
       // crashes on the next tic (players[0].mo is NULL). There the port
       // stops with the message, as Chocolate Doom does. The demos of
       // DOOM 1.1 and earlier have no version byte.
-      if (singledemo || timingdemo) I_Error("%s", problem)
+      if (singledemo || timingdemo) {
+        I_Error("%s", problem)
+      }
       printf("%s\n", problem)
       gameaction = ga_nothing
       return
     }
 
-    skill = demobuffer[demo_p++]
-    episode = demobuffer[demo_p++]
-    map = demobuffer[demo_p++]
-    deathmatch = demobuffer[demo_p++] // JS: kept as a number (2 = altdeath)
-    respawnparm = demobuffer[demo_p++] !== 0
-    fastparm = demobuffer[demo_p++] !== 0
-    nomonsters = demobuffer[demo_p++] !== 0
-    consoleplayer = demobuffer[demo_p++]
+    skill = demobuffer[demo_p]
+    demo_p = demo_p + 1
+    episode = demobuffer[demo_p]
+    demo_p = demo_p + 1
+    map = demobuffer[demo_p]
+    demo_p = demo_p + 1
+    deathmatch = demobuffer[demo_p]
+    demo_p = demo_p + 1 // JS: kept as a number (2 = altdeath)
+    respawnparm = demobuffer[demo_p] !== 0
+    demo_p = demo_p + 1
+    fastparm = demobuffer[demo_p] !== 0
+    demo_p = demo_p + 1
+    nomonsters = demobuffer[demo_p] !== 0
+    demo_p = demo_p + 1
+    consoleplayer = demobuffer[demo_p]
+    demo_p = demo_p + 1
 
-    for (i = 0; i < MAXPLAYERS; i++) playeringame[i] = demobuffer[demo_p++] !== 0
+    for (i = 0; i < MAXPLAYERS; i++) {
+      playeringame[i] = demobuffer[demo_p] !== 0
+      demo_p = demo_p + 1
+    }
     if (playeringame[1]) {
       netgame = true
       netdemo = true
@@ -45402,7 +49021,9 @@ var MAXSLIDEDOORS = 5;
     }
 
     if (demoplayback) {
-      if (singledemo) I_Quit()
+      if (singledemo) {
+        I_Quit()
+      }
 
       // JS: Z_ChangeTag (demobuffer, PU_CACHE) removed (no zone memory)
       demoplayback = false
@@ -45419,7 +49040,8 @@ var MAXSLIDEDOORS = 5;
     }
 
     if (demorecording) {
-      demobuffer[demo_p++] = DEMOMARKER
+      demobuffer[demo_p] = DEMOMARKER
+      demo_p = demo_p + 1
       M_WriteFile(demoname, demobuffer, demo_p)
       // JS: M_WriteFile only keeps the file in memory (m_misc.js), and
       // the page has to be reloaded after the I_Error below. So the
@@ -45453,9 +49075,12 @@ var MAXSLIDEDOORS = 5;
   //
   //-----------------------------------------------------------------------------
 
+  // eslint-disable-next-line no-unused-vars
   var BGCOLOR = 7
+  // eslint-disable-next-line no-unused-vars
   var FGCOLOR = 8
 
+  // eslint-disable-next-line no-unused-vars
   var MAXWADFILES = 20
 
   //
@@ -45477,6 +49102,7 @@ var MAXSLIDEDOORS = 5;
   var respawnparm = 0 // checkparm of -respawn
   var fastparm = 0 // checkparm of -fast
 
+  // eslint-disable-next-line no-unused-vars
   var drone = false
 
   var singletics = false // debug flag to cancel adaptiveness
@@ -45486,11 +49112,13 @@ var MAXSLIDEDOORS = 5;
   var startmap = 1
   var autostart = false
 
+  // eslint-disable-next-line no-unused-vars
   var debugfile = null
 
   var advancedemo = false
 
   var wadfile = "" // primary wad file
+  // eslint-disable-next-line no-unused-vars
   var mapdir = "" // directory of development maps
   var basedefault = "" // default file
 
@@ -45530,11 +49158,15 @@ var MAXSLIDEDOORS = 5;
     var ev
 
     // IF STORE DEMO, DO NOT ACCEPT INPUT
-    if (gamemode === commercial && W_CheckNumForName("map01") < 0) return
+    if (gamemode === commercial && W_CheckNumForName("map01") < 0) {
+      return
+    }
 
     for (; eventtail !== eventhead; eventtail = (eventtail + 1) & (MAXEVENTS - 1)) {
       ev = events[eventtail]
-      if (M_Responder(ev)) continue // menu ate the event
+      if (M_Responder(ev)) {
+        continue
+      } // menu ate the event
       G_Responder(ev)
     }
   }
@@ -45566,7 +49198,9 @@ var MAXSLIDEDOORS = 5;
     var wipe
     var redrawsbar
 
-    if (nodrawers) return // for comparative timing / profiling
+    if (nodrawers) {
+      return
+    } // for comparative timing / profiling
 
     redrawsbar = false
 
@@ -45585,15 +49219,25 @@ var MAXSLIDEDOORS = 5;
       wipe = false
     }
 
-    if (gamestate === GS_LEVEL && gametic) HU_Erase()
+    if (gamestate === GS_LEVEL && gametic) {
+      HU_Erase()
+    }
 
     // do buffered drawing
     switch (gamestate) {
       case GS_LEVEL:
-        if (!gametic) break
-        if (automapactive) AM_Drawer()
-        if (wipe || (viewheight !== 200 && d_fullscreen)) redrawsbar = true
-        if (d_inhelpscreensstate && !inhelpscreens) redrawsbar = true // just put away the help screen
+        if (!gametic) {
+          break
+        }
+        if (automapactive) {
+          AM_Drawer()
+        }
+        if (wipe || (viewheight !== 200 && d_fullscreen)) {
+          redrawsbar = true
+        }
+        if (d_inhelpscreensstate && !inhelpscreens) {
+          redrawsbar = true
+        } // just put away the help screen
         ST_Drawer(viewheight === 200, redrawsbar)
         d_fullscreen = viewheight === 200
         break
@@ -45615,14 +49259,18 @@ var MAXSLIDEDOORS = 5;
     I_UpdateNoBlit()
 
     // draw the view directly
-    if (gamestate === GS_LEVEL && !automapactive && gametic)
+    if (gamestate === GS_LEVEL && !automapactive && gametic) {
       R_RenderPlayerView(players[displayplayer])
+    }
 
-    if (gamestate === GS_LEVEL && gametic) HU_Drawer()
+    if (gamestate === GS_LEVEL && gametic) {
+      HU_Drawer()
+    }
 
     // clean up border stuff
-    if (gamestate !== d_oldgamestate && gamestate !== GS_LEVEL)
+    if (gamestate !== d_oldgamestate && gamestate !== GS_LEVEL) {
       I_SetPalette(W_CacheLumpName("PLAYPAL", PU_CACHE))
+    }
 
     // see if the border needs to be initially drawn
     if (gamestate === GS_LEVEL && d_oldgamestate !== GS_LEVEL) {
@@ -45632,11 +49280,12 @@ var MAXSLIDEDOORS = 5;
 
     // see if the border needs to be updated to the screen
     if (gamestate === GS_LEVEL && !automapactive && scaledviewwidth !== 320) {
-      if (menuactive || d_menuactivestate || !d_viewactivestate)
+      if (menuactive || d_menuactivestate || !d_viewactivestate) {
         d_borderdrawcount = 3
+      }
       if (d_borderdrawcount) {
         R_DrawViewBorder() // erase old menu stuff
-        d_borderdrawcount--
+        d_borderdrawcount = d_borderdrawcount - 1
       }
     }
 
@@ -45647,8 +49296,11 @@ var MAXSLIDEDOORS = 5;
 
     // draw pause pic
     if (paused) {
-      if (automapactive) y = 4
-      else y = viewwindowy + 4
+      if (automapactive) {
+        y = 4
+      } else {
+        y = viewwindowy + 4
+      }
       V_DrawPatchDirect(
         viewwindowx + idiv(scaledviewwidth - 68, 2),
         y,
@@ -45686,7 +49338,9 @@ var MAXSLIDEDOORS = 5;
 
     nowtime = I_GetTime()
     tics = nowtime - d_wipestart
-    if (!tics) return // the C code waits here for the next tic
+    if (!tics) {
+      return
+    } // the C code waits here for the next tic
 
     d_wipestart = nowtime
     done = wipe_ScreenWipe(wipe_Melt, 0, 0, SCREENWIDTH, SCREENHEIGHT, tics)
@@ -45694,17 +49348,22 @@ var MAXSLIDEDOORS = 5;
     M_Drawer() // menu is drawn even on top of wipes
     I_FinishUpdate() // page flip or blit buffer
 
-    if (done) d_wipeinprogress = false
+    if (done) {
+      d_wipeinprogress = false
+    }
   }
 
   //
   //  D_DoomLoop
   //
   function D_DoomLoop() {
-    if (demorecording) G_BeginRecording()
+    if (demorecording) {
+      G_BeginRecording()
+    }
 
-    if (M_CheckParm("-debugfile"))
+    if (M_CheckParm("-debugfile")) {
       printf("-debugfile is not supported in this port\n")
+    }
 
     I_InitGraphics()
 
@@ -45732,15 +49391,19 @@ var MAXSLIDEDOORS = 5;
       I_StartTic()
       D_ProcessEvents()
       G_BuildTiccmd(netcmds[consoleplayer][maketic % BACKUPTICS])
-      if (advancedemo) D_DoAdvanceDemo()
+      if (advancedemo) {
+        D_DoAdvanceDemo()
+      }
       M_Ticker()
       G_Ticker()
-      gametic++
-      maketic++
+      gametic = gametic + 1
+      maketic = maketic + 1
     } else {
       // will run at least one tic
       // JS: or none yet; then wait for the next frame (see TryRunTics).
-      if (!TryRunTics()) return
+      if (!TryRunTics()) {
+        return
+      }
     }
 
     S_UpdateSounds(players[consoleplayer].mo) // move positional sounds
@@ -45769,7 +49432,10 @@ var MAXSLIDEDOORS = 5;
   // Handles timing for warped projection
   //
   function D_PageTicker() {
-    if (--pagetic < 0) D_AdvanceDemo()
+    pagetic = pagetic - 1
+    if (pagetic < 0) {
+      D_AdvanceDemo()
+    }
   }
 
   //
@@ -45798,17 +49464,26 @@ var MAXSLIDEDOORS = 5;
     paused = false
     gameaction = ga_nothing
 
-    if (gamemode === retail) demosequence = (demosequence + 1) % 7
-    else demosequence = (demosequence + 1) % 6
+    if (gamemode === retail) {
+      demosequence = (demosequence + 1) % 7
+    } else {
+      demosequence = (demosequence + 1) % 6
+    }
 
     switch (demosequence) {
       case 0:
-        if (gamemode === commercial) pagetic = 35 * 11
-        else pagetic = 170
+        if (gamemode === commercial) {
+          pagetic = 35 * 11
+        } else {
+          pagetic = 170
+        }
         gamestate = GS_DEMOSCREEN
         pagename = "TITLEPIC"
-        if (gamemode === commercial) S_StartMusic(mus_dm2ttl)
-        else S_StartMusic(mus_intro)
+        if (gamemode === commercial) {
+          S_StartMusic(mus_dm2ttl)
+        } else {
+          S_StartMusic(mus_intro)
+        }
         break
       case 1:
         G_DeferedPlayDemo("demo1")
@@ -45830,8 +49505,11 @@ var MAXSLIDEDOORS = 5;
         } else {
           pagetic = 200
 
-          if (gamemode === retail) pagename = "CREDIT"
-          else pagename = "HELP2"
+          if (gamemode === retail) {
+            pagename = "CREDIT"
+          } else {
+            pagename = "HELP2"
+          }
         }
         break
       case 5:
@@ -45869,7 +49547,9 @@ var MAXSLIDEDOORS = 5;
   function D_AddFile(file) {
     var found = I_FindUserFile(file)
 
-    if (!found) found = { name: file, data: null }
+    if (!found) {
+      found = { name: file, data: null }
+    }
 
     wadfiles.push(found)
   }
@@ -45880,20 +49560,23 @@ var MAXSLIDEDOORS = 5;
   //
   function D_WadHasLump(file, name) {
     var data = new Uint8Array(file.data)
-    var numlumps
+    var count
     var infotableofs
     var i
 
-    if (data.length < 12) return false
+    if (data.length < 12) {
+      return false
+    }
 
-    numlumps = readLong(data, 4)
+    count = readLong(data, 4)
     infotableofs = readLong(data, 8)
 
     // (strupr: as W_CheckNumForName compares names; the directory ends at
     // the end of the file, also when its header says more)
-    for (i = 0; i < numlumps && infotableofs + i * 16 + 16 <= data.length; i++) {
-      if (strupr(readString(data, infotableofs + i * 16 + 8, 8)) === name)
+    for (i = 0; i < count && infotableofs + i * 16 + 16 <= data.length; i++) {
+      if (strupr(readString(data, infotableofs + i * 16 + 8, 8)) === name) {
         return true
+      }
     }
     return false
   }
@@ -45919,8 +49602,9 @@ var MAXSLIDEDOORS = 5;
     // JS: the configuration is only kept in memory (see m_misc.js).
     basedefault = "default.cfg"
 
-    if (M_CheckParm("-shdev") || M_CheckParm("-regdev") || M_CheckParm("-comdev"))
+    if (M_CheckParm("-shdev") || M_CheckParm("-regdev") || M_CheckParm("-comdev")) {
       printf("-shdev/-regdev/-comdev need id's development data, ignored.\n")
+    }
 
     for (i = 0; i < files.length; i++) {
       if (readString(new Uint8Array(files[i].data), 0, 4) === "IWAD") {
@@ -45956,15 +49640,20 @@ var MAXSLIDEDOORS = 5;
 
       // JS: the Ultimate DOOM IWAD is called doom.wad too; with the C
       // rule its fourth episode would be unreachable.
-      if (D_WadHasLump(iwad, "E4M1")) gamemode = retail
+      if (D_WadHasLump(iwad, "E4M1")) {
+        gamemode = retail
+      }
     } else if (name === "doom1") {
       gamemode = shareware
 
       // JS: a doom1.wad with E2M1 is not the shareware IWAD but a full
       // one (people name the registered DOOM 1.1 IWAD so). With the C
       // rule its episodes 2 and 3 would be unreachable.
-      if (D_WadHasLump(iwad, "E4M1")) gamemode = retail
-      else if (D_WadHasLump(iwad, "E2M1")) gamemode = registered
+      if (D_WadHasLump(iwad, "E4M1")) {
+        gamemode = retail
+      } else if (D_WadHasLump(iwad, "E2M1")) {
+        gamemode = registered
+      }
     } else if (D_WadHasLump(iwad, "MAP01")) {
       gamemode = commercial
     } else if (D_WadHasLump(iwad, "E4M1")) {
@@ -45988,8 +49677,9 @@ var MAXSLIDEDOORS = 5;
     var i
 
     for (i = 1; i < myargc; i++) {
-      if (String(myargv[i]).charAt(0) === "@")
+      if (String(myargv[i]).charAt(0) === "@") {
         printf("Response files are not supported: %s\n", myargv[i])
+      }
     }
   }
 
@@ -46042,8 +49732,11 @@ var MAXSLIDEDOORS = 5;
     respawnparm = M_CheckParm("-respawn")
     fastparm = M_CheckParm("-fast")
     devparm = M_CheckParm("-devparm")
-    if (M_CheckParm("-altdeath")) deathmatch = 2
-    else if (M_CheckParm("-deathmatch")) deathmatch = 1
+    if (M_CheckParm("-altdeath")) {
+      deathmatch = 2
+    } else if (M_CheckParm("-deathmatch")) {
+      deathmatch = 1
+    }
 
     switch (gamemode) {
       case retail:
@@ -46095,17 +49788,27 @@ var MAXSLIDEDOORS = 5;
 
     printf("%s\n", title)
 
-    if (devparm) printf(D_DEVSTR)
+    if (devparm) {
+      printf(D_DEVSTR)
+    }
 
-    if (M_CheckParm("-cdrom")) printf(D_CDROM)
+    if (M_CheckParm("-cdrom")) {
+      printf(D_CDROM)
+    }
 
     // turbo option
     if ((p = M_CheckParm("-turbo"))) {
       scale = 200
 
-      if (p < myargc - 1) scale = parseInt(myargv[p + 1], 10) || 0
-      if (scale < 10) scale = 10
-      if (scale > 400) scale = 400
+      if (p < myargc - 1) {
+        scale = parseInt(myargv[p + 1], 10) || 0
+      }
+      if (scale < 10) {
+        scale = 10
+      }
+      if (scale > 400) {
+        scale = 400
+      }
       printf("turbo scale: %i%%\n", scale)
       forwardmove[0] = idiv(forwardmove[0] * scale, 100)
       forwardmove[1] = idiv(forwardmove[1] * scale, 100)
@@ -46117,15 +49820,20 @@ var MAXSLIDEDOORS = 5;
     // to the wad list
     //
     // JS: -wart needs id's development maps; not supported.
-    if (M_CheckParm("-wart")) printf("-wart is not supported in this port\n")
+    if (M_CheckParm("-wart")) {
+      printf("-wart is not supported in this port\n")
+    }
 
     p = M_CheckParm("-file")
     if (p) {
       // the parms after p are wadfile/lump names,
       // until end of parms or another - preceded parm
       modifiedgame = true // homebrew levels
-      while (++p !== myargc && String(myargv[p]).charAt(0) !== "-")
+      p = p + 1
+      while (p !== myargc && String(myargv[p]).charAt(0) !== "-") {
         D_AddFile(myargv[p])
+        p = p + 1
+      }
     }
 
     // JS: every other file the game got is added too, as if it had been
@@ -46136,11 +49844,14 @@ var MAXSLIDEDOORS = 5;
     // game with "You cannot -file with the shareware version").
     p = M_CheckParm("-playdemo")
 
-    if (!p) p = M_CheckParm("-timedemo")
+    if (!p) {
+      p = M_CheckParm("-timedemo")
+    }
 
     demofile = null
-    if (p && p < myargc - 1)
+    if (p && p < myargc - 1) {
       demofile = I_FindUserFile(sprintf("%s.lmp", myargv[p + 1]))
+    }
 
     files = I_GetUserFiles()
     for (i = 0; i < files.length; i++) {
@@ -46156,7 +49867,9 @@ var MAXSLIDEDOORS = 5;
 
     p = M_CheckParm("-playdemo")
 
-    if (!p) p = M_CheckParm("-timedemo")
+    if (!p) {
+      p = M_CheckParm("-timedemo")
+    }
 
     if (p && p < myargc - 1) {
       file = sprintf("%s.lmp", myargv[p + 1])
@@ -46190,13 +49903,16 @@ var MAXSLIDEDOORS = 5;
     if (p && p < myargc - 1 && deathmatch) {
       time = parseInt(myargv[p + 1], 10) || 0
       printf("Levels will end after %d minute", time)
-      if (time > 1) printf("s")
+      if (time > 1) {
+        printf("s")
+      }
       printf(".\n")
     }
 
     p = M_CheckParm("-avg")
-    if (p && p < myargc - 1 && deathmatch)
+    if (p && p < myargc - 1 && deathmatch) {
       printf("Austin Virtual Gaming: Levels will end after 20 minutes\n")
+    }
 
     p = M_CheckParm("-warp")
     if (p && p < myargc - 1) {
@@ -46224,15 +49940,19 @@ var MAXSLIDEDOORS = 5;
 
     // Check for -file in shareware
     if (modifiedgame) {
-      if (gamemode === shareware)
+      if (gamemode === shareware) {
         I_Error("\nYou cannot -file with the shareware " + "version. Register!")
+      }
 
       // Check for fake IWAD with right name,
       // but w/o all the lumps of the registered version.
-      if (gamemode === registered)
-        for (i = 0; i < 23; i++)
-          if (W_CheckNumForName(name[i]) < 0)
+      if (gamemode === registered) {
+        for (i = 0; i < 23; i++) {
+          if (W_CheckNumForName(name[i]) < 0) {
             I_Error("\nThis is not the registered version.")
+          }
+        }
+      }
     }
 
     // Iff additonal PWAD files are used, print modified banner
@@ -46327,11 +50047,16 @@ var MAXSLIDEDOORS = 5;
     // slots: the save games are files the user picks (see M_LoadGame in
     // m_menu.js).
     p = M_CheckParm("-loadgame")
-    if (p) printf("-loadgame is not supported: use Load Game in the menu\n")
+    if (p) {
+      printf("-loadgame is not supported: use Load Game in the menu\n")
+    }
 
     if (gameaction !== ga_loadgame) {
-      if (autostart || netgame) G_InitNew(startskill, startepisode, startmap)
-      else D_StartTitle() // start up intro loop
+      if (autostart || netgame) {
+        G_InitNew(startskill, startepisode, startmap)
+      } else {
+        D_StartTitle()
+      } // start up intro loop
     }
 
     D_DoomLoop() // never returns
@@ -46378,10 +50103,14 @@ var MAXSLIDEDOORS = 5;
     var slash = Math.max(wanted.lastIndexOf("/"), wanted.lastIndexOf("\\"))
     var i
 
-    if (slash >= 0) wanted = wanted.substring(slash + 1)
+    if (slash >= 0) {
+      wanted = wanted.substring(slash + 1)
+    }
 
     for (i = 0; i < i_userfiles.length; i++) {
-      if (i_userfiles[i].name.toLowerCase() === wanted) return i_userfiles[i]
+      if (i_userfiles[i].name.toLowerCase() === wanted) {
+        return i_userfiles[i]
+      }
     }
     return null
   }
@@ -46392,12 +50121,14 @@ var MAXSLIDEDOORS = 5;
   //
   function I_StartDoom(files) {
     var i
-    var ok = []
+    var usable = []
 
     for (i = 0; i < files.length; i++) {
-      if (files[i] && files[i].data) ok.push(files[i])
+      if (files[i] && files[i].data) {
+        usable.push(files[i])
+      }
     }
-    i_userfiles = ok
+    i_userfiles = usable
 
     try {
       D_DoomMain()
@@ -46476,7 +50207,9 @@ var MAXSLIDEDOORS = 5;
     var i
 
     for (i = 0; i < defaults.length; i++) {
-      if (defaults[i].name === name) return defaults[i]
+      if (defaults[i].name === name) {
+        return defaults[i]
+      }
     }
     return null
   }
@@ -46529,50 +50262,61 @@ var MAXSLIDEDOORS = 5;
     var i
 
     // Validate config object (required)
-    if (typeof config !== "object" || config === null)
+    if (typeof config !== "object" || config === null) {
       throw new Error("Error. A configuration is required.")
+    }
 
-    if (i_embedded) throw new Error("Error. Doom is already running in this page.")
+    if (i_embedded) {
+      throw new Error("Error. Doom is already running in this page.")
+    }
 
     // Validate container (required)
-    if (!config.container || typeof config.container !== "string")
+    if (!config.container || typeof config.container !== "string") {
       throw new Error(
         "Error. 'container' is required and must be a " + "string (element ID)."
       )
+    }
     element = document.getElementById(config.container)
-    if (!element)
+    if (!element) {
       throw new Error(
         "Error. 'container' element with ID '" +
           config.container +
           "' does not exist."
       )
+    }
 
     // Validate gamefile (required)
-    if (!(config.gamefile instanceof ArrayBuffer))
+    if (!(config.gamefile instanceof ArrayBuffer)) {
       throw new Error("Error. 'gamefile' must be an ArrayBuffer.")
+    }
 
     // Validate the volumes (optional)
-    if (config.soundVolume !== undefined && !I_IsVolume(config.soundVolume))
+    if (config.soundVolume !== undefined && !I_IsVolume(config.soundVolume)) {
       throw new Error(
         "Error. 'soundVolume' must be a whole number " + "from 0 to 15."
       )
-    if (config.musicVolume !== undefined && !I_IsVolume(config.musicVolume))
+    }
+    if (config.musicVolume !== undefined && !I_IsVolume(config.musicVolume)) {
       throw new Error(
         "Error. 'musicVolume' must be a whole number " + "from 0 to 15."
       )
+    }
 
     // Validate the callback (optional)
-    if (config.cbStarted !== undefined && typeof config.cbStarted !== "function")
+    if (config.cbStarted !== undefined && typeof config.cbStarted !== "function") {
       throw new Error("Error. 'cbStarted' must be a function.")
+    }
 
     // Validate the keys (optional)
     for (i = 0; i < i_embedkeys.length; i++) {
       name = i_embedkeys[i][0]
       known[name] = true
       code = config[name]
-      if (code === undefined) continue
+      if (code === undefined) {
+        continue
+      }
 
-      if (typeof code !== "string" || !I_CodeToKey(code))
+      if (typeof code !== "string" || !I_CodeToKey(code)) {
         throw new Error(
           "Error. '" +
             name +
@@ -46580,7 +50324,8 @@ var MAXSLIDEDOORS = 5;
             "key (KeyboardEvent.code), like 'ArrowUp' or " +
             "'KeyW'."
         )
-      if (used.hasOwnProperty(code))
+      }
+      if (used.hasOwnProperty(code)) {
         throw new Error(
           "Error. The key '" +
             code +
@@ -46590,13 +50335,16 @@ var MAXSLIDEDOORS = 5;
             name +
             "'."
         )
+      }
       used[code] = name
 
       if (typeof i_embedkeys[i][1] === "string") {
         // a setting of default.cfg: the key itself
         def = I_FindDefault(i_embedkeys[i][1])
         key = I_CodeToKey(code)
-        if (key >= NUMKEYS) key = def.defaultvalue
+        if (key >= NUMKEYS) {
+          key = def.defaultvalue
+        }
         settings.push([def, key])
       } else {
         key = i_embedkeys[i][1]
@@ -46605,22 +50353,28 @@ var MAXSLIDEDOORS = 5;
     }
 
     for (name in config) {
-      if (config.hasOwnProperty(name) && !known.hasOwnProperty(name))
+      if (config.hasOwnProperty(name) && !known.hasOwnProperty(name)) {
         throw new Error("Error. Unknown option '" + name + "'.")
+      }
     }
 
     // The configuration is right: start.
     i_embedded = true
     i_container = config.container
-    if (config.cbStarted !== undefined) i_startedcallback = config.cbStarted
+    if (config.cbStarted !== undefined) {
+      i_startedcallback = config.cbStarted
+    }
 
     // The defaults of the settings (M_LoadDefaults gives them to the game).
-    if (config.soundVolume !== undefined)
+    if (config.soundVolume !== undefined) {
       I_FindDefault("sfx_volume").defaultvalue = config.soundVolume
-    if (config.musicVolume !== undefined)
+    }
+    if (config.musicVolume !== undefined) {
       I_FindDefault("music_volume").defaultvalue = config.musicVolume
-    for (i = 0; i < settings.length; i++)
+    }
+    for (i = 0; i < settings.length; i++) {
       settings[i][0].defaultvalue = settings[i][1]
+    }
     i_keybindings = bindings
 
     // What the game puts in the element: the screen (i_video.js), the
@@ -46701,17 +50455,22 @@ var MAXSLIDEDOORS = 5;
     var isFull
 
     try {
-      if (!i_embedded) return
+      if (!i_embedded) {
+        return
+      }
 
       if (
         typeof navigator !== "undefined" &&
         navigator.userActivation &&
         !navigator.userActivation.isActive
-      )
+      ) {
         return
+      }
 
       docEl = document.getElementById(i_container)
-      if (!docEl) return
+      if (!docEl) {
+        return
+      }
 
       requestFull =
         docEl.requestFullscreen ||
@@ -46771,7 +50530,9 @@ var MAXSLIDEDOORS = 5;
   // its next tic, while the game runs: not before embedDoom, nor after an
   // error or the end of the game.
   function I_PageCall(func) {
-    if (!i_embedded || !i_graphicsready || !i_looprunning) return
+    if (!i_embedded || !i_graphicsready || !i_looprunning) {
+      return
+    }
 
     I_QueuePageCall(func)
   }
@@ -46784,7 +50545,9 @@ var MAXSLIDEDOORS = 5;
   // comes back at the place it has reached.
   //
   function toggleSoundDoom() {
-    if (!i_embedded) return
+    if (!i_embedded) {
+      return
+    }
 
     I_ToggleSound()
   }

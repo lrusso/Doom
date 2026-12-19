@@ -47,12 +47,18 @@ Status: complete. Game, menus, saves, automap, intermission, finale, sound effec
   - The links point to lines of `Doom.htm` on GitHub (`Doom.htm#L257-L319`, the `FileReader`, and `Doom.htm#L152-L220`, the `?demo` request). When `Doom.htm` changes, check that they still point to those places; when `embedDoom` changes, keep the example and the table in step.
 - The original C source is the user's own clone, in `../DOOM/linuxdoom-1.10` (sibling folder of this project). Read it, never write to it, nor to anything else in `../DOOM`. Ask before changing the C reference build (`tools/refdoom/`): the user stopped such a change once.
 - `~/Downloads/DEMO.WAD` (the shareware 1.9 IWAD, MD5 f0cefca49926d00903cf57551d901abe) is the user's own file, useful for tests. It was called `DOOM1.WAD` until the user renamed it (2026-12-18); never rename, move or change it. The port finds its mode from its levels (shareware). Freedoom (https://freedoom.github.io/, version 0.13.0 was used) is free and has its own demos.
-- `~/Downloads/DOOM1.WAD` (the registered DOOM **1.1** IWAD, 3 episodes, 10,396,254 bytes, MD5 981b03e6d1dc033301aa3095acc437ce) and `~/Downloads/DOOM2.WAD` (DOOM II 1.9, MD5 25e1459ca71d321525f84628f45ca8cd) are the user's own files too: read them, never rename, move or change them. The user calls `DOOM1.WAD` "the full version of DOOM 1" and expects it to be played as such (see History 28).
+- `~/Downloads/DOOM1.WAD` (the registered DOOM **1.1** IWAD, 3 episodes, 10,396,254 bytes, MD5 981b03e6d1dc033301aa3095acc437ce) and `~/Downloads/DOOM2.WAD` (DOOM II 1.9, MD5 25e1459ca71d321525f84628f45ca8cd) are the user's own files too, and so is `~/Downloads/DOOM.WAD` (The Ultimate DOOM, 12,408,292 bytes, MD5 c4fe9fd920207691a9f493668e0a2083): read them, never rename, move or change them. The user calls `DOOM1.WAD` "the full version of DOOM 1" and expects it to be played as such (see History 28).
 - The folder is `DoomJS`, a git repository with the remote `github.com/lrusso/Doom` (it was `github.com/lrusso/DoomJS`); the user commits and pushes. Commit or push only when the user asks.
 - Asks for the commit message of each change ("commit message?"). Answer with an English message in a code block, and a `git add` line that names the files (the user's untracked files must not go in). Keep it short and generic when asked so; no double quotes in it; never mention the Spanish language, nor the user's other pages.
-- Formats every file with their own Prettier script (`node prettier fix`, History 38). `prettier.js` and `eslint.js` lie in the project folder, not tracked by git: they are the user's; read them if needed, never change, delete or commit them.
+- Formats every file with their own Prettier script (`node tools/prettier fix`, History 38). `tools/prettier.js` and `tools/eslint.js` are the user's (they lay in the project folder until the user moved them to `tools/`, History 43): read them if needed, never change or delete them. They are not tracked by git; name them in a `git add` line only if the user says so.
   - Its settings: 2 spaces, no semicolons, trailing commas only where ES5 allows them (`trailingComma: "es5"`: object and array literals), `printWidth` 85, `arrowParens` always, and Markdown with `proseWrap` preserve.
-  - It formats every `.js`, `.htm` and `.md` file under the folder it runs in. Write new code and text already in its format, so that a run changes nothing.
+  - It formats every `.js`, `.htm` and `.md` file under the folder it runs in, not the folder of the script: run it from the project folder (from `tools/` it only sees the tools). Write new code and text already in its format, so that a run changes nothing.
+  - Both scripts are ES modules in `.js` files. Since they are in `tools/`, whose `package.json` has no `"type"`, Node 22 prints a warning before running them (`MODULE_TYPELESS_PACKAGE_JSON`, "Reparsing as ES module"). `"type": "module"` there would end the warning but break the other tools, which use `require`.
+- Checks every file with their own ESLint script too (`node tools/eslint`; eslint4b 6.7.2 inside `eslint.js`, its rules in `lintConfig` there), and wants it to find nothing (History 42).
+  - It reads every `.js`, `.htm` and `.html` file under the folder it runs in (the scripts of a page too; run it from the project folder), `tools/node_modules` and `tools/out` included: its `lintConfig.ignorePatterns` could skip them, but the user has none.
+  - Besides `no-undef`, `no-unused-vars`, `no-shadow` and `no-tabs`, it wants: no `++` or `--` (only alone in the update of a `for`), no `+=` (write `x = x + y`), braces on every `if`, `else`, `for` and `while`, one variable per `var`, double quotes, function declarations, no arrows or template strings, and no `console`.
+  - A `console` line gets a bare `// eslint-disable-next-line` on the line before (the user's words). A C definition that is never used stays, with `// eslint-disable-next-line no-unused-vars` before it (asked, the user chose that over deleting them), and so does a C name that hides another one, with `no-shadow`. A catch parameter that is not used is called `err`, and an argument that is not used starts with `_`.
+  - Write new code that it finds nothing in (see rule 1).
 - Wants the Markdown files with one line per paragraph and per list item, never broken at 80 or 90 characters ("nobody asked you for it, take that out", History 41).
   - Never split a code span (text between backticks) across lines, nor start a line with something Markdown takes for a list item (`1.`, `32767)`): Prettier then writes the rest of the line at the left margin and moves the next nested list further on each run (History 39).
 
@@ -60,13 +66,13 @@ Status: complete. Game, menus, saves, automap, intermission, finale, sound effec
 
 ```
 Doom.htm          the page and its CSS (<style>): its button picks the IWAD (or plays DEMO.wad with ?demo), calls embedDoom; Ctrl+F, Ctrl+1/2/3
-Doom.js           all the code, in one function: 72 sections, ~46,800 lines, one per C file / header
+Doom.js           all the code, in one function: 72 sections, ~50,600 lines, one per C file / header
 DEMO.wad          the shareware 1.9 IWAD, committed by the user for Doom.htm?demo
 README.md         the user's short text for players: the red button, the web site, ?demo; how to use embedDoom
 PORTING.md        how C was translated: rules, numbers, structs, thinkers...
 AGENTS.md         this file
 LICENSE.TXT       GPL v2
-tools/            test tools (Node + Chrome), not needed to play
+tools/            test tools (Node + Chrome), and the user's Prettier and ESLint scripts; not needed to play
 ```
 
 Every section starts with a line `//### name.js ####...` (79 characters, indented by 2 spaces inside the function of all the code since History 38), and the groups with a `//####` box. The header of `Doom.js` lists them all under CONTENTS. A search for `### p_mobj.js` finds a section. The sections group by prefix, as in C:
@@ -89,6 +95,7 @@ Every section starts with a line `//### name.js ####...` (79 characters, indente
 ## Rules that must not be broken
 
 1. **ES5 only in `Doom.js`.** `var`/`function`, no `let`/`const`/arrows/classes/template strings/`Map`/`Set`/`Math.imul`/`Array.fill`. Typed arrays are fine. Write it in the format of the user's Prettier (2 spaces, no semicolons, see "The user"); a trailing comma only in object and array literals, never in the arguments or parameters of a function (ES2017). `node tools/check.js` enforces ES5.
+   - The user's ESLint must find nothing in `Doom.js` and the tools (see "The user", History 42): `x = x + 1` instead of `x++`, `x = x + y` instead of `x += y`, braces on every block, one variable per `var`. A C `while (count--)` is written `while (count) { count = count - 1 ...`, and `if (!--x)` with the decrement on the line before. Where something reads the counter after such a loop, keep the -1 that C leaves (`numspechit`, with a `// JS:` line).
    - The library too, not only the syntax: no `Promise`, `Reflect`, `Object.assign`, `"".includes`... Typed arrays only with `set`, `subarray`, indexing and `length` (their `slice`, `fill`, `indexOf` are ES2015).
    - Browser functions that return a Promise go through `I_WhenDone` (`i_system.js`), the only place with a `.then`. Always pass a failure callback, or a refusal shows in the console as an uncaught error.
      - The port never makes a Promise: no `new Promise`, no `Promise.*`, no `async`/`await`, not even the name. It only receives one from the browser.
@@ -115,8 +122,7 @@ Every section starts with a line `//### name.js ####...` (79 characters, indente
 6. **Everything must work from `file://`.** Local files can't be loaded with `fetch`/XHR, and there are no ES modules. Workers and worklets can't load from a file or from a `blob:` URL (Chrome: "Not allowed to load local resource"). A `data:` URL works (the port uses neither now). Browser storage (`localStorage`, IndexedDB...) would work too, but the user forbids it (see "The user"). Downloads (`<a download>` with a `blob:` URL) and the file chooser do work from `file://`. The only thing that needs a web server is the play button of `?demo` (it reads `DEMO.wad` with XHR): from `file://` the browser refuses the request (a CORS error in the console) and the spinner stays. The page does not test for it any more (History 34, the user's choice).
 7. **Mark deviations.** Put `// JS:` with the reason in the code. If the behaviour changes, add it to "Changes in behaviour" in `PORTING.md`. Keep the original comments.
 8. **The function of all the code.** `Doom.js` is `"use strict"`, then the line `;(function () {`, then `var globals = {...}` (what the code runs in: `browser`, `node`, `process`, `window`, `document`), the origin check and the sections; its last line is `})()` (it was `})();` until History 38).
-   - Keep those two lines exactly as they are: `tools/doomsource.js` blanks them (the line numbers stay), so that the tools see the names inside as globals.
-   - **Broken since History 38:** `doomsource.js` still looks for the last line `})();`, so the tools that read `Doom.js` through it stop (see "Testing").
+   - Keep those two lines exactly as they are: `tools/doomsource.js` blanks them (the line numbers stay), so that the tools see the names inside as globals. From History 38 to 42 it looked for `})();`, and the tools did not run (see "Testing").
    - Only five lines give the page something, all in `i_main.js`: `globals.window["embedDoom"]`, `["requestEmulatorFullscreenDoom"]`, `["downloadSavegameDoom"]`, `["uploadSavegameDoom"]` and `["toggleSoundDoom"]`. Add another only if the user asks for it, and then add it to `EXPORTS` in `tools/check.js`.
    - `check.js` reports anything else in the file ("WRAPPER") and, with `--load`, any other name that running the file gives the page ("LEAK").
    - Nothing may reach the globals through `this` or `window` (the old `GLOBAL = this` of `doomtype.js` is gone; see "HUD and status bar" and "Defaults" under "Interfaces").
@@ -295,16 +301,13 @@ These were agreed between the modules. Keep them consistent.
 
 The tools are in `tools/` (Node 18+, Chrome). `tools/README.md` describes them, and each script documents its options at the top. `tools/out/` gets the output. `node_modules/` (acorn), `out/` and `refdoom/build/` are in `tools/.gitignore`. The tools read `Doom.js` through `tools/doomsource.js`, which blanks the first and last line of the function of all the code: for them the names inside are globals, as before History 31. `doomsource.inline()` gives the code of the script of `Doom.htm`; `browser.js` uses it to tell the names of the page from those of the game.
 
-**The tools do not run since History 38** (the code formatted with the user's Prettier). Not fixed yet: the fix was offered to the user, who has not answered.
-
-- `doomsource.js` looks for the last line `})();`, which is now `})()`. So `headless.js`, `demotest.js` (every demo "out of sync": the port writes no trace), `savegame.js`, `render-stress.js`, `render-music.js` and the copy of the page that `browser.js` opens stop with "the lines ... of the function that holds the code were not found". `browser.js --wrapped` and `--url` do not need it.
-- `check.js` reports "WRAPPER": it expects the `;` that starts `;(function` as an empty statement, and without the semicolon of `"use strict"` that `;` ends the directive instead.
-- `check.js` finds the sections with a regular expression that wants `//###` at the start of the line, and the section lines are now indented by 2 spaces. It finds 1 section instead of 72, so its load order check ("USED BEFORE ITS SECTION") does nothing, without a warning.
-- The fix: accept `})()` in `doomsource.js`, a directive with no `EmptyStatement` after it in `check.js`, and leading spaces in its section regex. With these three changes in a scratch copy, everything passed (History 38). The results below are from before the formatting.
+From History 38 to 42 the tools did not run (the code formatted with the user's Prettier): `doomsource.js` looked for the last line `})();`, which is now `})()`, and `check.js` wanted the `;` of `"use strict";` (without it, the `;` that starts `;(function` ends the directive) and the section lines at the start of the line (they are indented by 2 spaces now). History 42 fixed the three. Most results below are from before History 38; "ESLint style" lists what was run again in 42.
 
 After any change, run what applies:
 
 ```
+node tools/prettier                         # the user's Prettier: every file in its format (node tools/prettier fix writes it)
+node tools/eslint                           # the user's ESLint: nothing in Doom.js and tools/*.js (what it finds elsewhere: see History 42)
 node tools/check.js --load                  # ES5 syntax and library (also the script of Doom.htm), duplicate/undeclared globals, load order, storage APIs (by section), the function of all the code and what it gives the page
 sh tools/refdoom/build.sh ../DOOM/linuxdoom-1.10   # once: builds the C reference
 node tools/demotest.js --wad ~/Downloads/DEMO.WAD  # C vs JS trace, every tic, every demo
@@ -410,6 +413,12 @@ Current results:
   - Ctrl+3: `audio_output` gain 0, menu volumes unchanged (sfx 8, music gain 0.533), music still scheduled; again: gain 1. An analyser on the output measured RMS 0.0229, then 0.0000 off, then 0.0083 on again (scratch).
   - Menu open, Ctrl+1: downloaded, `swtchx`, the menu stays open. After End Game (F7, y), Ctrl held then Ctrl+2 on the title screen: the save loads (E1M1, saved position), menu closed. (With F9 posted as a key, a first version, this did nothing: the Ctrl had opened the menu.)
   - `check.js --load`: `Doom.js` gives the page only its five functions; `browser.js --wrapped` prints the same five. `fullscreen.json` (listening before the page, as is and with `--es5`): Ctrl+F and Cmd+F ask for `game`, are prevented, and reach the game; F alone too. `save-load-quit.json`, `music.json --es5` (6.0 and 6.1 blocks/s, 0 restarts) and `focus.json --es5` as before (run before the save and load functions were moved from posting F6/F9 to `I_PageCall`, which does not touch the sound or the loop timing). The DEMO.WAD demos match the C build (10,996 tics).
+- ESLint style (History 42; the old and the new code each in a scratch copy with the tools fixed, then the project itself):
+  - Every demo of the user's IWADs matches the C build on every tic, with the renderer, with the old code and with the new: DEMO.WAD demos 1–3 (10,996 tics), `DOOM.WAD` (The Ultimate DOOM) demos 1–4 (8,738), `DOOM2.WAD` demos 1–3 (7,677). Freedoom was not at hand.
+  - The old and the new code give the same 1,441 files, byte for byte: the traces of `demotest.js`, the `-playdemo` traces of `headless.js --dtrace` and 1,382 screenshots of `-timedemo` (every 20 frames) of the four IWADs (`DOOM1.WAD` 1.1 too, whose demos stop with their message), the music of `render-music.js` as WAV (D_E1M1 of DEMO.WAD, D_RUNNIN of `DOOM2.WAD`), and `savegame.js --specials` (demo 1 of DEMO.WAD and of `DOOM2.WAD`). Only the times of the logs differ.
+  - Chrome, the new code, clean console: default steps (70 tics in 2 s, audio running, no global clashes), `--wrapped` (the five functions), `page-keys.json`, `save-load-quit.json` (also with `--es5`; `Doom.dsg` of 25,718 bytes, the saved position back), `focus.json`, `music.json --es5` (6.0 and 5.9 blocks/s, 0 restarts), `fullscreen.json --wrapped` (the same lines as the old code), `refresh-rate.json` with `-playdemo demo1` (35.0 drawn frames/s at 60, 120, 144 and 240 Hz), `demo-button.json` over HTTP (also with `--es5`).
+  - `check.js --load`: no problems in 72 sections. The new `check.js` reports what the old one reports in planted files (a `let`, `.fill`, `localStorage`, code after the function, a name given to the page), takes `"use strict"` with and without its semicolon, and reports a file without it or with a statement before the function.
+  - The user's ESLint and Prettier find nothing in `Doom.js` and the 10 tools. In the project: `check.js --load`, `demotest.js` with DEMO.WAD (10,996 tics) and `browser.js` (default steps) run.
 
 What the tools do not cover:
 
@@ -697,9 +706,34 @@ What the tools do not cover:
     - Then, while writing 37 to 41: two joins at a line break after a `/` fixed in rule 1 and rule 3 ("arrows/classes", "`middle`/`bottom`").
     - `PORTING.md` (its rules: `"use strict";`, 4 spaces, `})();`, section lines of 79 characters) and `tools/README.md` (`check.js`: `"use strict";`) still describe the format before 38.
 
+42. **The code made clean for the user's ESLint, and the tools fixed, asked by the user** ("fix all these eslint errors (for the console ones, add "// eslint-disable-next-line" to the line before and that's it)", followed by the 6,148 errors of the user's `node eslint`; then "yes, include the fix of the tools too").
+
+    - Asked what to do with the C definitions that are never used (a third of the errors of `Doom.js`), the user chose a disable comment on each over deleting them.
+    - `Doom.js` (2,760 errors):
+      - Braces on every `if`, `else`, `for` and `while`, and one variable per `var`, made by ESLint's own fix (an AST comparison found the same program).
+      - Every `++`, `--` and `+=` written as an assignment (`x = x + 1`, `x = x + (y)`, Prettier then drops the parentheses that are not needed). A script did the statements and the plain cases where the value is used (`v = data[p++]` became `v = data[p]` and then `p = p + 1`); about 50 in conditions and loops were done by hand. `while (count--)` became `while (count) { count = count - 1 ...` where the counter is not read after the loop; the six `do { } while (count--)` of the column and span drawers end with `count = count - 1 } while (count >= 0)` (their count is never negative); `if (!--x)` has the decrement on the line before. The two `while (numspechit--)` loops leave `numspechit` at -1 after them, as in C (a `// JS:` line).
+      - Kept, with a disable comment: the C definitions that are never used (332 `no-unused-vars` comments), and seven C names that hide another one (`linedef`, `opentop`, `openbottom`, `ok`; `no-shadow`). The three `console` lines got the bare comment.
+      - Renamed, in code that only JS has: the arguments of `drawable` and `weaponstate` in `P_CheckSaveGame` (`spritenum`, `statenum`), `count` in `D_WadHasLump`, `usable` in `I_StartDoom`. Unused catch parameters are `err`.
+      - Tabs (in comments copied from C) became spaces, with tab stops of 8 from the `//`.
+      - ~46,800 lines became ~50,600.
+    - Tools (370 errors in the 10 tracked scripts): the same changes, and the unused variables removed (`PROJECT` of `render-music.js` and `savegame.js`, `lastFrame` of `headless.js`, the counters `n` of `check.js` and `blocks`, `silentblocks` of `render-music.js`); unused callback arguments start with `_`.
+    - The tools run again: `doomsource.js` looks for the last line `})()`; `check.js` finds the section lines with their indentation, and takes `"use strict"` with or without its semicolon (the `;` is then an empty statement before the function, or the end of the directive).
+    - Not changed, so the user's `node eslint` still reports 262 errors:
+      - `Doom.htm`, 6: `no-undef` for `embedDoom` and the four other functions, which `Doom.js` gives the page. The list the user gave does not have them (6,142 errors; its total, 6,148, counts them), so they were left for the user to decide; the page is the user's.
+      - `tools/node_modules/acorn`, 250: a library of others.
+      - `tools/out/browser/page/Doom.htm`, 6: the copy of the page that `browser.js` makes, with the same 6. The copy of `Doom.js` next to it had 2,756 errors (made from the old code); made again by `browser.js`, it has none.
+    - Checked: see "Current results" (ESLint style).
+    - `AGENTS.md` updated; `PORTING.md` and `tools/README.md` were not asked for.
+
+43. **`prettier.js` and `eslint.js` moved to `tools/` by the user**, who asked to update the docs ("I moved prettier and eslint to tools, update the docs"). The scripts did not change.
+
+    - Docs: this file (the user's scripts, the layout, the commands of "Testing") and `tools/README.md` (two rows of its table and two lines of "Quick use") run them as `node tools/prettier` and `node tools/eslint`, from the project folder: they work on the folder they are run from, not on their own.
+    - Found: Node now prints `MODULE_TYPELESS_PACKAGE_JSON` before running them (see "The user"); in the project folder there was no `package.json`, so no warning. Told to the user; nothing changed.
+    - Checked from the project folder: `node tools/prettier` reports only the copy of `Doom.js` that `browser.js` makes in `tools/out` (its code stays indented without the function around it); `node tools/eslint` finds the same 262 errors as in 42, none in the two scripts themselves.
+
 ## Open items / not verified
 
-- **The tools do not run** since History 38 (see "Testing"); the fix was offered to the user. `PORTING.md` and `tools/README.md` still describe the format before 38 (History 41).
+- **ESLint:** the user's `node tools/eslint` still finds the 6 `no-undef` errors of `Doom.htm`, and reads `tools/node_modules` and `tools/out` (History 42). Both scripts of the user print a warning of Node since they are in `tools/` (History 43). `PORTING.md` and `tools/README.md` still describe the format before History 38 (`"use strict";`, 4 spaces, `})();`) and say nothing of the ESLint style of 42.
 
 - **DOOM 1.1 IWAD:** only the user's registered 1.1 IWAD was tried (not 1.0, 1.2 or a shareware 1.1). Its levels are played with the game logic of 1.10, and its own demos are not played (older format; `-playdemo` stops with a message). Not played through by a human; the checks are in "Current results".
 - **Targets after a load:** a flying cube, a mancubus attacking or a flying BFG ball use a dummy thing at (0,0,0) after a load, as in Chocolate Doom; DOS reads address 0 and may do something else. Not compared with DOS.
