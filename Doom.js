@@ -50735,8 +50735,8 @@ var MAXSLIDEDOORS = 5;
     ["down", "key_down"],
     ["left", "key_left"],
     ["right", "key_right"],
-    ["strafeleft", "key_strafeleft"],
-    ["straferight", "key_straferight"],
+    ["strafeLeft", "key_strafeleft"],
+    ["strafeRight", "key_straferight"],
     ["fire", "key_fire"],
     ["open", "key_use"],
     ["strafe", "key_strafe"],
@@ -50754,11 +50754,11 @@ var MAXSLIDEDOORS = 5;
 
     // the automap (am_map.js)
     ["map", KEY_TAB], // AM_STARTKEY, AM_ENDKEY
-    ["mapfollow", 102], // AM_FOLLOWKEY, 'f'
-    ["mapgrid", 103], // AM_GRIDKEY, 'g'
-    ["mapmark", 109], // AM_MARKKEY, 'm'
-    ["mapclear", 99], // AM_CLEARMARKKEY, 'c'
-    ["mapbig", 48], // AM_GOBIGKEY, '0'
+    ["mapFollow", 102], // AM_FOLLOWKEY, 'f'
+    ["mapGrid", 103], // AM_GRIDKEY, 'g'
+    ["mapMark", 109], // AM_MARKKEY, 'm'
+    ["mapClear", 99], // AM_CLEARMARKKEY, 'c'
+    ["mapBig", 48], // AM_GOBIGKEY, '0'
 
     // the menu (M_Responder) and the game (G_Responder): key_menu, key_pause...
     ["menu", KEY_ESCAPE],
@@ -50808,19 +50808,19 @@ var MAXSLIDEDOORS = 5;
         AM_STARTKEY = key
         AM_ENDKEY = key
         break
-      case "mapfollow":
+      case "mapFollow":
         AM_FOLLOWKEY = key
         break
-      case "mapgrid":
+      case "mapGrid":
         AM_GRIDKEY = key
         break
-      case "mapmark":
+      case "mapMark":
         AM_MARKKEY = key
         break
-      case "mapclear":
+      case "mapClear":
         AM_CLEARMARKKEY = key
         break
-      case "mapbig":
+      case "mapBig":
         AM_GOBIGKEY = key
         break
       case "menu":
@@ -50880,7 +50880,7 @@ var MAXSLIDEDOORS = 5;
   // embedDoom
   // JS only: starts the game in an element of the page. config is an object:
   //   container    the id of the element (a <div>); the game fills it
-  //   gamefile     the IWAD, an ArrayBuffer (FileReader.readAsArrayBuffer)
+  //   gameFile     the IWAD, an ArrayBuffer (FileReader.readAsArrayBuffer)
   //   screenSize   optional, 3 to 11 (10 if not given), the screen size of
   //                the menu, as - and = change it: 10 is the view as wide as
   //                the screen with the status bar, 11 without it
@@ -50919,7 +50919,7 @@ var MAXSLIDEDOORS = 5;
     var bindings = {}
     var known = {
       container: true,
-      gamefile: true,
+      gameFile: true,
       screenSize: true,
       soundEnabled: true,
       soundVolume: true,
@@ -50956,9 +50956,9 @@ var MAXSLIDEDOORS = 5;
       )
     }
 
-    // Validate gamefile (required)
-    if (!(config.gamefile instanceof ArrayBuffer)) {
-      throw new Error("Error. 'gamefile' must be an ArrayBuffer.")
+    // Validate gameFile (required)
+    if (!(config.gameFile instanceof ArrayBuffer)) {
+      throw new Error("Error. 'gameFile' must be an ArrayBuffer.")
     }
 
     // Validate the screen size (optional)
@@ -51145,7 +51145,7 @@ var MAXSLIDEDOORS = 5;
 
     element.appendChild(wrapper)
 
-    I_StartDoom([{ name: GAMEFILENAME, data: config.gamefile }])
+    I_StartDoom([{ name: GAMEFILENAME, data: config.gameFile }])
   }
 
   globals.window["embedDoom"] = embedDoom

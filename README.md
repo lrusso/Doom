@@ -14,7 +14,7 @@ Examples of loading local and online files can be found [here](https://github.co
 ```js
 embedDoom({
   container: "game",
-  gamefile: wadFile,
+  gameFile: wadFile,
   screenSize: 10,
   soundEnabled: true,
   soundVolume: 8,
@@ -23,8 +23,8 @@ embedDoom({
   down: "ArrowDown",
   left: "ArrowLeft",
   right: "ArrowRight",
-  strafeleft: "KeyZ",
-  straferight: "KeyC",
+  strafeLeft: "KeyZ",
+  strafeRight: "KeyC",
   fire: "KeyX",
   open: "Space",
   strafe: "AltLeft",
@@ -38,11 +38,11 @@ embedDoom({
   weapon7: "Digit7",
   weapon8: "Digit8",
   map: "Tab",
-  mapfollow: "KeyF",
-  mapgrid: "KeyG",
-  mapmark: "KeyM",
-  mapclear: "KeyL",
-  mapbig: "Digit0",
+  mapFollow: "KeyF",
+  mapGrid: "KeyG",
+  mapMark: "KeyM",
+  mapClear: "KeyL",
+  mapBig: "Digit0",
   menu: "Escape",
   pause: "Pause",
   help: "F1",
@@ -68,7 +68,7 @@ embedDoom({
 | Parameter    |    Type     | Required | Default value | Description                                    |
 | :----------- | :---------: | :------: | :-----------: | :--------------------------------------------- |
 | container    |   string    |   yes    |       –       | Target element ID.                             |
-| gamefile     | ArrayBuffer |   yes    |       –       | IWAD file (DOOM.WAD, DOOM2.WAD, Freedoom...).  |
+| gameFile     | ArrayBuffer |   yes    |       –       | IWAD file (DOOM.WAD, DOOM2.WAD, Freedoom...).  |
 | screenSize   |   number    |    no    |      10       | Screen size, from 3 to 11 (11: no status bar). |
 | soundEnabled |   boolean   |    no    |     true      | Sound on at start (false starts muted).        |
 | soundVolume  |   number    |    no    |       8       | Sound effects volume, from 0 to 15.            |
@@ -77,8 +77,8 @@ embedDoom({
 | down         |   string    |    no    |  Down arrow   | Move backward.                                 |
 | left         |   string    |    no    |  Left arrow   | Turn left.                                     |
 | right        |   string    |    no    |  Right arrow  | Turn right.                                    |
-| strafeleft   |   string    |    no    |       ,       | Strafe left.                                   |
-| straferight  |   string    |    no    |       .       | Strafe right.                                  |
+| strafeLeft   |   string    |    no    |       ,       | Strafe left.                                   |
+| strafeRight  |   string    |    no    |       .       | Strafe right.                                  |
 | fire         |   string    |    no    |     Ctrl      | Fire.                                          |
 | open         |   string    |    no    |     Space     | Open doors, press switches.                    |
 | strafe       |   string    |    no    |      Alt      | Strafe while held (with the turn keys).        |
@@ -92,11 +92,11 @@ embedDoom({
 | weapon7      |   string    |    no    |       7       | BFG 9000.                                      |
 | weapon8      |   string    |    no    |       8       | Chainsaw.                                      |
 | map          |   string    |    no    |      Tab      | Automap.                                       |
-| mapfollow    |   string    |    no    |       F       | Automap: follow mode.                          |
-| mapgrid      |   string    |    no    |       G       | Automap: grid.                                 |
-| mapmark      |   string    |    no    |       M       | Automap: add a mark.                           |
-| mapclear     |   string    |    no    |       C       | Automap: clear the marks.                      |
-| mapbig       |   string    |    no    |       0       | Automap: whole map.                            |
+| mapFollow    |   string    |    no    |       F       | Automap: follow mode.                          |
+| mapGrid      |   string    |    no    |       G       | Automap: grid.                                 |
+| mapMark      |   string    |    no    |       M       | Automap: add a mark.                           |
+| mapClear     |   string    |    no    |       C       | Automap: clear the marks.                      |
+| mapBig       |   string    |    no    |       0       | Automap: whole map.                            |
 | menu         |   string    |    no    |      Esc      | Menu.                                          |
 | pause        |   string    |    no    |     Pause     | Pause.                                         |
 | help         |   string    |    no    |      F1       | Help.                                          |

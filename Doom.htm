@@ -158,7 +158,7 @@
               if (xhr.readyState === 4 && xhr.status === 200) {
                 embedDoom({
                   container: "game",
-                  gamefile: xhr.response,
+                  gameFile: xhr.response,
                   screenSize: 10,
                   soundEnabled: true,
                   soundVolume: 8,
@@ -169,8 +169,8 @@
                   down: "ArrowDown",
                   left: "ArrowLeft",
                   right: "ArrowRight",
-                  strafeleft: "KeyZ",
-                  straferight: "KeyC",
+                  strafeLeft: "KeyZ",
+                  strafeRight: "KeyC",
                   fire: "KeyX",
                   open: "Space",
                   strafe: "AltLeft",
@@ -188,11 +188,11 @@
 
                   // automap
                   map: "Tab",
-                  mapfollow: "KeyF",
-                  mapgrid: "KeyG",
-                  mapmark: "KeyM",
-                  mapclear: "KeyL",
-                  mapbig: "Digit0",
+                  mapFollow: "KeyF",
+                  mapGrid: "KeyG",
+                  mapMark: "KeyM",
+                  mapClear: "KeyL",
+                  mapBig: "Digit0",
 
                   // menu and game
                   menu: "Escape",
@@ -260,7 +260,7 @@
             filereader.addEventListener("load", function () {
               embedDoom({
                 container: "game",
-                gamefile: filereader.result,
+                gameFile: filereader.result,
                 screenSize: 10,
                 soundEnabled: true,
                 soundVolume: 8,
@@ -271,8 +271,8 @@
                 down: "ArrowDown",
                 left: "ArrowLeft",
                 right: "ArrowRight",
-                strafeleft: "KeyZ",
-                straferight: "KeyC",
+                strafeLeft: "KeyZ",
+                strafeRight: "KeyC",
                 fire: "KeyX",
                 open: "Space",
                 strafe: "AltLeft",
@@ -290,11 +290,11 @@
 
                 // automap
                 map: "Tab",
-                mapfollow: "KeyF",
-                mapgrid: "KeyG",
-                mapmark: "KeyM",
-                mapclear: "KeyL",
-                mapbig: "Digit0",
+                mapFollow: "KeyF",
+                mapGrid: "KeyG",
+                mapMark: "KeyM",
+                mapClear: "KeyL",
+                mapBig: "Digit0",
 
                 // menu and game
                 menu: "Escape",
