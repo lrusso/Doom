@@ -1,6 +1,6 @@
 [
  {"files": false},
- {"eval": "var e0 = embedDoom; embedDoom = function (c) { c.strafeleft = 'KeyZ'; c.straferight = 'KeyC'; c.fire = 'KeyX'; c.mapclear = 'KeyL'; c.menu = 'KeyQ'; c.help = 'KeyH'; c.weapon1 = 'Numpad1'; c.map = 'KeyJ'; c.mapfollow = 'Digit9'; c.smaller = 'KeyO'; c.larger = 'KeyP'; c.pause = 'KeyU'; return e0(c) }; 'other keys for embedDoom: strafeleft Z, straferight C, fire X, mapclear L, menu Q, help H, weapon1 Numpad1, map J, mapfollow 9, smaller O, larger P, pause U'"},
+ {"eval": "var e0 = embedDoom; embedDoom = function (c) { c.strafeleft = 'KeyZ'; c.straferight = 'KeyC'; c.fire = 'KeyX'; c.mapclear = 'KeyL'; c.menu = 'KeyQ'; c.help = 'KeyH'; c.weapon1 = 'Numpad1'; c.map = 'KeyJ'; c.mapfollow = 'Digit9'; c.smaller = 'KeyO'; c.larger = 'KeyP'; c.pause = 'KeyU'; c.open = 'KeyX'; c.strafe = 'Numpad0'; c.run = 'Numpad0'; return e0(c) }; 'other keys for embedDoom: strafeleft Z, straferight C, fire X, mapclear L, menu Q, help H, weapon1 Numpad1, map J, mapfollow 9, smaller O, larger P, pause U, open X (with fire, as in DOS), strafe and run Numpad0'"},
  {"files": true},
  {"wait": 1500},
  {"eval": "window.__key = function (type, key, code) { window.dispatchEvent(new KeyboardEvent(type, { key: key, code: code, bubbles: true, cancelable: true })) }; G_DeferedInitNew(2, 1, 1); 'new game'"},
@@ -64,5 +64,14 @@
  {"wait": 300},
  {"eval": "'iddqd (the Q is menu): god mode ' + !!(players[consoleplayer].cheats & CF_GODMODE) + ' (must be ' + !__god + '), menu ' + menuactive + ' (must be true)'"},
  {"press": "q"}, {"wait": 300},
- {"eval": "'Q: menu ' + menuactive + ' (must be false)'"}
+ {"eval": "'Q: menu ' + menuactive + ' (must be false)'"},
+ {"eval": "window.__cmd = function () { return players[consoleplayer].cmd }; 'two options on one key, as in DOS'"},
+ {"down": "x"}, {"wait": 300},
+ {"eval": "'X (fire and open): attack ' + (__cmd().buttons & BT_ATTACK) + ', use ' + (__cmd().buttons & BT_USE ? 1 : 0) + ' (must be 1 and 1)'"},
+ {"up": "x"}, {"wait": 300},
+ {"eval": "__key('keydown', '0', 'Numpad0'); 'Numpad0 down'"},
+ {"down": "ArrowLeft"}, {"wait": 300},
+ {"eval": "'Numpad0 (strafe and run, past gamekeydown[]: it sends Alt and Shift) and ArrowLeft: sidemove ' + __cmd().sidemove + ', angleturn ' + __cmd().angleturn + ' (must be -40 and 0)'"},
+ {"up": "ArrowLeft"},
+ {"eval": "__key('keyup', '0', 'Numpad0'); 'Numpad0 up'"}
 ]

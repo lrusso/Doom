@@ -248,7 +248,8 @@
   //
   // sprintf(fmt, ...) returns the formatted string (the C version writes into
   // a buffer given as first argument). Supported conversions: %d %i %u %s %c
-  // %x %X %f %%, with optional "-", "0" flags, width and precision.
+  // %x %X %f %%, with optional "-", "0" flags and width; a precision only
+  // for %s and %f (C pads %d with zeros to the precision: no call uses it).
   //
   //-----------------------------------------------------------------------------
 
@@ -5524,6 +5525,8 @@
   // calls I_ChooseFile, it takes that chooser instead of opening another.
   //
   var i_fileinput = null // the input of the chooser that is open
+  var i_filereads = 0 // chosen files being read (FileReader)
+  var i_chooserasked = false // the game asked for a file at this tic
 
   // The chooser opened by I_ChooseFileNow for an event the game has not
   // handled yet: { posted, callback, chosen, bytes, click }. I_StartTic
@@ -5538,6 +5541,16 @@
     if (typeof document === "undefined") {
       return
     }
+
+    // Once per tic (I_StartTic clears it): Ctrl+2 and F3 in the same tic
+    // both ask for a file (M_QuickLoad takes the chooser of Ctrl+2, then
+    // M_LoadGame asks again). The user has one chooser open already, and
+    // another would take its place (I_OpenChooser removes its input). The
+    // file goes to the first.
+    if (i_chooserasked) {
+      return
+    }
+    i_chooserasked = true
 
     if (chooser && chooser.posted) {
       i_chooser = null
@@ -5614,11 +5627,14 @@
 
         reader = new FileReader()
         reader.onload = function () {
+          i_filereads = i_filereads - 1
           I_FileChosen(chooser, new Uint8Array(reader.result))
         }
         reader.onerror = function () {
+          i_filereads = i_filereads - 1
           I_FileChosen(chooser, null)
         }
+        i_filereads = i_filereads + 1
         reader.readAsArrayBuffer(file)
       },
       false
@@ -5701,7 +5717,7 @@
   // gets dead_acute.
   //
   var i_keychars = {} // KeyboardEvent.code -> what it types alone
-  var i_codekeys = {} // KeyboardEvent.code -> Doom key, while held
+  var i_codekeys = {} // KeyboardEvent.code -> its Doom keys, while held
 
   var i_keysyms = {
     Home: 0xff50,
@@ -5990,8 +6006,9 @@
     return ch.charCodeAt(0)
   }
 
-  // JS only: KeyboardEvent.code -> the Doom key it sends, for the keys given
-  // to embedDoom (i_main.js). See I_OnKeyDown.
+  // JS only: KeyboardEvent.code -> the Doom keys it sends (an array), for
+  // the keys given to embedDoom (i_main.js). Most send one; a code given to
+  // several options at 256 or above sends the key of each. See I_OnKeyDown.
   var i_keybindings = {}
 
   function I_QueueEvent(type, data1, data2, data3) {
@@ -6007,87 +6024,94 @@
   // JS only: whether the menu will be as it is now when the game handles
   // an event queued now: the loop runs (not waiting for the end of the quit
   // sound), and nothing that may change the menu waits before it: no call
-  // of the page, no event posted and not handled yet, and no queued event
-  // but key releases. The handlers of the keys and the mouse buttons ask
-  // it before M_ChoosesFile (m_menu.js), to open the file chooser at once
-  // (see I_ChooseFile in i_system.js).
+  // of the page, no event posted and not handled yet, no file being read
+  // for a chooser the game asked for (I_FileChosen gives it to the menu at
+  // once), and no queued event that changes the menu (M_EventsKeepMenu:
+  // the mouse moves and the keys of the game do not). The handlers of the
+  // keys and the mouse buttons ask it before M_ChoosesFile (m_menu.js), to
+  // open the file chooser at once (see I_ChooseFile in i_system.js).
   //
   function I_MenuStaysAsIs() {
-    var i
-
-    if (!i_looprunning || i_waitthen || i_pagecalls.length) {
+    if (!i_looprunning || i_waitthen || i_pagecalls.length || i_filereads) {
       return false
     }
     if (eventtail !== eventhead) {
       return false
     }
-    for (i = 0; i < i_eventqueue.length; i++) {
-      if (i_eventqueue[i].type !== ev_keyup) {
-        return false
-      }
-    }
-    return true
+    return M_EventsKeepMenu(i_eventqueue)
   }
 
   function I_OnKeyDown(e) {
+    var keys
     var key
     var choose
+    var i
 
     if (!i_graphicsready) {
       return
     }
 
-    // JS: a key given to embedDoom (i_main.js) sends its Doom key, whatever
+    // JS: a key given to embedDoom (i_main.js) sends its Doom keys, whatever
     // the keyboard layout; the others are translated by xlatekey.
     if (e.code && i_keybindings.hasOwnProperty(e.code)) {
-      key = i_keybindings[e.code]
+      keys = i_keybindings[e.code]
     } else {
       key = xlatekey(e)
-    }
-    if (!key) {
-      return
+      if (!key) {
+        return
+      }
+      keys = [key]
     }
 
     // Keep the browser from scrolling, reloading (F5), etc.
     e.preventDefault()
 
     if (e.code) {
-      i_codekeys[e.code] = key
+      i_codekeys[e.code] = keys
     }
-    i_keysdown[key] = true
 
-    // JS: the file chooser of LOAD GAME, F3 and F9 opens here, while the
-    // browser handles the key (see I_ChooseFile in i_system.js)
-    choose = I_MenuStaysAsIs() && M_ChoosesFile(ev_keydown, key)
-    I_QueueEvent(ev_keydown, key, 0, 0)
-    if (choose) {
-      I_ChooseFileNow(SAVEGAMEEXT)
+    for (i = 0; i < keys.length; i++) {
+      key = keys[i]
+      i_keysdown[key] = true
+
+      // JS: the file chooser of LOAD GAME, F3 and F9 opens here, while the
+      // browser handles the key (see I_ChooseFile in i_system.js)
+      choose = I_MenuStaysAsIs() && M_ChoosesFile(ev_keydown, key)
+      I_QueueEvent(ev_keydown, key, 0, 0)
+      if (choose) {
+        I_ChooseFileNow(SAVEGAMEEXT)
+      }
     }
   }
 
   function I_OnKeyUp(e) {
+    var keys
     var key
+    var i
 
     if (!i_graphicsready) {
       return
     }
 
-    // JS: the key as it was when pressed (with Shift released since, it
+    // JS: the keys as they were when pressed (with Shift released since, it
     // may type something else now).
     if (e.code && i_codekeys.hasOwnProperty(e.code)) {
-      key = i_codekeys[e.code]
+      keys = i_codekeys[e.code]
       delete i_codekeys[e.code]
     } else {
       key = xlatekey(e)
-    }
-    if (!key) {
-      return
+      if (!key) {
+        return
+      }
+      keys = [key]
     }
 
     e.preventDefault()
 
-    delete i_keysdown[key]
-    I_QueueEvent(ev_keyup, key, 0, 0)
+    for (i = 0; i < keys.length; i++) {
+      delete i_keysdown[keys[i]]
+      I_QueueEvent(ev_keyup, keys[i], 0, 0)
+    }
   }
 
   // JS only: when the window loses the focus (the user goes to another
@@ -6136,8 +6160,6 @@
   }
 
   function I_OnMouseDown(e) {
-    var choose
-
     if (!i_graphicsready) {
       return
     }
@@ -6155,10 +6177,16 @@
 
     e.preventDefault()
     i_mousebuttons |= I_MouseButtonBit(e.button)
+    I_QueueButtons()
+  }
 
-    // JS: a click on LOAD GAME opens the file chooser here, as its key does
-    // (see I_OnKeyDown)
-    choose = I_MenuStaysAsIs() && M_ChoosesFile(ev_mouse, i_mousebuttons)
+  // JS only: queues the buttons held now, after a press or a release. A
+  // click on LOAD GAME opens the file chooser here, as its key does (see
+  // I_OnKeyDown). The release of a button with the left one still held is
+  // such a click too: M_Responder takes the buttons held, as C does.
+  function I_QueueButtons() {
+    var choose = I_MenuStaysAsIs() && M_ChoosesFile(ev_mouse, i_mousebuttons)
+
     I_QueueEvent(ev_mouse, i_mousebuttons, 0, 0)
     if (choose) {
       I_ChooseFileNow(SAVEGAMEEXT)
@@ -6177,7 +6205,7 @@
 
     e.preventDefault()
     i_mousebuttons &= ~I_MouseButtonBit(e.button)
-    I_QueueEvent(ev_mouse, i_mousebuttons, 0, 0)
+    I_QueueButtons()
   }
 
   function I_OnMouseMove(e) {
@@ -6280,6 +6308,7 @@
     if (i_chooser) {
       i_chooser.posted = true
     }
+    i_chooserasked = false // see I_ChooseFile
 
     I_GetEvent()
     I_RunPageCalls() // JS
@@ -9625,20 +9654,22 @@
     numfilelumps = readLong(data, 4)
     infotableofs = readLong(data, 8)
 
-    // Fill in lumpinfo
-    // JS: the directory ends at the end of the file, also when its header
-    // says more (a file cut short, or a damaged header), as in D_WadHasLump
-    // (d_main.js). C reads it with read(), into an alloca() of the size the
-    // header gives, and goes on with garbage or crashes: a count of
-    // 0x7fffffff filled the memory of the page, and a negative one made
-    // numlumps smaller.
-    for (
-      i = 0;
-      i < numfilelumps &&
-      infotableofs >= 0 &&
-      infotableofs + i * 16 + 16 <= data.length;
-      i++
+    // JS: a directory that is not all in the file (a file cut short, or a
+    // damaged header) stops here. C reads it with read(), into an alloca()
+    // of the size the header gives, and goes on with garbage or crashes: a
+    // count of 0x7fffffff filled the memory of the page, a negative one
+    // made numlumps smaller, and a file cut short said "W_InitFiles: no
+    // files found".
+    if (
+      numfilelumps < 0 ||
+      (numfilelumps > 0 &&
+        (infotableofs < 0 || infotableofs + numfilelumps * 16 > data.length))
     ) {
+      I_Error("Wad file %s has a bad directory\n", file.name)
+    }
+
+    // Fill in lumpinfo
+    for (i = 0; i < numfilelumps; i++) {
       entry = infotableofs + i * 16
       lump = new lumpinfo_t()
       lump.handle = handle
@@ -9659,7 +9690,7 @@
       }
       lumpinfo.push(lump)
     }
-    numlumps = numlumps + i
+    numlumps = numlumps + numfilelumps
   }
 
   //
@@ -10941,6 +10972,13 @@
     // Load the patch names from pnames.lmp.
     names = W_CacheLumpName("PNAMES", PU_STATIC)
     nummappatches = readLong(names, 0)
+    // JS: a number of patches that the lump can not hold (a damaged
+    // PNAMES) stops here. C makes an alloca() of that size and reads the
+    // names past the lump: a negative number was an internal error here,
+    // and 0x7fffffff hung the page.
+    if (nummappatches < 0 || 4 + nummappatches * 8 > names.length) {
+      I_Error("R_InitTextures: bad number of patches in PNAMES")
+    }
     patchlookup = new Int32Array(nummappatches)
 
     for (i = 0; i < nummappatches; i++) {
@@ -10966,6 +11004,20 @@
       maxoff2 = 0
     }
     numtextures = numtextures1 + numtextures2
+
+    // JS: a number of textures that the lump can not hold (a damaged
+    // TEXTURE1 or TEXTURE2) stops with the message C gives below for an
+    // offset past the lump. C allocates that number first (Z_Malloc of a
+    // negative size, or a loop of the progress bar that does not end): a
+    // negative number was an internal error here, and 0x7fffffff hung the
+    // page.
+    if (
+      numtextures1 < 0 ||
+      4 + numtextures1 * 4 > maxoff ||
+      (maptex2 && (numtextures2 < 0 || 4 + numtextures2 * 4 > maxoff2))
+    ) {
+      I_Error("R_InitTextures: bad texture directory")
+    }
 
     textures = new Array(numtextures)
     texturecolumnlump = new Array(numtextures)
@@ -11093,6 +11145,12 @@
     lastflat = W_GetNumForName("F_END") - 1
     numflats = lastflat - firstflat + 1
 
+    // JS: F_END before F_START (a damaged WAD). C allocates a negative
+    // size; it was an internal error here.
+    if (numflats < 0) {
+      I_Error("R_InitFlats: F_END comes before F_START")
+    }
+
     // Create translation table for global animation.
     flattranslation = new Int32Array(numflats + 1)
 
@@ -11115,6 +11173,13 @@
     lastspritelump = W_GetNumForName("S_END") - 1
 
     numspritelumps = lastspritelump - firstspritelump + 1
+
+    // JS: S_END before S_START (a damaged WAD). C allocates a negative
+    // size; it was an internal error here.
+    if (numspritelumps < 0) {
+      I_Error("R_InitSpriteLumps: S_END comes before S_START")
+    }
+
     spritewidth = new Int32Array(numspritelumps)
     spriteoffset = new Int32Array(numspritelumps)
     spritetopoffset = new Int32Array(numspritelumps)
@@ -11145,6 +11210,18 @@
     //  256 byte align tables.
     lump = W_GetNumForName("COLORMAP")
     colormaps = W_ReadLump(lump)
+
+    // JS: the game reads the 32 light tables and the inverse one of the
+    // invulnerability (INVERSECOLORMAP, after them). A shorter COLORMAP (a
+    // damaged WAD) stops here. C reads past the lump (wrong colours); it
+    // was an internal error here when a frame was drawn.
+    if (colormaps.length < (NUMCOLORMAPS + 1) * 256) {
+      I_Error(
+        "R_InitColormaps: COLORMAP has %i bytes, %i needed",
+        colormaps.length,
+        (NUMCOLORMAPS + 1) * 256
+      )
+    }
 
     colormapviews = []
     for (i = 0; (i + 1) * 256 <= colormaps.length; i++) {
@@ -19893,6 +19970,19 @@
 
     // clear out mobj chains
     count = bmapwidth * bmapheight
+
+    // JS: a size that the offsets of the lump can not hold (a damaged
+    // BLOCKMAP) stops here. C allocates it (Z_Malloc of a negative size, or
+    // far more than the zone) and reads past the lump: a negative width
+    // was an internal error here, and 32767 x 32767 blocks hung the page.
+    if (bmapwidth < 0 || bmapheight < 0 || 4 + count > blockmaplump.length) {
+      I_Error(
+        "P_LoadBlockMap: bad BLOCKMAP of %i x %i blocks",
+        bmapwidth,
+        bmapheight
+      )
+    }
+
     blocklinks = makeArray(count, function () {
       return null
     })
@@ -28562,8 +28652,8 @@ var MAXSLIDEDOORS = 5;
     }
 
     // JS: attackdown and usedown are ints in C (set to true/false).
-    saveg_write32(p.attackdown ? 1 : 0)
-    saveg_write32(p.usedown ? 1 : 0)
+    saveg_writeBoolean(p.attackdown)
+    saveg_writeBoolean(p.usedown)
     saveg_write32(p.cheats)
     saveg_write32(p.refire)
     saveg_write32(p.killcount)
@@ -43458,6 +43548,7 @@ var MAXSLIDEDOORS = 5;
     automapactive = false
     ST_Responder(am_notify_exited)
     am_stopped = true
+    am_cheatgoeson = false // JS: see AM_CheckCheat
   }
 
   // JS: were "static int lastlevel = -1, lastepisode = -1" in AM_Start()
@@ -43511,18 +43602,21 @@ var MAXSLIDEDOORS = 5;
   // automap is open. D_ProcessEvents calls it for every event, before the
   // menu, with "seen" true when the cheats see the event, so that no key
   // given to the page (embedDoom) keeps the cheat from working. As in C,
-  // the cheat starts with the automap open; once started, it goes on if a
-  // key closes the automap (cheat_amap.p, the place in the sequence, is
-  // above 0): with the automap on D, the first D of iddt closes it and the
-  // second opens it again. am_cheatkey tells AM_Responder that the key
-  // completed the cheat.
+  // the cheat starts with the automap open; once started, it goes on if
+  // its key closes the automap (am_cheatgoeson, with cheat_amap.p, the
+  // place in the sequence, above 0): with the automap on D, the first D of
+  // iddt closes it and the second opens it again. Closed by anything else
+  // (AM_Stop: the death of the player, the end of the level), the automap
+  // checks no key until it opens again, as in C. am_cheatkey tells
+  // AM_Responder that the key completed the cheat.
   var am_cheatkey = false
+  var am_cheatgoeson = false
   function AM_CheckCheat(ev, seen) {
     am_cheatkey = false
     if (
       seen &&
       ev.type === ev_keydown &&
-      (automapactive || cheat_amap.p > 0) &&
+      (automapactive || (am_cheatgoeson && cheat_amap.p > 0)) &&
       !deathmatch &&
       cht_CheckCheat(cheat_amap, ev.data1)
     ) {
@@ -43588,6 +43682,7 @@ var MAXSLIDEDOORS = 5;
           am_bigstate = 0
           viewactive = true
           AM_Stop()
+          am_cheatgoeson = true // JS: see AM_CheckCheat
           break
         case AM_GOBIGKEY:
           am_bigstate = am_bigstate ? 0 : 1 // JS: "!bigstate" in C
@@ -45417,7 +45512,7 @@ var MAXSLIDEDOORS = 5;
       return true
     }
 
-    if (devparm && ch === key_help) {
+    if (devparm && ev.type === ev_keydown && ch === key_help) {
       G_ScreenShot()
       return true
     }
@@ -45425,8 +45520,11 @@ var MAXSLIDEDOORS = 5;
     // F-Keys
     // JS: the keys of this switch, Escape and F1 above and below are the
     // variables key_smaller, key_help, key_menu... (doomdef.js), with the
-    // values of C (KEY_MINUS, KEY_F1, KEY_ESCAPE...).
-    if (!menuactive) {
+    // values of C (KEY_MINUS, KEY_F1, KEY_ESCAPE...). Only a key press is
+    // compared with them here: the mouse also gives ch (Enter, Backspace,
+    // an arrow), which C never found among those constants, and a page may
+    // give one of those keys to such an option (embedDoom, i_main.js).
+    if (!menuactive && ev.type === ev_keydown) {
       switch (ch) {
         case key_smaller: // Screen size down
           if (automapactive || chat_on) {
@@ -45519,7 +45617,7 @@ var MAXSLIDEDOORS = 5;
 
     // Pop-up menu?
     if (!menuactive) {
-      if (ch === key_menu) {
+      if (ev.type === ev_keydown && ch === key_menu) {
         M_StartControlPanel()
         S_StartSound(null, sfx_swtchn)
         return true
@@ -45671,8 +45769,37 @@ var MAXSLIDEDOORS = 5;
       return false
     }
 
+    // The keys of M_Responder in its order: a page can give several of them
+    // the same key (embedDoom, i_main.js), and the first one does it.
+    if (devparm && type === ev_keydown && ch === key_help) {
+      return false
+    }
+
     if (!menuactive) {
-      return ch === key_load || ch === key_quickload
+      if (type !== ev_keydown) {
+        return false
+      }
+      if (
+        ch === key_smaller ||
+        ch === key_larger ||
+        ch === key_help ||
+        ch === key_save
+      ) {
+        return false
+      }
+      if (ch === key_load) {
+        return true
+      }
+      if (
+        ch === key_volume ||
+        ch === key_detail ||
+        ch === key_quicksave ||
+        ch === key_endgame ||
+        ch === key_messages
+      ) {
+        return false
+      }
+      return ch === key_quickload
     }
 
     item = currentMenu.menuitems[itemOn]
@@ -45681,6 +45808,108 @@ var MAXSLIDEDOORS = 5;
       item.routine === M_LoadGame &&
       item.status !== 0 &&
       item.status !== 2
+    )
+  }
+
+  //
+  // M_EventsKeepMenu
+  // JS only: whether the events queued before an event (i_eventqueue,
+  // i_video.js), which D_ProcessEvents handles first, leave the menu as
+  // M_ChoosesFile sees it now. It changes nothing.
+  // - A key release: M_Responder and G_Responder take none for the menu.
+  // - With the menu closed and no demo on the screen: a mouse event (with
+  //   the menu closed M_Responder compares no mouse event with its keys,
+  //   and a click is no load key), or a key press that is no key of the
+  //   switch of M_Responder nor key_menu: the moves, the fire, the weapons,
+  //   the automap... Moving the mouse or holding a key while F3 or F9 is
+  //   pressed is common in a game.
+  // - With the menu closed, during the demos: a mouse event without
+  //   buttons (G_Responder opens the menu for any key or button there).
+  // - With the menu open: a mouse event that moves no cursor and presses
+  //   no button, read as the mouse code of M_Responder reads it, at the
+  //   tic C handles it (see M_ChoosesFile).
+  // Anything else may change the menu, and the handler opens no chooser
+  // (I_ChooseFile then opens it from the loop, which Safari refuses).
+  //
+  function M_EventsKeepMenu(events) {
+    var demos =
+      gameaction === ga_nothing &&
+      !singledemo &&
+      (demoplayback || gamestate === GS_DEMOSCREEN)
+    var time = I_GetTime() + 1
+    var mousex = menu_mousex
+    var mousey = menu_mousey
+    var ev
+    var i
+
+    if (messageToPrint) {
+      return false
+    }
+
+    for (i = 0; i < events.length; i++) {
+      ev = events[i]
+      if (ev.type === ev_keyup) {
+        continue
+      }
+
+      if (ev.type === ev_mouse && !menuactive) {
+        if (demos && ev.data1) {
+          return false
+        }
+        continue
+      }
+
+      if (ev.type === ev_mouse) {
+        // the menu is open; the wait does not change while nothing happens
+        if (menu_mousewait < time) {
+          if (ev.data1 & 3) {
+            return false // Enter or Backspace
+          }
+          mousey = mousey + ev.data3
+          mousex = mousex + ev.data2
+          if (
+            mousey < menu_lasty - 30 ||
+            mousey > menu_lasty + 30 ||
+            mousex < menu_lastx - 30 ||
+            mousex > menu_lastx + 30
+          ) {
+            return false // an arrow
+          }
+        }
+        continue
+      }
+
+      if (
+        ev.type === ev_keydown &&
+        !menuactive &&
+        !demos &&
+        !M_IsMenuKey(ev.data1)
+      ) {
+        continue
+      }
+      return false
+    }
+    return true
+  }
+
+  // JS only: whether M_Responder takes the key "key" with the menu closed:
+  // the keys of its switch, and key_menu.
+  function M_IsMenuKey(key) {
+    return (
+      key === key_menu ||
+      key === key_smaller ||
+      key === key_larger ||
+      key === key_help ||
+      key === key_save ||
+      key === key_load ||
+      key === key_volume ||
+      key === key_detail ||
+      key === key_quicksave ||
+      key === key_endgame ||
+      key === key_messages ||
+      key === key_quickload ||
+      key === key_quit ||
+      key === key_gamma
     )
   }
 
@@ -49174,7 +49403,9 @@ var MAXSLIDEDOORS = 5;
 
     demo_p = 0
 
-    // JS: booleans are stored as 1 or 0 by the Uint8Array.
+    // JS: the Uint8Array keeps the low byte of each value, as the bytes of
+    // C: a boolean is 1 or 0, and respawnparm, fastparm and nomonsters are
+    // the place that M_CheckParm found for them (d_main.js), as in C.
     demobuffer[demo_p] = VERSION
     demo_p = demo_p + 1
     demobuffer[demo_p] = gameskill
@@ -50659,7 +50890,6 @@ var MAXSLIDEDOORS = 5;
   function embedDoom(config) {
     var element
     var wrapper
-    var used = {}
     var settings = []
     var gamekeys = []
     var bindings = {}
@@ -50740,18 +50970,6 @@ var MAXSLIDEDOORS = 5;
             "'KeyW'."
         )
       }
-      if (used.hasOwnProperty(code)) {
-        throw new Error(
-          "Error. The key '" +
-            code +
-            "' is given to '" +
-            used[code] +
-            "' and to '" +
-            name +
-            "'."
-        )
-      }
-      used[code] = name
 
       key = I_CodeToKey(code)
       if (typeof i_embedkeys[i][1] === "string") {
@@ -50766,9 +50984,35 @@ var MAXSLIDEDOORS = 5;
         if (key >= NUMKEYS && name.substring(0, 6) === "weapon") {
           key = i_embedkeys[i][1]
         }
+        // The menu moves and chooses with these (the cases before key_menu
+        // in M_Responder): it would not close, nor answer no.
+        if (
+          name === "menu" &&
+          (key === KEY_UPARROW ||
+            key === KEY_DOWNARROW ||
+            key === KEY_LEFTARROW ||
+            key === KEY_RIGHTARROW ||
+            key === KEY_ENTER ||
+            key === KEY_BACKSPACE)
+        ) {
+          throw new Error(
+            "Error. 'menu' can not be an arrow, Enter or " +
+              "Backspace: the menu uses them."
+          )
+        }
         gamekeys.push([name, key])
       }
-      bindings[code] = key
+
+      // Several options can have the same key, as in DOS with its
+      // default.cfg (fire and use on Q fire and open at once). A key at 256
+      // or above makes each setting and weapon keep its own key (above), so
+      // the code then sends every one of them.
+      if (!bindings.hasOwnProperty(code)) {
+        bindings[code] = []
+      }
+      if (bindings[code].indexOf(key) < 0) {
+        bindings[code].push(key)
+      }
     }
 
     for (name in config) {

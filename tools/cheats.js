@@ -10,7 +10,7 @@
 //   - the keys of C (no option given);
 //   - each of the 40 options on each letter and digit, one at a time;
 //   - --random configurations, which give letters and digits to many
-//     options at once (each key to one option only, as embedDoom asks).
+//     options at once (each key to one option only).
 // The cheat of the automap (iddt) is typed after the key of the automap
 // opened it; the others with the automap closed, and again with it open.
 // A cheat works when its cht_CheckCheat returns 1: the C code then does
