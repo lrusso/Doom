@@ -158,10 +158,11 @@
               if (xhr.readyState === 4 && xhr.status === 200) {
                 embedDoom({
                   container: "game",
+                  gamefile: xhr.response,
+                  screenSize: 10,
                   soundEnabled: true,
                   soundVolume: 8,
                   musicVolume: 8,
-                  gamefile: xhr.response,
 
                   // moving, firing, opening
                   up: "ArrowUp",
@@ -259,10 +260,11 @@
             filereader.addEventListener("load", function () {
               embedDoom({
                 container: "game",
+                gamefile: filereader.result,
+                screenSize: 10,
                 soundEnabled: true,
                 soundVolume: 8,
                 musicVolume: 8,
-                gamefile: filereader.result,
 
                 // moving, firing, opening
                 up: "ArrowUp",

@@ -50881,6 +50881,9 @@ var MAXSLIDEDOORS = 5;
   // JS only: starts the game in an element of the page. config is an object:
   //   container    the id of the element (a <div>); the game fills it
   //   gamefile     the IWAD, an ArrayBuffer (FileReader.readAsArrayBuffer)
+  //   screenSize   optional, 3 to 11 (10 if not given), the screen size of
+  //                the menu, as - and = change it: 10 is the view as wide as
+  //                the screen with the status bar, 11 without it
   //   soundEnabled optional, true or false (true if not given): with false
   //                the game starts with all its sound off, as after
   //                toggleSoundDoom, which turns it on again
@@ -50917,6 +50920,7 @@ var MAXSLIDEDOORS = 5;
     var known = {
       container: true,
       gamefile: true,
+      screenSize: true,
       soundEnabled: true,
       soundVolume: true,
       musicVolume: true,
@@ -50955,6 +50959,11 @@ var MAXSLIDEDOORS = 5;
     // Validate gamefile (required)
     if (!(config.gamefile instanceof ArrayBuffer)) {
       throw new Error("Error. 'gamefile' must be an ArrayBuffer.")
+    }
+
+    // Validate the screen size (optional)
+    if (config.screenSize !== undefined && !I_IsScreenSize(config.screenSize)) {
+      throw new Error("Error. 'screenSize' must be a whole number from 3 to 11.")
     }
 
     // Validate the sound switch (optional)
@@ -51065,6 +51074,9 @@ var MAXSLIDEDOORS = 5;
     }
 
     // The defaults of the settings (M_LoadDefaults gives them to the game).
+    if (config.screenSize !== undefined) {
+      I_FindDefault("screenblocks").defaultvalue = config.screenSize
+    }
     if (config.soundVolume !== undefined) {
       I_FindDefault("sfx_volume").defaultvalue = config.soundVolume
     }
@@ -51141,6 +51153,12 @@ var MAXSLIDEDOORS = 5;
   // JS only: a volume of embedDoom: a whole number from 0 to 15.
   function I_IsVolume(v) {
     return typeof v === "number" && v >= 0 && v <= 15 && Math.floor(v) === v
+  }
+
+  // JS only: a screen size of embedDoom: a whole number from 3 to 11, the
+  // values the menu gives screenblocks (R_ExecuteSetViewSize draws no other).
+  function I_IsScreenSize(v) {
+    return typeof v === "number" && v >= 3 && v <= 11 && Math.floor(v) === v
   }
 
   //
