@@ -5507,10 +5507,7 @@
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
-
-    setTimeout(function () {
-      URL.revokeObjectURL(url)
-    }, 1000)
+    URL.revokeObjectURL(url)
   }
 
   //
@@ -5529,7 +5526,7 @@
   // event (M_ChoosesFile, m_menu.js). When the game handles the event and
   // calls I_ChooseFile, it takes that chooser instead of opening another.
   //
-  var i_fileinput = null // the input of the chooser that is open
+  var i_fileinput = null // the input of the last chooser
   var i_filereads = 0 // chosen files being read (FileReader)
   var i_chooserasked = false // the game asked for a file at this tic
 
@@ -5598,8 +5595,8 @@
     }
     var input
 
-    // The input of the last call is still in the page if its chooser was
-    // closed without a file.
+    // The input of the last call stays in the page until now, unless its
+    // file could not be read.
     if (i_fileinput && i_fileinput.parentNode) {
       i_fileinput.parentNode.removeChild(i_fileinput)
     }
@@ -5620,12 +5617,6 @@
         var file = input.files && input.files[0]
         var reader
 
-        if (input.parentNode) {
-          input.parentNode.removeChild(input)
-        }
-        if (i_fileinput === input) {
-          i_fileinput = null
-        }
         if (!file) {
           return
         }
@@ -5635,7 +5626,15 @@
           i_filereads = i_filereads - 1
           I_FileChosen(chooser, new Uint8Array(reader.result))
         }
+
+        // the read failed: the input is removed now, not at the next call
         reader.onerror = function () {
+          if (input.parentNode) {
+            input.parentNode.removeChild(input)
+          }
+          if (i_fileinput === input) {
+            i_fileinput = null
+          }
           i_filereads = i_filereads - 1
           I_FileChosen(chooser, null)
         }
