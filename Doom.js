@@ -2459,6 +2459,30 @@
 
   var KEY_LALT = KEY_RALT
 
+  // JS only: the keys that the C code reads as constants, as variables with
+  // the values of C, so that a page can give the game other keys for them
+  // (embedDoom, i_main.js): the weapons ('1' + i in G_BuildTiccmd), the pause
+  // and the spy mode (G_Responder), Escape, the function keys and the screen
+  // size (M_Responder). The keys of the automap are the AM_*KEY variables of
+  // am_map.js.
+  var key_weapons = [49, 50, 51, 52, 53, 54, 55, 56] // '1' to '8'
+  var key_pause = KEY_PAUSE
+  var key_spy = KEY_F12
+  var key_menu = KEY_ESCAPE
+  var key_help = KEY_F1
+  var key_save = KEY_F2
+  var key_load = KEY_F3
+  var key_volume = KEY_F4
+  var key_detail = KEY_F5
+  var key_quicksave = KEY_F6
+  var key_endgame = KEY_F7
+  var key_messages = KEY_F8
+  var key_quickload = KEY_F9
+  var key_quit = KEY_F10
+  var key_gamma = KEY_F11
+  var key_smaller = KEY_MINUS
+  var key_larger = KEY_EQUALS
+
   //### d_event.js ##############################################################
 
   //-----------------------------------------------------------------------------
@@ -5502,9 +5526,10 @@
   var i_fileinput = null // the input of the chooser that is open
 
   // The chooser opened by I_ChooseFileNow for an event the game has not
-  // handled yet: { posted, callback, chosen, bytes }. I_StartTic
+  // handled yet: { posted, callback, chosen, bytes, click }. I_StartTic
   // (i_video.js) sets "posted" when it gives the event to the game, and
   // drops the chooser at the next tic if the game did not ask for it.
+  // "click": it was opened for a click (I_OnMouseDown, see I_ChooserClick).
   var i_chooser = null
 
   function I_ChooseFile(extension, callback) {
@@ -5535,10 +5560,24 @@
     i_chooser = I_OpenChooser(extension)
   }
 
+  // JS only: whether the game is handling now the click that opened the
+  // chooser (I_OnMouseDown, i_video.js). M_Responder (m_menu.js) then takes
+  // the click whatever its wait for the mouse says: M_ChoosesFile foresaw
+  // it at the tic C handles it, and the loop can handle it one tic before.
+  function I_ChooserClick() {
+    return i_chooser !== null && i_chooser.posted && i_chooser.click
+  }
+
   // JS only: adds a hidden file input to the page and clicks it. Returns
   // the chooser: I_FileChosen gives the file to its callback.
   function I_OpenChooser(extension) {
-    var chooser = { posted: false, callback: null, chosen: false, bytes: null }
+    var chooser = {
+      posted: false,
+      callback: null,
+      chosen: false,
+      bytes: null,
+      click: false,
+    }
     var input
 
     // The input of the last call is still in the page if its chooser was
@@ -6123,6 +6162,7 @@
     I_QueueEvent(ev_mouse, i_mousebuttons, 0, 0)
     if (choose) {
       I_ChooseFileNow(SAVEGAMEEXT)
+      i_chooser.click = true
     }
   }
 
@@ -6941,8 +6981,8 @@
     audio_nexthandle = audio_nexthandle + 1
 
     if (!audio_isrunning()) {
-      return handle
-    } // not playing: S_UpdateSounds frees the channel
+      return handle // not playing: S_UpdateSounds frees the channel
+    }
 
     context = audio_context
 
@@ -8478,11 +8518,10 @@
         if (status & 0x80) {
           reader.pos = reader.pos + 1
         } else if (running) {
-          status = running
-        } // running status
-        else {
-          break
-        } // corrupt track
+          status = running // running status
+        } else {
+          break // corrupt track
+        }
 
         if (status === 0xff) {
           // meta event
@@ -8505,8 +8544,8 @@
           }
           reader.pos = reader.pos + length
           if (type === 0x2f) {
-            break
-          } // end of track
+            break // end of track
+          }
           continue
         }
 
@@ -8879,9 +8918,8 @@
       voice = music_voices[i]
       if (voice.keyon && voice.channel === channel && voice.note === note) {
         if (channel.sustain) {
-          voice.held = true
-        } // released when the pedal is
-        else {
+          voice.held = true // released when the pedal is
+        } else {
           music_keyOff(voice)
         }
       }
@@ -9043,8 +9081,8 @@
 
       if (i >= song.count || song.types[i] === MUSIC_EV_END) {
         if (i < song.count && song.times[i] * rate > music_position) {
-          return
-        } // the end is not there yet
+          return // the end is not there yet
+        }
 
         // End of the song: again from the start, or stop.
         music_allNotesOff()
@@ -9260,11 +9298,11 @@
     rate = music_context.sampleRate
 
     if (music_nexttime < now) {
-      music_nexttime = now + MUSIC_RESTART
-    } // nothing left to play
+      music_nexttime = now + MUSIC_RESTART // nothing left to play
+    }
     if (music_nexttime - now >= MUSIC_LOWWATER) {
-      return
-    } // enough is scheduled
+      return // enough is scheduled
+    }
 
     count = Math.round((now + MUSIC_HIGHWATER - music_nexttime) * rate)
     buffer = music_context.createBuffer(1, count, rate)
@@ -9588,7 +9626,19 @@
     infotableofs = readLong(data, 8)
 
     // Fill in lumpinfo
-    for (i = 0; i < numfilelumps; i++) {
+    // JS: the directory ends at the end of the file, also when its header
+    // says more (a file cut short, or a damaged header), as in D_WadHasLump
+    // (d_main.js). C reads it with read(), into an alloca() of the size the
+    // header gives, and goes on with garbage or crashes: a count of
+    // 0x7fffffff filled the memory of the page, and a negative one made
+    // numlumps smaller.
+    for (
+      i = 0;
+      i < numfilelumps &&
+      infotableofs >= 0 &&
+      infotableofs + i * 16 + 16 <= data.length;
+      i++
+    ) {
       entry = infotableofs + i * 16
       lump = new lumpinfo_t()
       lump.handle = handle
@@ -9599,10 +9649,17 @@
       // there too). Only the name searched for is made upper case
       // (W_CheckNumForName).
       lump.name = readString(data, entry + 8, 8)
-      lump.data = data.subarray(lump.position, lump.position + lump.size)
+      // JS: a negative position or size gets no data, so reading the lump
+      // stops with the message of W_ReadLump, as C does when its lseek or
+      // read fails (subarray would count a negative position from the end).
+      if (lump.position < 0 || lump.size < 0) {
+        lump.data = data.subarray(0, 0)
+      } else {
+        lump.data = data.subarray(lump.position, lump.position + lump.size)
+      }
       lumpinfo.push(lump)
     }
-    numlumps = numlumps + numfilelumps
+    numlumps = numlumps + i
   }
 
   //
@@ -9734,8 +9791,9 @@
     l = lumpinfo[lump]
 
     // JS: the lump is already in memory: a WAD file cut short gives a
-    // shorter view of it (see W_AddFile), where C reads less of the file.
-    if (l.data.length < l.size) {
+    // shorter view of it (see W_AddFile), where C reads less of the file,
+    // and a negative position or size an empty one.
+    if (l.data.length !== l.size) {
       I_Error(
         "W_ReadLump: only read %i of %i on lump %i",
         l.data.length,
@@ -9766,7 +9824,7 @@
     }
 
     // JS: the check of W_ReadLump, which C calls here to read the lump
-    if (lumpinfo[lump].data.length < lumpinfo[lump].size) {
+    if (lumpinfo[lump].data.length !== lumpinfo[lump].size) {
       I_Error(
         "W_ReadLump: only read %i of %i on lump %i",
         lumpinfo[lump].data.length,
@@ -11405,9 +11463,13 @@
   // Thus a special case loop for very fast rendering can
   //  be used. It has also been used with Wolfenstein 3D.
   //
-  // JS: the RANGECHECK test of the column drawers (an I_Error in C) became
-  // a silent clip: a column outside the view window is not drawn, and the
-  // part of a column above or below the view window is cut off.
+  // JS: the RANGECHECK test of the column drawers became a silent clip at
+  // the view window: a column outside it is not drawn, and the part of a
+  // column above or below it is cut off (dc_yl and dc_yh keep the cut).
+  // C tests the screen instead (SCREENWIDTH, SCREENHEIGHT), after its
+  // "count < 0" return, and stops with I_Error outside it; between the
+  // edge of the view and the edge of the screen it draws. With valid data
+  // neither happens: the clip arrays keep every column in the view.
   //
   function R_DrawColumn() {
     var count
@@ -11806,8 +11868,10 @@
   //
   // Draws the actual span.
   //
-  // JS: the RANGECHECK test of the span drawers (an I_Error in C) became a
-  // silent return: a span outside the view window is not drawn.
+  // JS: the RANGECHECK test of the span drawers became a silent return at
+  // the view window: a span outside it is not drawn. C tests the screen
+  // instead (SCREENWIDTH, SCREENHEIGHT) and stops with I_Error outside it;
+  // as for the columns (R_DrawColumn), valid data never gets there.
   //
   function R_DrawSpan() {
     var xfrac
@@ -12448,6 +12512,14 @@
       temp = dx
       dx = dy
       dy = temp
+    }
+
+    // JS: the view point on the point itself (the first vertex of a seg
+    // that is drawn, R_StoreWallRange): FixedDiv(0, 0) gives MAXINT, and C
+    // reads tantoangle[67108863], far past the table (linuxdoom crashes).
+    // The distance is 0 here, which the rest of the code takes.
+    if (dx === 0) {
+      return 0
     }
 
     angle = (tantoangle[FixedDiv(dy, dx) >> DBITS] + ANG90) >>> ANGLETOFINESHIFT
@@ -13940,8 +14012,8 @@
           // bottom of texture at bottom
           // top of texture at top
           rw_bottomtexturemid = worldtop
-        } // top of texture at top
-        else {
+        } else {
+          // top of texture at top
           rw_bottomtexturemid = worldlow
         }
       }
@@ -15944,12 +16016,12 @@
     }
 
     if (mo.flags & (MF_MISSILE | MF_SKULLFLY)) {
-      return
-    } // no friction for missiles ever
+      return // no friction for missiles ever
+    }
 
     if (mo.z > mo.floorz) {
-      return
-    } // no friction when airborne
+      return // no friction when airborne
+    }
 
     if (mo.flags & MF_CORPSE) {
       // do not stop sliding
@@ -16093,8 +16165,8 @@
 
     // somthing is occupying it's position?
     if (!P_CheckPosition(mobj, x, y)) {
-      return
-    } // no respwan
+      return // no respwan
+    }
 
     // spawn a teleport fog at old spot
     // because of removal of the body?
@@ -16144,16 +16216,16 @@
 
       // FIXME: decent NOP/NULL/Nil function pointer please.
       if (mobj.func === THINKER_REMOVED) {
-        return
-      } // mobj was removed
+        return // mobj was removed
+      }
     }
     if (mobj.z !== mobj.floorz || mobj.momz) {
       P_ZMovement(mobj)
 
       // FIXME: decent NOP/NULL/Nil function pointer please.
       if (mobj.func === THINKER_REMOVED) {
-        return
-      } // mobj was removed
+        return // mobj was removed
+      }
     }
 
     // cycle through states,
@@ -16164,9 +16236,9 @@
       // you can cycle through multiple states in a tic
       if (!mobj.tics) {
         if (!P_SetMobjState(mobj, mobj.state.nextstate)) {
-          return
+          return // freed itself
         }
-      } // freed itself
+      }
     } else {
       // check for nightmare respawn
       if (!(mobj.flags & MF_COUNTKILL)) {
@@ -16982,8 +17054,8 @@
     right = FixedMul(dy, line.dx >> FRACBITS)
 
     if (right < left) {
-      return 0
-    } // front side
+      return 0 // front side
+    }
     return 1 // back side
   }
 
@@ -17063,8 +17135,8 @@
     // try to quickly decide by looking at sign bits
     if ((line.dy ^ line.dx ^ dx ^ dy) & 0x80000000) {
       if ((line.dy ^ dx) & 0x80000000) {
-        return 1
-      } // (left is negative)
+        return 1 // (left is negative)
+      }
       return 0
     }
 
@@ -17072,8 +17144,8 @@
     right = FixedMul(dy >> 8, line.dx >> 8)
 
     if (right < left) {
-      return 0
-    } // front side
+      return 0 // front side
+    }
     return 1 // back side
   }
 
@@ -17310,8 +17382,8 @@
       }
 
       if (ld.validcount === validcount) {
-        continue
-      } // line has already been checked
+        continue // line has already been checked
+      }
 
       ld.validcount = validcount
 
@@ -17410,8 +17482,8 @@
     }
 
     if (s1 === s2) {
-      return true
-    } // line isn't crossed
+      return true // line isn't crossed
+    }
 
     // hit the line
     dl = new divline_t()
@@ -17419,8 +17491,8 @@
     frac = P_InterceptVector(trace, dl)
 
     if (frac < 0) {
-      return true
-    } // behind source
+      return true // behind source
+    }
 
     // try to early out the check
     if (earlyout && frac < FRACUNIT && !ld.backsector) {
@@ -17476,8 +17548,8 @@
     s2 = P_PointOnDivlineSide(x2, y2, trace)
 
     if (s1 === s2) {
-      return true
-    } // line isn't crossed
+      return true // line isn't crossed
+    }
 
     dl = new divline_t()
     dl.x = x1
@@ -17488,8 +17560,8 @@
     frac = P_InterceptVector(trace, dl)
 
     if (frac < 0) {
-      return true
-    } // behind source
+      return true // behind source
+    }
 
     in_ = P_NewIntercept()
     in_.frac = frac
@@ -17528,8 +17600,8 @@
       }
 
       if (dist > maxfrac) {
-        return true
-      } // checked everything in range
+        return true // checked everything in range
+      }
 
       // (#if 0, UNUSED in C)
       // {
@@ -17543,8 +17615,8 @@
       // }
 
       if (!func(in_)) {
-        return false
-      } // don't bother going farther
+        return false // don't bother going farther
+      }
 
       in_.frac = MAXINT
     }
@@ -17587,12 +17659,12 @@
     intercept_p = 0 // intercepts
 
     if (((x1 - bmaporgx) & (MAPBLOCKSIZE - 1)) === 0) {
-      x1 = (x1 + FRACUNIT) | 0
-    } // don't side exactly on a line
+      x1 = (x1 + FRACUNIT) | 0 // don't side exactly on a line
+    }
 
     if (((y1 - bmaporgy) & (MAPBLOCKSIZE - 1)) === 0) {
-      y1 = (y1 + FRACUNIT) | 0
-    } // don't side exactly on a line
+      y1 = (y1 + FRACUNIT) | 0 // don't side exactly on a line
+    }
 
     trace.x = x1
     trace.y = y1
@@ -17649,14 +17721,14 @@
     for (count = 0; count < 64; count++) {
       if (flags & PT_ADDLINES) {
         if (!P_BlockLinesIterator(mapx, mapy, PIT_AddLineIntercepts)) {
-          return false
-        } // early out
+          return false // early out
+        }
       }
 
       if (flags & PT_ADDTHINGS) {
         if (!P_BlockThingsIterator(mapx, mapy, PIT_AddThingIntercepts)) {
-          return false
-        } // early out
+          return false // early out
+        }
       }
 
       if (mapx === xt2 && mapy === yt2) {
@@ -17860,17 +17932,17 @@
     // could be crossed in either order.
 
     if (!ld.backsector) {
-      return false
-    } // one sided line
+      return false // one sided line
+    }
 
     if (!(tmthing.flags & MF_MISSILE)) {
       if (ld.flags & ML_BLOCKING) {
-        return false
-      } // explicitly blocking everything
+        return false // explicitly blocking everything
+      }
 
       if (!tmthing.player && ld.flags & ML_BLOCKMONSTERS) {
-        return false
-      } // block monsters only
+        return false // block monsters only
+      }
     }
 
     // set openrange, opentop, openbottom
@@ -17944,11 +18016,11 @@
     if (tmthing.flags & MF_MISSILE) {
       // see if it went over / under
       if (tmthing.z > ((thing.z + thing.height) | 0)) {
-        return true
-      } // overhead
+        return true // overhead
+      }
       if (((tmthing.z + tmthing.height) | 0) < thing.z) {
-        return true
-      } // underneath
+        return true // underneath
+      }
 
       if (
         tmthing.target &&
@@ -18108,13 +18180,13 @@
 
     floatok = false
     if (!P_CheckPosition(thing, x, y)) {
-      return false
-    } // solid wall or thing
+      return false // solid wall or thing
+    }
 
     if (!(thing.flags & MF_NOCLIP)) {
       if (((tmceilingz - tmfloorz) | 0) < thing.height) {
-        return false
-      } // doesn't fit
+        return false // doesn't fit
+      }
 
       floatok = true
 
@@ -18122,22 +18194,22 @@
         !(thing.flags & MF_TELEPORT) &&
         ((tmceilingz - thing.z) | 0) < thing.height
       ) {
-        return false
-      } // mobj must lower itself to fit
+        return false // mobj must lower itself to fit
+      }
 
       if (
         !(thing.flags & MF_TELEPORT) &&
         ((tmfloorz - thing.z) | 0) > 24 * FRACUNIT
       ) {
-        return false
-      } // too big a step up
+        return false // too big a step up
+      }
 
       if (
         !(thing.flags & (MF_DROPOFF | MF_FLOAT)) &&
         ((tmfloorz - tmdropoffz) | 0) > 24 * FRACUNIT
       ) {
-        return false
-      } // don't stand over a dropoff
+        return false // don't stand over a dropoff
+      }
     }
 
     // the move is ok,
@@ -18163,8 +18235,8 @@
         oldside = P_PointOnLineSide(oldx, oldy, ld)
         if (side !== oldside) {
           if (ld.special) {
-            P_CrossSpecialLine(ld.index, oldside, thing)
-          } // ld-lines
+            P_CrossSpecialLine(ld.index, oldside, thing) // ld-lines
+          }
         }
       }
       numspechit = numspechit - 1 // JS: -1 after the loop, as in C
@@ -18307,16 +18379,16 @@
       P_LineOpening(li)
 
       if (openrange < slidemo.height) {
-        break isblocking
-      } // doesn't fit
+        break isblocking // doesn't fit
+      }
 
       if (((opentop - slidemo.z) | 0) < slidemo.height) {
-        break isblocking
-      } // mobj is too high
+        break isblocking // mobj is too high
+      }
 
       if (((openbottom - slidemo.z) | 0) > 24 * FRACUNIT) {
-        break isblocking
-      } // too big a step up
+        break isblocking // too big a step up
+      }
 
       // this line doesn't block movement
       return true
@@ -18364,8 +18436,8 @@
       stairstep: {
         hitcount = hitcount + 1
         if (hitcount === 3) {
-          break stairstep
-        } // don't loop forever
+          break stairstep // don't loop forever
+        }
 
         // trace along the three leading corners
         if (mo.momx > 0) {
@@ -18495,9 +18567,12 @@
     if (in_.isaline) {
       li = in_.line
 
-      if (!(li.flags & ML_TWOSIDED)) {
-        return false
-      } // stop
+      // JS: also a line marked two sided without a second side (a broken
+      // map), as one sided, like twoSided (p_spec.js): C reads its NULL
+      // backsector below (linuxdoom crashes, DOS reads address 0).
+      if (!(li.flags & ML_TWOSIDED) || !li.backsector) {
+        return false // stop
+      }
 
       // Crosses a two sided line.
       // A two sided line will restrict
@@ -18505,8 +18580,8 @@
       P_LineOpening(li)
 
       if (openbottom >= opentop) {
-        return false
-      } // stop
+        return false // stop
+      }
 
       dist = FixedMul(attackrange, in_.frac)
 
@@ -18525,8 +18600,8 @@
       }
 
       if (topslope <= bottomslope) {
-        return false
-      } // stop
+        return false // stop
+      }
 
       return true // shot continues
     }
@@ -18534,26 +18609,26 @@
     // shoot a thing
     th = in_.thing
     if (th === shootthing) {
-      return true
-    } // can't shoot self
+      return true // can't shoot self
+    }
 
     if (!(th.flags & MF_SHOOTABLE)) {
-      return true
-    } // corpse or something
+      return true // corpse or something
+    }
 
     // check angles to see if the thing can be aimed at
     dist = FixedMul(attackrange, in_.frac)
     thingtopslope = FixedDiv((th.z + th.height - shootz) | 0, dist)
 
     if (thingtopslope < bottomslope) {
-      return true
-    } // shot over the thing
+      return true // shot over the thing
+    }
 
     thingbottomslope = FixedDiv((th.z - shootz) | 0, dist)
 
     if (thingbottomslope > topslope) {
-      return true
-    } // shot under the thing
+      return true // shot under the thing
+    }
 
     // this thing can be hit!
     if (thingtopslope > topslope) {
@@ -18598,7 +18673,9 @@
       }
 
       hitline: {
-        if (!(li.flags & ML_TWOSIDED)) {
+        // JS: also a line marked two sided without a second side, as in
+        // PTR_AimTraverse
+        if (!(li.flags & ML_TWOSIDED) || !li.backsector) {
           break hitline
         }
 
@@ -18655,26 +18732,26 @@
     // shoot a thing
     th = in_.thing
     if (th === shootthing) {
-      return true
-    } // can't shoot self
+      return true // can't shoot self
+    }
 
     if (!(th.flags & MF_SHOOTABLE)) {
-      return true
-    } // corpse or something
+      return true // corpse or something
+    }
 
     // check angles to see if the thing can be aimed at
     dist = FixedMul(attackrange, in_.frac)
     thingtopslope = FixedDiv((th.z + th.height - shootz) | 0, dist)
 
     if (thingtopslope < aimslope) {
-      return true
-    } // shot over the thing
+      return true // shot over the thing
+    }
 
     thingbottomslope = FixedDiv((th.z - shootz) | 0, dist)
 
     if (thingbottomslope > aimslope) {
-      return true
-    } // shot under the thing
+      return true // shot under the thing
+    }
 
     // hit thing
     // position a bit closer
@@ -18847,8 +18924,8 @@
     }
 
     if (dist >= bombdamage) {
-      return true
-    } // out of range
+      return true // out of range
+    }
 
     if (P_CheckSight(thing, bombspot)) {
       // must be in direct path
@@ -19057,8 +19134,8 @@
     right = imul32(dy >> FRACBITS, node.dx >> FRACBITS)
 
     if (right < left) {
-      return 0
-    } // front side
+      return 0 // front side
+    }
 
     if (left === right) {
       return 2
@@ -19160,7 +19237,10 @@
 
       // stop because it is not two sided anyway
       // might do this after updating validcount?
-      if (!(line.flags & ML_TWOSIDED)) {
+      // JS: also a line marked two sided without a second side (a broken
+      // map), as one sided, like twoSided (p_spec.js): its seg has no back
+      // sector (P_LoadSegs), and C reads one below from sides[-1].
+      if (!(line.flags & ML_TWOSIDED) || !segs[seg].backsector) {
         return false
       }
 
@@ -19193,8 +19273,8 @@
 
       // quick test for totally closed doors
       if (openbottom >= opentop) {
-        return false
-      } // stop
+        return false // stop
+      }
 
       frac = P_InterceptVector2(strace, divl)
 
@@ -19213,8 +19293,8 @@
       }
 
       if (topslope <= bottomslope) {
-        return false
-      } // stop
+        return false // stop
+      }
     }
     // passed the subsector ok
     return true
@@ -19244,8 +19324,8 @@
     // of a divline_t, so the node itself is passed.
     side = P_DivlineSide(strace.x, strace.y, bsp)
     if (side === 2) {
-      side = 0
-    } // an "on" should cross both sides
+      side = 0 // an "on" should cross both sides
+    }
 
     // cross the starting side
     if (!P_CrossBSPNode(bsp.children[side])) {
@@ -20102,8 +20182,8 @@
       P_LineOpening(check)
 
       if (openrange <= 0) {
-        continue
-      } // closed door
+        continue // closed door
+      }
 
       if (sides[check.sidenum[0]].sector === sec) {
         other = sides[check.sidenum[1]].sector
@@ -20175,8 +20255,8 @@
     }
 
     if (actor.reactiontime) {
-      return false
-    } // do not attack yet
+      return false // do not attack yet
+    }
 
     // OPTIMIZE: get this from a global checksight
     dist =
@@ -20188,21 +20268,21 @@
       0
 
     if (!actor.info.meleestate) {
-      dist -= 128 * FRACUNIT
-    } // no melee attack, so fire more
+      dist -= 128 * FRACUNIT // no melee attack, so fire more
+    }
 
     dist >>= 16
 
     if (actor.type === MT_VILE) {
       if (dist > 14 * 64) {
-        return false
-      } // too far away
+        return false // too far away
+      }
     }
 
     if (actor.type === MT_UNDEAD) {
       if (dist < 196) {
-        return false
-      } // close for fist attack
+        return false // close for fist attack
+      }
       dist >>= 1
     }
 
@@ -20478,12 +20558,12 @@
       player = players[actor.lastlook]
 
       if (player.health <= 0) {
-        continue
-      } // dead
+        continue // dead
+      }
 
       if (!P_CheckSight(actor, player.mo)) {
-        continue
-      } // out of sight
+        continue // out of sight
+      }
 
       if (!allaround) {
         an =
@@ -20498,8 +20578,8 @@
           )
           // if real close, react anyway
           if (dist > MELEERANGE) {
-            continue
-          } // behind back
+            continue // behind back
+          }
         }
       }
 
@@ -20644,8 +20724,8 @@
     if (!actor.target || !(actor.target.flags & MF_SHOOTABLE)) {
       // look for a new target
       if (P_LookForPlayers(actor, true)) {
-        return
-      } // got a new target
+        return // got a new target
+      }
 
       P_SetMobjState(actor, actor.info.spawnstate)
       return
@@ -20694,8 +20774,8 @@
     // possibly choose another target
     if (netgame && !actor.threshold && !P_CheckSight(actor, actor.target)) {
       if (P_LookForPlayers(actor, true)) {
-        return
-      } // got a new target
+        return // got a new target
+      }
     }
 
     // chase towards player
@@ -21055,16 +21135,16 @@
     var check
 
     if (!(thing.flags & MF_CORPSE)) {
-      return true
-    } // not a monster
+      return true // not a monster
+    }
 
     if (thing.tics !== -1) {
-      return true
-    } // not lying still yet
+      return true // not lying still yet
+    }
 
     if (thing.info.raisestate === S_NULL) {
-      return true
-    } // monster doesn't have a raise state
+      return true // monster doesn't have a raise state
+    }
 
     maxdist = thing.info.radius + mobjinfo[MT_VILE].radius
 
@@ -21072,8 +21152,8 @@
       abs32((thing.x - viletryx) | 0) > maxdist ||
       abs32((thing.y - viletryy) | 0) > maxdist
     ) {
-      return true
-    } // not actually touching
+      return true // not actually touching
+    }
 
     corpsehit = thing
     corpsehit.momx = corpsehit.momy = 0
@@ -21082,8 +21162,8 @@
     corpsehit.height >>= 2
 
     if (!check) {
-      return true
-    } // doesn't fit here
+      return true // doesn't fit here
+    }
 
     return false // got one, so stop checking
   }
@@ -21574,8 +21654,8 @@
     }
 
     if (i === MAXPLAYERS) {
-      return
-    } // no one left alive, so do not end game
+      return // no one left alive, so do not end game
+    }
 
     // scan the remaining thinkers to see
     // if all bosses are dead
@@ -21696,8 +21776,8 @@
     thinker = thinkercap.next
     for (thinker = thinkercap.next; thinker !== thinkercap; thinker = thinker.next) {
       if (thinker.func !== P_MobjThinker) {
-        continue
-      } // not a mobj
+        continue // not a mobj
+      }
 
       m = thinker
 
@@ -21825,8 +21905,8 @@
 
     mo.reactiontime = mo.reactiontime - 1
     if (mo.reactiontime) {
-      return
-    } // still flying
+      return // still flying
+    }
 
     targ = P_SubstNullMobj(mo.target) // JS: see P_SubstNullMobj
 
@@ -22036,11 +22116,10 @@
     if (player.readyweapon === wp_bfg) {
       count = BFGCELLS
     } else if (player.readyweapon === wp_supershotgun) {
-      count = 2
-    } // Double barrel.
-    else {
-      count = 1
-    } // Regular.
+      count = 2 // Double barrel.
+    } else {
+      count = 1 // Regular.
+    }
 
     // Some do not need ammunition anyway.
     // Return if current ammunition sufficient.
@@ -22850,8 +22929,8 @@
 
     hits = armortype * 100
     if (player.armorpoints >= hits) {
-      return false
-    } // don't pick up
+      return false // don't pick up
+    }
 
     player.armortype = armortype
     player.armorpoints = hits
@@ -22903,8 +22982,8 @@
     }
 
     if (player.powers[power]) {
-      return false
-    } // already got it
+      return false // already got it
+    }
 
     player.powers[power] = 1
     return true
@@ -23384,8 +23463,8 @@
     var temp
 
     if (!(target.flags & MF_SHOOTABLE)) {
-      return
-    } // shouldn't happen...
+      return // shouldn't happen...
+    }
 
     if (target.health <= 0) {
       return
@@ -23397,8 +23476,8 @@
 
     player = target.player
     if (player && gameskill === sk_baby) {
-      damage >>= 1
-    } // take half damage in trainer mode
+      damage >>= 1 // take half damage in trainer mode
+    }
 
     // Some close combat weapons should not
     // inflict thrust and push the victim out of reach,
@@ -23470,8 +23549,8 @@
       player.damagecount = player.damagecount + damage // add damage after armor / invuln
 
       if (player.damagecount > 100) {
-        player.damagecount = 100
-      } // teleport stomp does 10k points...
+        player.damagecount = 100 // teleport stomp does 10k points...
+      }
 
       temp = damage < 100 ? damage : 100
 
@@ -26355,12 +26434,11 @@ var MAXSLIDEDOORS = 5;
         case 117:
           // JS: door[direction] is door->direction in C.
           if (door[direction] === -1) {
-            door[direction] = 1
-          } // go back up
-          else {
+            door[direction] = 1 // go back up
+          } else {
             if (!thing.player) {
-              return
-            } // JDC: bad guys never close doors
+              return // JDC: bad guys never close doors
+            }
 
             door[direction] = -1 // start going down immediately
           }
@@ -26673,7 +26751,9 @@ var MAXSLIDEDOORS = 5;
       if (floor.direction === 1) {
         switch (floor.type) {
           case donutRaise:
-            floor.sector.special = floor.newspecial
+            // JS: special is a short in C, newspecial an int (a save game
+            // can hold any number there): int16, as the C assignment
+            floor.sector.special = int16(floor.newspecial)
             floor.sector.floorpic = floor.texture
           // fall through
           default:
@@ -26682,7 +26762,7 @@ var MAXSLIDEDOORS = 5;
       } else if (floor.direction === -1) {
         switch (floor.type) {
           case lowerAndChange:
-            floor.sector.special = floor.newspecial
+            floor.sector.special = int16(floor.newspecial) // JS: see above
             floor.sector.floorpic = floor.texture
           // fall through
           default:
@@ -26938,7 +27018,9 @@ var MAXSLIDEDOORS = 5;
       do {
         ok = 0
         for (i = 0; i < sec.linecount; i++) {
-          if (!(sec.lines[i].flags & ML_TWOSIDED)) {
+          // JS: also a line marked two sided without a second side, as in
+          // PTR_AimTraverse (p_map.js)
+          if (!(sec.lines[i].flags & ML_TWOSIDED) || !sec.lines[i].backsector) {
             continue
           }
 
@@ -29374,23 +29456,23 @@ var MAXSLIDEDOORS = 5;
         return false
       }
       if (!inrange(readLong(data, p + 112), NUMWEAPONS)) {
-        return false
-      } // readyweapon
+        return false // readyweapon
+      }
       weapon = readLong(data, p + 116) // pendingweapon
       if (weapon !== wp_nochange && !inrange(weapon, NUMWEAPONS)) {
         return false
       }
       if (!inrange(readLong(data, p + 236), colormapviews.length)) {
-        return false
-      } // fixedcolormap
+        return false // fixedcolormap
+      }
       if (readLong(data, p + 32) < 0) {
-        return false
-      } // health (st_stuff.js)
+        return false // health (st_stuff.js)
+      }
       for (j = 0; j < NUMPSPRITES; j++) {
         state = readLong(data, p + 244 + 16 * j)
         if (state === 0) {
-          continue
-        } // NULL
+          continue // NULL
+        }
         if (
           !weaponstate(state) ||
           !drawable(states[state].sprite, states[state].frame)
@@ -29420,8 +29502,8 @@ var MAXSLIDEDOORS = 5;
         !inrange(readShort(data, p + 4), numflats) ||
         !inrange(readShort(data, p + 6), numflats)
       ) {
-        return false
-      } // floorpic, ceilingpic
+        return false // floorpic, ceilingpic
+      }
       p = p + 14
     }
     for (i = 0; i < numlin; i++) {
@@ -29439,8 +29521,8 @@ var MAXSLIDEDOORS = 5;
       p = p + 6 // flags, special, tag
       for (j = 0; j < 2; j++) {
         if (readShort(linedefs, i * 14 + 10 + 2 * j) === -1) {
-          continue
-        } // no such side
+          continue // no such side
+        }
         if (p + 10 > data.length) {
           return false
         }
@@ -29449,8 +29531,8 @@ var MAXSLIDEDOORS = 5;
           !inrange(readShort(data, p + 6), numtextures) ||
           !inrange(readShort(data, p + 8), numtextures)
         ) {
-          return false
-        } // top, bottom, mid
+          return false // top, bottom, mid
+        }
         p = p + 10
       }
     }
@@ -29494,8 +29576,8 @@ var MAXSLIDEDOORS = 5;
         !(inrange(sprite, NUMSPRITES) && sprites[sprite].numframes === 0) &&
         !drawable(sprite, readLong(data, p + 40))
       ) {
-        return false
-      } // sprite, frame
+        return false // sprite, frame
+      }
       if (player) {
         if (!inrange(player - 1, MAXPLAYERS) || !ingame[player - 1]) {
           return false
@@ -29551,8 +29633,8 @@ var MAXSLIDEDOORS = 5;
       if (tclass === tc_plat) {
         plats = plats + 1
         if (plats > MAXPLATS) {
-          return false
-        } // P_AddActivePlat
+          return false // P_AddActivePlat
+        }
       }
       p = p + size
     }
@@ -36780,8 +36862,8 @@ var MAXSLIDEDOORS = 5;
     }
 
     if (cht.p < 0) {
-      cht.p = 0
-    } // initialize if first time
+      cht.p = 0 // initialize if first time
+    }
 
     // JS: "key" is a C char; "& 0xff" is the (unsigned char) conversion.
     if (seq[cht.p] === 0) {
@@ -36791,6 +36873,14 @@ var MAXSLIDEDOORS = 5;
       cht.p = cht.p + 1
     } else {
       cht.p = 0
+      // JS: a key that does not follow the sequence can start it again, so
+      // that a cheat typed right after its first letter works (iiddqd).
+      // A key given to the page (embedDoom) may be that letter: with the
+      // automap on I, I and then iddqd. In C the sequence only starts again
+      // with the next key.
+      if (cheat_xlate_table[key & 0xff] === seq[0]) {
+        cht.p = 1
+      }
     }
 
     if (seq[cht.p] === 1) {
@@ -37125,15 +37215,15 @@ var MAXSLIDEDOORS = 5;
     var l
 
     if (!s.on()) {
-      return
-    } // if not on, don't draw
+      return // if not on, don't draw
+    }
 
     // draw everything
     for (i = 0; i < s.h; i++) {
       idx = s.cl - i
       if (idx < 0) {
-        idx = idx + s.h
-      } // handle queue of lines
+        idx = idx + s.h // handle queue of lines
+      }
 
       l = s.l[idx]
 
@@ -37212,8 +37302,8 @@ var MAXSLIDEDOORS = 5;
     } else if (ch === KEY_BACKSPACE) {
       HUlib_delCharFromIText(it)
     } else if (ch !== KEY_ENTER) {
-      return false
-    } // did not eat key
+      return false // did not eat key
+    }
 
     return true // ate the key
   }
@@ -42381,8 +42471,8 @@ var MAXSLIDEDOORS = 5;
 
     casttics = casttics - 1
     if (casttics > 0) {
-      return
-    } // not time to change state yet
+      return // not time to change state yet
+    }
 
     if (caststate.tics === -1 || caststate.nextstate === S_NULL) {
       // switch from deathstate to next monster
@@ -42532,8 +42622,8 @@ var MAXSLIDEDOORS = 5;
     }
 
     if (castdeath) {
-      return true
-    } // already in dying frames
+      return true // already in dying frames
+    }
 
     // go into death frame
     castdeath = true
@@ -42849,6 +42939,8 @@ var MAXSLIDEDOORS = 5;
   // JS: was "#define FB 0" in C (renamed, wi_stuff.c has its own FB).
   var am_FB = 0
 
+  // JS: variables (#define in C), so that a page can give the automap other
+  // keys (embedDoom, i_main.js). The values are those of C.
   var AM_PANDOWNKEY = KEY_DOWNARROW
   var AM_PANUPKEY = KEY_UPARROW
   var AM_PANRIGHTKEY = KEY_RIGHTARROW
@@ -43319,8 +43411,8 @@ var MAXSLIDEDOORS = 5;
     var i
 
     for (i = 0; i < AM_NUMMARKPOINTS; i++) {
-      markpoints[i].x = -1
-    } // means empty
+      markpoints[i].x = -1 // means empty
+    }
     markpointnum = 0
   }
 
@@ -43347,13 +43439,16 @@ var MAXSLIDEDOORS = 5;
 
   // JS: was "static event_t st_notify = { 0, ev_keyup, AM_MSGEXITED }" in
   // AM_Stop() in C. The initializer has one value too many (event_t starts
-  // with "type"), so the C event is type 0 (ev_keydown), data1 = ev_keyup,
-  // data2 = AM_MSGEXITED: the status bar never sees AM_MSGEXITED and
-  // handles a key press with code 1 instead. Kept as in the original.
+  // with "type"), so the C event is type 0 (ev_keydown), data1 = ev_keyup:
+  // the status bar handles a key press with code 1, which starts every
+  // cheat over, and never sees AM_MSGEXITED. Here it is the event that C
+  // meant (as in AM_initVariables): a key release with AM_MSGEXITED, which
+  // the status bar only keeps in st_gamestate (nothing reads it). So closing
+  // the automap does not start a cheat over: with the automap on D (a key
+  // given to the page, embedDoom), the second D of iddqd closes it.
   var am_notify_exited = new event_t()
-  am_notify_exited.type = 0
-  am_notify_exited.data1 = ev_keyup
-  am_notify_exited.data2 = AM_MSGEXITED
+  am_notify_exited.type = ev_keyup
+  am_notify_exited.data1 = AM_MSGEXITED
 
   //
   //
@@ -43410,6 +43505,31 @@ var MAXSLIDEDOORS = 5;
   // eslint-disable-next-line no-unused-vars
   var am_cheatstate = 0
   var am_bigstate = 0
+
+  // JS only: the check of the cheat of the automap (iddt) that C makes at
+  // the end of AM_Responder, for the key presses that reach it while the
+  // automap is open. D_ProcessEvents calls it for every event, before the
+  // menu, with "seen" true when the cheats see the event, so that no key
+  // given to the page (embedDoom) keeps the cheat from working. As in C,
+  // the cheat starts with the automap open; once started, it goes on if a
+  // key closes the automap (cheat_amap.p, the place in the sequence, is
+  // above 0): with the automap on D, the first D of iddt closes it and the
+  // second opens it again. am_cheatkey tells AM_Responder that the key
+  // completed the cheat.
+  var am_cheatkey = false
+  function AM_CheckCheat(ev, seen) {
+    am_cheatkey = false
+    if (
+      seen &&
+      ev.type === ev_keydown &&
+      (automapactive || cheat_amap.p > 0) &&
+      !deathmatch &&
+      cht_CheckCheat(cheat_amap, ev.data1)
+    ) {
+      am_cheatkey = true
+      cheating = (cheating + 1) % 3
+    }
+  }
 
   //
   // Handle events (user inputs) in automap mode
@@ -43499,9 +43619,10 @@ var MAXSLIDEDOORS = 5;
           am_cheatstate = 0
           rc = false
       }
-      if (!deathmatch && cht_CheckCheat(cheat_amap, ev.data1)) {
+      // JS: the cheat was checked here in C; AM_CheckCheat checks it now,
+      // before the menu. As in C, the key that completes it is not eaten.
+      if (am_cheatkey) {
         rc = false
-        cheating = (cheating + 1) % 3
       }
     } else if (ev.type === ev_keyup) {
       rc = false
@@ -43686,8 +43807,8 @@ var MAXSLIDEDOORS = 5;
     }
 
     if (outcode1 & outcode2) {
-      return false
-    } // trivially outside
+      return false // trivially outside
+    }
 
     if (ml.a.x < m_x) {
       outcode1 |= AM_LEFT
@@ -43702,8 +43823,8 @@ var MAXSLIDEDOORS = 5;
     }
 
     if (outcode1 & outcode2) {
-      return false
-    } // trivially outside
+      return false // trivially outside
+    }
 
     // transform to frame-buffer coordinates.
     fl.a.x = CXMTOF(ml.a.x)
@@ -43762,8 +43883,8 @@ var MAXSLIDEDOORS = 5;
       }
 
       if (outcode1 & outcode2) {
-        return false
-      } // trivially outside
+        return false // trivially outside
+      }
     }
 
     return true
@@ -43856,8 +43977,8 @@ var MAXSLIDEDOORS = 5;
   //
   function AM_drawMline(ml, color) {
     if (AM_clipMline(ml, am_fl)) {
-      AM_drawFline(am_fl, color)
-    } // draws it on frame buffer using fb coords
+      AM_drawFline(am_fl, color) // draws it on frame buffer using fb coords
+    }
   }
 
   //
@@ -44073,9 +44194,8 @@ var MAXSLIDEDOORS = 5;
       }
 
       if (p.powers[pw_invisibility]) {
-        color = 246
-      } // *close* to black
-      else {
+        color = 246 // *close* to black
+      } else {
         color = their_colors[their_color]
       }
 
@@ -44537,6 +44657,16 @@ var MAXSLIDEDOORS = 5;
   // message. Returns true if it is loaded.
   //
   function M_LoadFile(data) {
+    // JS: a message still on the screen is put away first, as Escape does
+    // (its routine does nothing without the "y"). uploadSavegameDoom
+    // (i_main.js) works while a question waits for its answer, and the "y"
+    // of "are you sure you want to quit" would then quit the game just
+    // loaded. In C no load can come then (the question takes every key).
+    if (messageToPrint) {
+      menuactive = messageLastMenuActive
+      messageToPrint = 0
+    }
+
     if (data === null || !G_CheckSaveGame(data)) {
       M_StartMessage(LOADBAD, null, false)
       return false
@@ -45216,7 +45346,12 @@ var MAXSLIDEDOORS = 5;
         menu_joywait = I_GetTime() + 5
       }
     } else {
-      if (ev.type === ev_mouse && menu_mousewait < I_GetTime()) {
+      // JS: or the click on LOAD GAME that opened the file chooser in its
+      // handler (I_ChooserClick, i_system.js; see M_ChoosesFile).
+      if (
+        ev.type === ev_mouse &&
+        (menu_mousewait < I_GetTime() || I_ChooserClick())
+      ) {
         menu_mousey = menu_mousey + ev.data3
         if (menu_mousey < menu_lasty - 30) {
           ch = KEY_DOWNARROW
@@ -45265,7 +45400,7 @@ var MAXSLIDEDOORS = 5;
     if (messageToPrint) {
       if (
         messageNeedsInput === true &&
-        !(ch === 32 || ch === 110 || ch === 121 || ch === KEY_ESCAPE)
+        !(ch === 32 || ch === 110 || ch === 121 || ch === key_menu)
       ) {
         // ' ', 'n', 'y'
         return false
@@ -45282,15 +45417,18 @@ var MAXSLIDEDOORS = 5;
       return true
     }
 
-    if (devparm && ch === KEY_F1) {
+    if (devparm && ch === key_help) {
       G_ScreenShot()
       return true
     }
 
     // F-Keys
+    // JS: the keys of this switch, Escape and F1 above and below are the
+    // variables key_smaller, key_help, key_menu... (doomdef.js), with the
+    // values of C (KEY_MINUS, KEY_F1, KEY_ESCAPE...).
     if (!menuactive) {
       switch (ch) {
-        case KEY_MINUS: // Screen size down
+        case key_smaller: // Screen size down
           if (automapactive || chat_on) {
             return false
           }
@@ -45298,7 +45436,7 @@ var MAXSLIDEDOORS = 5;
           S_StartSound(null, sfx_stnmov)
           return true
 
-        case KEY_EQUALS: // Screen size up
+        case key_larger: // Screen size up
           if (automapactive || chat_on) {
             return false
           }
@@ -45306,7 +45444,7 @@ var MAXSLIDEDOORS = 5;
           S_StartSound(null, sfx_stnmov)
           return true
 
-        case KEY_F1: // Help key
+        case key_help: // Help key
           M_StartControlPanel()
 
           if (gamemode === retail) {
@@ -45319,56 +45457,56 @@ var MAXSLIDEDOORS = 5;
           S_StartSound(null, sfx_swtchn)
           return true
 
-        case KEY_F2: // Save
+        case key_save: // Save
           M_StartControlPanel()
           S_StartSound(null, sfx_swtchn)
           M_SaveGame(0)
           return true
 
-        case KEY_F3: // Load
+        case key_load: // Load
           M_StartControlPanel()
           S_StartSound(null, sfx_swtchn)
           M_LoadGame(0)
           return true
 
-        case KEY_F4: // Sound Volume
+        case key_volume: // Sound Volume
           M_StartControlPanel()
           currentMenu = SoundDef
           itemOn = sfx_vol
           S_StartSound(null, sfx_swtchn)
           return true
 
-        case KEY_F5: // Detail toggle
+        case key_detail: // Detail toggle
           M_ChangeDetail(0)
           S_StartSound(null, sfx_swtchn)
           return true
 
-        case KEY_F6: // Quicksave
+        case key_quicksave: // Quicksave
           S_StartSound(null, sfx_swtchn)
           M_QuickSave()
           return true
 
-        case KEY_F7: // End game
+        case key_endgame: // End game
           S_StartSound(null, sfx_swtchn)
           M_EndGame(0)
           return true
 
-        case KEY_F8: // Toggle messages
+        case key_messages: // Toggle messages
           M_ChangeMessages(0)
           S_StartSound(null, sfx_swtchn)
           return true
 
-        case KEY_F9: // Quickload
+        case key_quickload: // Quickload
           S_StartSound(null, sfx_swtchn)
           M_QuickLoad()
           return true
 
-        case KEY_F10: // Quit DOOM
+        case key_quit: // Quit DOOM
           S_StartSound(null, sfx_swtchn)
           M_QuitDOOM(0)
           return true
 
-        case KEY_F11: // gamma toggle
+        case key_gamma: // gamma toggle
           usegamma = usegamma + 1
           if (usegamma > 4) {
             usegamma = 0
@@ -45381,7 +45519,7 @@ var MAXSLIDEDOORS = 5;
 
     // Pop-up menu?
     if (!menuactive) {
-      if (ch === KEY_ESCAPE) {
+      if (ch === key_menu) {
         M_StartControlPanel()
         S_StartSound(null, sfx_swtchn)
         return true
@@ -45449,7 +45587,7 @@ var MAXSLIDEDOORS = 5;
         }
         return true
 
-      case KEY_ESCAPE:
+      case key_menu:
         currentMenu.lastOn = itemOn
         M_ClearMenus()
         S_StartSound(null, sfx_swtchx)
@@ -45488,18 +45626,32 @@ var MAXSLIDEDOORS = 5;
   //
   // M_ChoosesFile
   // JS only: whether M_Responder, given this event, is going to ask for a
-  // file (M_LoadGame or M_QuickLoad, with I_ChooseFile): F3 or F9, or Enter
-  // (or a click) on LOAD GAME, with no message on the screen and no netgame,
-  // as M_Responder and D_ProcessEvents test them. It changes nothing. The
-  // handlers of the keys and the mouse buttons (i_video.js) call it, with
-  // the menu as it is going to be then, to open the file chooser at once
-  // (see I_ChooseFile in i_system.js).
+  // file (M_LoadGame or M_QuickLoad, with I_ChooseFile): key_load or
+  // key_quickload (F3 and F9, doomdef.js), or Enter (or a click) on LOAD GAME,
+  // with no message on the screen and no netgame, as M_Responder and
+  // D_ProcessEvents test them. It changes nothing. The handlers of the keys
+  // and the mouse buttons (i_video.js) call it, with the menu as it is going
+  // to be then, to open the file chooser at once (see I_ChooseFile in
+  // i_system.js). A mouse motion with the left button held, which the menu
+  // takes for a click too (as in C), is not foreseen: browsers do not take
+  // a motion for a gesture of the user, so its handler can not open the
+  // chooser either.
   //
   function M_ChoosesFile(type, data1) {
     var ch = -1
     var item
+    var time
 
-    if (type === ev_mouse && menu_mousewait < I_GetTime()) {
+    // The time M_Responder reads for the mouse, as C reads it: C builds each
+    // tic as soon as its time comes, and so handles an event at the tic
+    // after the one it came in. The loop of the port handles it at the next
+    // display frame, which can come before that tic; the click that opened
+    // the chooser is then taken anyway (I_ChooserClick). With the tic it
+    // came in, a click on LOAD GAME in the tic of menu_mousewait was taken
+    // by the menu in the loop, where Safari opens no chooser.
+    time = I_GetTime() + 1
+
+    if (type === ev_mouse && menu_mousewait < time) {
       if (data1 & 1) {
         ch = KEY_ENTER
       }
@@ -45520,7 +45672,7 @@ var MAXSLIDEDOORS = 5;
     }
 
     if (!menuactive) {
-      return ch === KEY_F3 || ch === KEY_F9
+      return ch === key_load || ch === key_quickload
     }
 
     item = currentMenu.menuitems[itemOn]
@@ -45596,8 +45748,8 @@ var MAXSLIDEDOORS = 5;
     }
 
     if (currentMenu.routine) {
-      currentMenu.routine()
-    } // call Draw routine
+      currentMenu.routine() // call Draw routine
+    }
 
     // DRAW MENU
     x = currentMenu.x
@@ -46543,8 +46695,8 @@ var MAXSLIDEDOORS = 5;
     }
 
     // write the palette
-    pcx[pack] = 0x0c
-    pack = pack + 1 // palette ID byte
+    pcx[pack] = 0x0c // palette ID byte
+    pack = pack + 1
     for (i = 0; i < 768; i++) {
       pcx[pack] = palette[i]
       pack = pack + 1
@@ -46580,8 +46732,8 @@ var MAXSLIDEDOORS = 5;
     for (i = 0; i <= 99; i++) {
       lbmname = "DOOM" + idiv(i, 10) + (i % 10) + ".pcx"
       if (!screenshotnames.hasOwnProperty(lbmname)) {
-        break
-      } // file doesn't exist
+        break // file doesn't exist
+      }
     }
     if (i === 100) {
       I_Error("M_ScreenShot: Couldn't create a PCX")
@@ -46641,8 +46793,8 @@ var MAXSLIDEDOORS = 5;
     // in a single player game too. There is no port to change here.
     p = M_CheckParm("-port")
     if (p && p < myargc - 1) {
-      printf("using alternate port %i\n", parseInt(myargv[p + 1], 10) | 0)
-    } // atoi
+      printf("using alternate port %i\n", parseInt(myargv[p + 1], 10) | 0) // atoi
+    }
 
     // single player game
     netgame = false
@@ -46974,8 +47126,8 @@ var MAXSLIDEDOORS = 5;
 
     while (HGetPacket()) {
       if (netbuffer.checksum & NCMD_SETUP) {
-        continue
-      } // extra setup packet
+        continue // extra setup packet
+      }
 
       netconsole = netbuffer.player & ~PL_DRONE
       netnode = doomcom.remotenode
@@ -47083,8 +47235,8 @@ var MAXSLIDEDOORS = 5;
         I_StartTic()
         D_ProcessEvents()
         if (maketic - gameticdiv >= BACKUPTICS / 2 - 1) {
-          break
-        } // can't hold any more
+          break // can't hold any more
+        }
 
         //printf ("mk:%i ",maketic);
         G_BuildTiccmd(localcmds[maketic % BACKUPTICS])
@@ -47092,8 +47244,8 @@ var MAXSLIDEDOORS = 5;
       }
 
       if (singletics) {
-        return
-      } // singletic update is syncronous
+        return // singletic update is syncronous
+      }
 
       // send the packet to the other nodes
       for (i = 0; i < doomcom.numnodes; i++) {
@@ -47604,9 +47756,8 @@ var MAXSLIDEDOORS = 5;
     }
 
     if (turnheld < SLOWTURNTICS) {
-      tspeed = 2
-    } // slow turn
-    else {
+      tspeed = 2 // slow turn
+    } else {
       tspeed = speed
     }
 
@@ -47681,7 +47832,8 @@ var MAXSLIDEDOORS = 5;
 
     // chainsaw overrides
     for (i = 0; i < NUMWEAPONS - 1; i++) {
-      if (gamekeydown["1".charCodeAt(0) + i]) {
+      // JS: '1' + i in C (key_weapons, doomdef.js)
+      if (gamekeydown[key_weapons[i]]) {
         cmd.buttons |= BT_CHANGE
         cmd.buttons = uint8(cmd.buttons | (i << BT_WEAPONSHIFT))
         break
@@ -47807,8 +47959,8 @@ var MAXSLIDEDOORS = 5;
     levelstarttic = gametic // for time calculation
 
     if (wipegamestate === GS_LEVEL) {
-      wipegamestate = -1
-    } // force a wipe
+      wipegamestate = -1 // force a wipe
+    }
 
     gamestate = GS_LEVEL
 
@@ -47843,10 +47995,12 @@ var MAXSLIDEDOORS = 5;
   //
   function G_Responder(ev) {
     // allow spy mode changes even during the demo
+    // JS: key_spy and key_pause (below) are KEY_F12 and KEY_PAUSE in C
+    // (doomdef.js).
     if (
       gamestate === GS_LEVEL &&
       ev.type === ev_keydown &&
-      ev.data1 === KEY_F12 &&
+      ev.data1 === key_spy &&
       (singledemo || !deathmatch)
     ) {
       // spy mode
@@ -47885,25 +48039,25 @@ var MAXSLIDEDOORS = 5;
       // }
       // #endif
       if (HU_Responder(ev)) {
-        return true
-      } // chat ate the event
-      if (ST_Responder(ev)) {
-        return true
-      } // status window ate it
+        return true // chat ate the event
+      }
+      // JS: "if (ST_Responder (ev)) return true;" in C: D_ProcessEvents
+      // gives the event to ST_Responder (the cheats) first, before the menu.
+      // It never eats one.
       if (AM_Responder(ev)) {
-        return true
-      } // automap ate it
+        return true // automap ate it
+      }
     }
 
     if (gamestate === GS_FINALE) {
       if (F_Responder(ev)) {
-        return true
-      } // finale ate the event
+        return true // finale ate the event
+      }
     }
 
     switch (ev.type) {
       case ev_keydown:
-        if (ev.data1 === KEY_PAUSE) {
+        if (ev.data1 === key_pause) {
           sendpause = true
           return true
         }
@@ -48232,8 +48386,8 @@ var MAXSLIDEDOORS = 5;
     )
 
     if (players[consoleplayer].viewz !== 1) {
-      S_StartSound(mo, sfx_telept)
-    } // don't start sound on first frame
+      S_StartSound(mo, sfx_telept) // don't start sound on first frame
+    }
 
     return true
   }
@@ -48384,9 +48538,9 @@ var MAXSLIDEDOORS = 5;
 
     for (i = 0; i < MAXPLAYERS; i++) {
       if (playeringame[i]) {
-        G_PlayerFinishLevel(i)
+        G_PlayerFinishLevel(i) // take away cards and stuff
       }
-    } // take away cards and stuff
+    }
 
     if (automapactive) {
       AM_Stop()
@@ -48447,9 +48601,8 @@ var MAXSLIDEDOORS = 5;
       }
     } else {
       if (secretexit) {
-        wminfo.next = 8
-      } // go to secret level
-      else if (gamemap === 9) {
+        wminfo.next = 8 // go to secret level
+      } else if (gamemap === 9) {
         // returning from secret level
         switch (gameepisode) {
           case 1:
@@ -48466,8 +48619,8 @@ var MAXSLIDEDOORS = 5;
             break
         }
       } else {
-        wminfo.next = gamemap
-      } // go to next level
+        wminfo.next = gamemap // go to next level
+      }
     }
 
     wminfo.maxkills = totalkills
@@ -48601,8 +48754,8 @@ var MAXSLIDEDOORS = 5;
       return false
     }
     if (data[data.length - 1] !== 0x1d) {
-      return false
-    } // consistancy marker
+      return false // consistancy marker
+    }
 
     if (data[p] > sk_nightmare) {
       return false
@@ -48664,8 +48817,8 @@ var MAXSLIDEDOORS = 5;
     // JS: strcmp of the NUL terminated text at save_p with vcheck
     vcheck = sprintf("version %i", VERSION)
     if (readString(savebuffer, save_p, VERSIONSIZE) !== vcheck) {
-      return
-    } // bad version
+      return // bad version
+    }
     save_p = save_p + VERSIONSIZE
 
     gameskill = savebuffer[save_p]
@@ -48855,8 +49008,8 @@ var MAXSLIDEDOORS = 5;
       }
     } else if (gamemode === shareware) {
       if (episode > 1) {
-        episode = 1
-      } // only start episode 1 on shareware
+        episode = 1 // only start episode 1 on shareware
+      }
     } else {
       if (episode > 3) {
         episode = 3
@@ -48999,8 +49152,8 @@ var MAXSLIDEDOORS = 5;
     maxsize = 0x20000
     i = M_CheckParm("-maxdemo")
     if (i && i < myargc - 1) {
-      maxsize = (parseInt(myargv[i + 1], 10) || 0) * 1024
-    } // atoi
+      maxsize = (parseInt(myargv[i + 1], 10) || 0) * 1024 // atoi
+    }
     // JS: with a size of 0 or less C writes the header past the buffer,
     // and with one too large Z_Malloc fails. Both stop with a message.
     if (maxsize <= 0) {
@@ -49119,8 +49272,8 @@ var MAXSLIDEDOORS = 5;
     demo_p = demo_p + 1
     map = demobuffer[demo_p]
     demo_p = demo_p + 1
-    deathmatch = demobuffer[demo_p]
-    demo_p = demo_p + 1 // JS: kept as a number (2 = altdeath)
+    deathmatch = demobuffer[demo_p] // JS: kept as a number (2 = altdeath)
+    demo_p = demo_p + 1
     respawnparm = demobuffer[demo_p] !== 0
     demo_p = demo_p + 1
     fastparm = demobuffer[demo_p] !== 0
@@ -49313,8 +49466,19 @@ var MAXSLIDEDOORS = 5;
   // D_ProcessEvents
   // Send all the events of the given timestamp down the responder chain
   //
+  // JS: the cheats see every event of a level first, before the menu. In C,
+  // G_Responder gave them to ST_Responder and AM_Responder after the menu
+  // (M_Responder), the spy mode and the messages (HU_Responder), so a key
+  // that one of those took never reached the cheats. A page can give any
+  // key to them (embedDoom, i_main.js): with the menu on Q, iddqd only
+  // opened the menu. Now the cheat works, and the key still does what it
+  // does: iddqd gives god mode and opens the menu. As in C, the cheats see
+  // nothing during the demos (every key opens the menu, G_Responder) or
+  // while chatting (HU_Responder takes every key).
+  //
   function D_ProcessEvents() {
     var ev
+    var cheats
 
     // IF STORE DEMO, DO NOT ACCEPT INPUT
     if (gamemode === commercial && W_CheckNumForName("map01") < 0) {
@@ -49323,9 +49487,17 @@ var MAXSLIDEDOORS = 5;
 
     for (; eventtail !== eventhead; eventtail = (eventtail + 1) & (MAXEVENTS - 1)) {
       ev = events[eventtail]
+      cheats =
+        gamestate === GS_LEVEL &&
+        !(gameaction === ga_nothing && !singledemo && demoplayback) &&
+        !chat_on
+      if (cheats) {
+        ST_Responder(ev) // the cheats (it never eats an event)
+      }
+      AM_CheckCheat(ev, cheats) // the cheat of the automap
       if (M_Responder(ev)) {
-        continue
-      } // menu ate the event
+        continue // menu ate the event
+      }
       G_Responder(ev)
     }
   }
@@ -49358,8 +49530,8 @@ var MAXSLIDEDOORS = 5;
     var redrawsbar
 
     if (nodrawers) {
-      return
-    } // for comparative timing / profiling
+      return // for comparative timing / profiling
+    }
 
     redrawsbar = false
 
@@ -49395,8 +49567,8 @@ var MAXSLIDEDOORS = 5;
           redrawsbar = true
         }
         if (d_inhelpscreensstate && !inhelpscreens) {
-          redrawsbar = true
-        } // just put away the help screen
+          redrawsbar = true // just put away the help screen
+        }
         ST_Drawer(viewheight === 200, redrawsbar)
         d_fullscreen = viewheight === 200
         break
@@ -49498,8 +49670,8 @@ var MAXSLIDEDOORS = 5;
     nowtime = I_GetTime()
     tics = nowtime - d_wipestart
     if (!tics) {
-      return
-    } // the C code waits here for the next tic
+      return // the C code waits here for the next tic
+    }
 
     d_wipestart = nowtime
     done = wipe_ScreenWipe(wipe_Melt, 0, 0, SCREENWIDTH, SCREENHEIGHT, tics)
@@ -50214,8 +50386,8 @@ var MAXSLIDEDOORS = 5;
       if (autostart || netgame) {
         G_InitNew(startskill, startepisode, startmap)
       } else {
-        D_StartTitle()
-      } // start up intro loop
+        D_StartTitle() // start up intro loop
+      }
     }
 
     D_DoomLoop() // never returns
@@ -50305,9 +50477,9 @@ var MAXSLIDEDOORS = 5;
 
   // The keys a page can choose: the option, the setting of default.cfg
   // (m_misc.js) it changes, or else the Doom key that the C code reads for
-  // it (always the same key there: the weapons, the menu...). An option
-  // names a key by its place on the keyboard, as KeyboardEvent.code does
-  // ("ArrowUp", "KeyW", "ControlLeft", "Digit1"...).
+  // it as a constant (the weapons, the menu...; I_SetGameKey gives the game
+  // another one). An option names a key by its place on the keyboard, as
+  // KeyboardEvent.code does ("ArrowUp", "KeyW", "ControlLeft", "Digit1"...).
   var i_embedkeys = [
     // the keys of default.cfg
     ["up", "key_up"],
@@ -50321,7 +50493,7 @@ var MAXSLIDEDOORS = 5;
     ["strafe", "key_strafe"],
     ["run", "key_speed"],
 
-    // the weapons (G_BuildTiccmd, g_game.js; 8 is the chainsaw)
+    // the weapons (key_weapons, read by G_BuildTiccmd; 8 is the chainsaw)
     ["weapon1", 49], // '1'
     ["weapon2", 50],
     ["weapon3", 51],
@@ -50339,7 +50511,7 @@ var MAXSLIDEDOORS = 5;
     ["mapclear", 99], // AM_CLEARMARKKEY, 'c'
     ["mapbig", 48], // AM_GOBIGKEY, '0'
 
-    // the menu (m_menu.js) and the game (g_game.js)
+    // the menu (M_Responder) and the game (G_Responder): key_menu, key_pause...
     ["menu", KEY_ESCAPE],
     ["pause", KEY_PAUSE],
     ["help", KEY_F1],
@@ -50373,6 +50545,88 @@ var MAXSLIDEDOORS = 5;
     return null
   }
 
+  // JS only: gives the game "key" for the option "name" of i_embedkeys that
+  // the C code reads as a constant (doomdef.js, am_map.js). A weapon key must
+  // be below NUMKEYS (gamekeydown[]); embedDoom sees to it.
+  function I_SetGameKey(name, key) {
+    if (name.substring(0, 6) === "weapon") {
+      key_weapons[Number(name.substring(6)) - 1] = key
+      return
+    }
+
+    switch (name) {
+      case "map":
+        AM_STARTKEY = key
+        AM_ENDKEY = key
+        break
+      case "mapfollow":
+        AM_FOLLOWKEY = key
+        break
+      case "mapgrid":
+        AM_GRIDKEY = key
+        break
+      case "mapmark":
+        AM_MARKKEY = key
+        break
+      case "mapclear":
+        AM_CLEARMARKKEY = key
+        break
+      case "mapbig":
+        AM_GOBIGKEY = key
+        break
+      case "menu":
+        key_menu = key
+        break
+      case "pause":
+        key_pause = key
+        break
+      case "help":
+        key_help = key
+        break
+      case "save":
+        key_save = key
+        break
+      case "load":
+        key_load = key
+        break
+      case "volume":
+        key_volume = key
+        break
+      case "detail":
+        key_detail = key
+        break
+      case "quicksave":
+        key_quicksave = key
+        break
+      case "endgame":
+        key_endgame = key
+        break
+      case "messages":
+        key_messages = key
+        break
+      case "quickload":
+        key_quickload = key
+        break
+      case "quit":
+        key_quit = key
+        break
+      case "gamma":
+        key_gamma = key
+        break
+      case "smaller":
+        key_smaller = key
+        AM_ZOOMOUTKEY = key
+        break
+      case "larger":
+        key_larger = key
+        AM_ZOOMINKEY = key
+        break
+      case "spy":
+        key_spy = key
+        break
+    }
+  }
+
   //
   // embedDoom
   // JS only: starts the game in an element of the page. config is an object:
@@ -50389,14 +50643,15 @@ var MAXSLIDEDOORS = 5;
   //   and, optional, the keys of i_embedkeys: up: "ArrowUp", fire:
   //   "ControlLeft"... A key that is not given stays as in the original.
   //
-  // The keys of default.cfg (up to run) work as that file does: the setting
-  // takes the key, so the key that had it before no longer does it, and the
-  // new key keeps sending what it types (a letter is still a letter for the
-  // cheats). A key the game can not read there (the keypad, Home... are
-  // above the 256 keys of gamekeydown[], as in the C version) sends the key
-  // that the setting has in the C code instead. The other keys are fixed in
-  // the C code: the key given sends the Doom key the C code reads, and the
-  // original key keeps doing it too.
+  // Every key works as the keys of default.cfg (up to run) do in that file:
+  // the setting takes the key, so the key that had it before no longer does
+  // it, and the new key keeps sending what it types (a letter is still a
+  // letter for the cheats and the menus). The keys that the C code reads as
+  // constants (the weapons, the automap, the menu...) are variables here
+  // (I_SetGameKey). The settings of default.cfg and the weapons are read in
+  // gamekeydown[], which holds 256 keys, as in the C version: a key above it
+  // (the keypad, Home...) sends instead the key that the setting or the
+  // weapon has in the C code.
   //
   // A wrong configuration stops with an Error, before anything starts. It
   // can be called once in a page: the game can not start again.
@@ -50406,6 +50661,7 @@ var MAXSLIDEDOORS = 5;
     var wrapper
     var used = {}
     var settings = []
+    var gamekeys = []
     var bindings = {}
     var known = {
       container: true,
@@ -50497,16 +50753,20 @@ var MAXSLIDEDOORS = 5;
       }
       used[code] = name
 
+      key = I_CodeToKey(code)
       if (typeof i_embedkeys[i][1] === "string") {
-        // a setting of default.cfg: the key itself
+        // a setting of default.cfg
         def = I_FindDefault(i_embedkeys[i][1])
-        key = I_CodeToKey(code)
         if (key >= NUMKEYS) {
           key = def.defaultvalue
         }
         settings.push([def, key])
       } else {
-        key = i_embedkeys[i][1]
+        // a key that the C code reads as a constant
+        if (key >= NUMKEYS && name.substring(0, 6) === "weapon") {
+          key = i_embedkeys[i][1]
+        }
+        gamekeys.push([name, key])
       }
       bindings[code] = key
     }
@@ -50533,6 +50793,9 @@ var MAXSLIDEDOORS = 5;
     }
     for (i = 0; i < settings.length; i++) {
       settings[i][0].defaultvalue = settings[i][1]
+    }
+    for (i = 0; i < gamekeys.length; i++) {
+      I_SetGameKey(gamekeys[i][0], gamekeys[i][1])
     }
     i_keybindings = bindings
 
@@ -50674,7 +50937,8 @@ var MAXSLIDEDOORS = 5;
   // while the page handles a key press or a click of the user, so call
   // uploadSavegameDoom there, as Doom.htm does: the chooser opens in that
   // call, and M_QuickLoad takes it in the game loop (see I_ChooseFile in
-  // i_system.js).
+  // i_system.js). A question on the screen (quit, end game) is put away
+  // when the save game is loaded (M_LoadFile).
   //
   function downloadSavegameDoom() {
     I_PageCall(M_QuickSave)
@@ -50687,6 +50951,13 @@ var MAXSLIDEDOORS = 5;
     // I_StartTic), so only another call of the page could change what it
     // does, or netgame (QLOADNET).
     var choose = !netgame && !i_pagecalls.length && !i_waitthen
+
+    // Nothing while a chooser opened by a key or a click (F3, F9, LOAD
+    // GAME) waits for the game to handle that event: the user asked for a
+    // file already, and another chooser would take the place of that one.
+    if (i_chooser && !i_chooser.posted) {
+      return
+    }
 
     if (I_PageCall(M_QuickLoad) && choose) {
       I_ChooseFileNow(SAVEGAMEEXT)

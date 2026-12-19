@@ -35,5 +35,12 @@
  {"eval": "window.__sounds = []; 'end game: usergame ' + usergame + ', gamestate ' + gamestate + ' (3 = title and demos)'"},
  {"nextFile": "Doom.dsg"},
  {"down": "Control"}, {"press": "Control+2"}, {"up": "Control"}, {"wait": 2000},
- {"eval": "var p = players[consoleplayer]; 'title screen, Ctrl+2: usergame ' + usergame + ', E' + gameepisode + 'M' + gamemap + ', ' + (p.mo && p.mo.x === __pos[0] && p.mo.y === __pos[1] ? 'where it was saved' : 'NOT where it was saved') + ', menu open ' + menuactive + ', sounds ' + __sounds.join(' ') + ', choosers opened in ' + __clicks.join(' ')"}
+ {"eval": "var p = players[consoleplayer]; 'title screen, Ctrl+2: usergame ' + usergame + ', E' + gameepisode + 'M' + gamemap + ', ' + (p.mo && p.mo.x === __pos[0] && p.mo.y === __pos[1] ? 'where it was saved' : 'NOT where it was saved') + ', menu open ' + menuactive + ', sounds ' + __sounds.join(' ') + ', choosers opened in ' + __clicks.join(' ')"},
+ {"press": "F10"}, {"wait": 400},
+ {"eval": "window.__mark = 1; window.__clicks = []; 'F10: quit question ' + (messageToPrint ? 'shown' : 'NOT shown') + ', menu open ' + menuactive"},
+ {"nextFile": "Doom.dsg"},
+ {"down": "Control"}, {"press": "Control+2"}, {"up": "Control"}, {"wait": 1500},
+ {"eval": "'Ctrl+2 with the quit question: question ' + (messageToPrint ? 'still shown' : 'put away') + ', menu open ' + menuactive + ', chooser opened in ' + __clicks.join(' ')"},
+ {"press": "y"}, {"wait": 2500},
+ {"eval": "'y after that load: ' + (window.__mark === 1 ? 'the page stays, quitting ' + !!i_waitthen + ', usergame ' + usergame : 'the page was loaded again (the game quit)')"}
 ]
