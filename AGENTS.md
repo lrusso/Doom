@@ -235,7 +235,7 @@ Every section starts with a line `//### name.js ####...` (79 characters, indente
   - It calls `requestFullscreen` or a prefixed one, through `I_WhenDone` with `I_FullscreenRefused`, so a refusal is silent; all of it is in a `try`.
   - `Doom.htm` calls it from a `keydown` listener of its own (on `document`, added in its `load` listener) on Ctrl+F or Cmd+F (`event.ctrlKey || event.metaKey`, `event.code === "KeyF"`), with `preventDefault`, so the browser's own Ctrl+F does not open. A key press counts as a gesture. Ctrl and F still go to the game too (F switches the follow mode in the map; Ctrl fired until History 50).
 - **Save, load and sound keys of the page** (History 35, `i_main.js`).
-  - `downloadSavegameDoom()` and `uploadSavegameDoom()` do what the quicksave and quickload keys do: they run `M_PageSaveGame` (`M_QuickSave`: save, download `Doom.dsg`, sound `sfx_swtchx`; "oof" with no game; nothing outside a level; then, once saved, the menu goes away with a question that may be on the screen, as after SAVE GAME, History 52) and `M_QuickLoad` (the file chooser; `QLOADNET` in a netgame).
+  - `downloadSavegameDoom()` and `uploadSavegameDoom()` do what the quicksave and quickload keys do: they run `M_PageSaveGame` (nothing with no game in progress, without the "oof" of F6, History 53; else `M_QuickSave`: save, download `Doom.dsg`, sound `sfx_swtchx`; then the menu goes away with a question that may be on the screen, as after SAVE GAME, History 52) and `M_QuickLoad` (the file chooser; `QLOADNET` in a netgame).
   - They do not post the F6/F9 keys: `I_PageCall` queues the function (`I_QueuePageCall`, `i_video.js`) and `I_StartTic` runs the queue after posting the keys (`I_RunPageCalls`), in the game loop and its `try`. So they also work with the menu open (F6 and F9 do not): on the title screen the Ctrl of Ctrl+2 reaches the game first and opens the menu, as any key does during the demos, and a posted F9 then did nothing. Without the sound of the key itself (`sfx_swtchn`).
   - `uploadSavegameDoom` opens the file chooser in its own call (`I_ChooseFileNow`) when there is no netgame, no other call of the page queued and no wait for the quit sound, and `M_QuickLoad` takes it in the loop (see "Save games"). So the page must call it while it handles a key press or a click, as `Doom.htm` does. Queued events do not matter: the page calls run before the events of their tic are handled. `I_PageCall` returns whether it queued the function.
   - It does nothing while a chooser opened by a key or a click (F3, F9, LOAD GAME) waits for the game to handle that event: before History 48 it opened a second chooser, which took the place of the first, and the F3 then opened a third from the loop.
@@ -882,6 +882,13 @@ What the tools do not cover:
     - Tools: `page-keys.json` checks that the menu goes away after Ctrl+1, also with the quit question on the screen.
     - Docs: `PORTING.md`, `tools/README.md`, this file.
     - Checked: `page-keys.json` in Chrome (as is and with `--es5`, DEMO.WAD, clean console): with the menu open, Ctrl+1 downloads `Doom.dsg`, plays `swtchx` and closes the menu; with the quit question, it downloads and the question and the menu go away; the other lines as before. `check.js --load` clean; the user's ESLint and Prettier find nothing in `Doom.js`.
+
+53. **No "oof" from Ctrl+1 with no game, asked by the user** ("if I have not started the game yet and I press ctrl/meta+f1, it makes a groan! it should not make a groan!").
+
+    - `M_PageSaveGame` (`m_menu.js`) returns at once with no game in progress (`usergame` false, or not in a level), without calling `M_QuickSave`, whose "oof" was the groan. The F6 key still plays it, as in C.
+    - Tools: `page-keys.json` checks that Ctrl+1 on the title screen plays no sound.
+    - Docs: `PORTING.md`, `tools/README.md`, this file.
+    - Checked: `page-keys.json` in Chrome (as is and with `--es5`, DEMO.WAD, clean console): on the title screen, Ctrl+1 downloads nothing and plays no sound (the Ctrl opens the menu, as any key during the demos); the other lines as before. `check.js --load` clean; the user's ESLint and Prettier find nothing in `Doom.js`.
 
 ## Open items / not verified
 

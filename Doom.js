@@ -44844,18 +44844,19 @@ var MAXSLIDEDOORS = 5;
   //
   // M_PageSaveGame
   // JS only: the save of downloadSavegameDoom (i_main.js), which works with
-  // the menu open too. It is M_QuickSave, and once the game is saved the
-  // menu goes away, as after SAVE GAME (M_SaveGame), with a question that
-  // may be on the screen (quit, end game), as in M_LoadFile.
+  // the menu open too. With no game in progress it does nothing, without
+  // the "oof" of the quicksave key. Otherwise it is M_QuickSave, and then
+  // the menu goes away, as after SAVE GAME (M_SaveGame), with a question
+  // that may be on the screen (quit, end game), as in M_LoadFile.
   //
   function M_PageSaveGame() {
-    var saves = usergame && gamestate === GS_LEVEL
+    if (!usergame || gamestate !== GS_LEVEL) {
+      return
+    }
 
     M_QuickSave()
-    if (saves) {
-      messageToPrint = 0
-      M_ClearMenus()
-    }
+    messageToPrint = 0
+    M_ClearMenus()
   }
 
   //
@@ -51191,7 +51192,7 @@ var MAXSLIDEDOORS = 5;
   // F9: M_QuickSave and M_QuickLoad, m_menu.js), for the page. The first
   // saves the game in progress, and the browser downloads it (Doom.dsg),
   // with the sound of the quicksave, and the menu goes away if it is open
-  // (M_PageSaveGame); with no game to save, the "oof" sound.
+  // (M_PageSaveGame); with no game to save, it does nothing.
   // The second opens the file chooser, and loads the save game the user
   // picks. Unlike the keys, they also work while the menu is open: on the
   // title screen, the Ctrl of Ctrl+2 (Doom.htm) opens the menu first, as

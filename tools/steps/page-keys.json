@@ -2,7 +2,7 @@
  {"wait": 1500},
  {"eval": "window.__sounds = []; var s0 = S_StartSound; S_StartSound = function (o, id) { window.__sounds.push(S_sfx[id].name); return s0(o, id); }; window.__downloads = 0; var d0 = I_DownloadFile; I_DownloadFile = function (n, b) { window.__downloads++; return d0(n, b); }; window.__clicks = []; var c0 = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { if (this.type === 'file') __clicks.push(window.event ? window.event.type : 'loop'); return c0.call(this); }; 'watching the sounds, the downloads and where the file choosers open'"},
  {"down": "Control"}, {"press": "Control+1"}, {"up": "Control"}, {"wait": 500},
- {"eval": "'title screen, Ctrl+1 (the Ctrl opens the menu, as any key in the demos): downloads ' + __downloads + ', sounds ' + __sounds.join(' ') + ', menu open ' + menuactive"},
+ {"eval": "'title screen, Ctrl+1 (the Ctrl opens the menu, as any key in the demos): downloads ' + __downloads + ', sounds ' + (__sounds.join(' ') || 'none') + ', menu open ' + menuactive + ' (must be 0, none, true)'"},
  {"press": "Escape"}, {"wait": 400},
  {"press": "Escape"}, {"wait": 400},
  {"press": "Enter"}, {"wait": 400},
