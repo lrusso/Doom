@@ -119,8 +119,8 @@ embedDoom({
 
 | Action          | macOS Shortcut | Windows Shortcut | Safari Shortcut |
 | :-------------- | :------------: | :--------------: | :-------------: |
-| Save state      |  Command + 1   |     Ctrl + 1     |    Ctrl + 1     |
-| Load state      |  Command + 2   |     Ctrl + 2     |    Ctrl + 2     |
+| Save game       |  Command + 1   |     Ctrl + 1     |    Ctrl + 1     |
+| Load game       |  Command + 2   |     Ctrl + 2     |    Ctrl + 2     |
 | Toggle sound    |  Command + 3   |     Ctrl + 3     |    Ctrl + 3     |
 | Fullscreen mode |  Command + F   |     Ctrl + F     |    Ctrl + F     |
 
