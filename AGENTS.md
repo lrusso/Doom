@@ -27,6 +27,7 @@ Status: complete. Game, menus, saves, automap, intermission, finale, sound effec
 - Wants the canvas to always fill the whole window (100% width and 100% height), even if that stretches the picture. Do not bring back the 4:3 box or black bars. The CSS of `Doom.htm` makes `#game` the whole window, and `embedDoom` stretches the canvas over its element.
 - Does not want a crosshair mouse pointer on the canvas ("it's horrible"): the normal pointer is shown, and pointer lock hides it while playing.
 - Wants all the code in one file, `Doom.js`, next to `Doom.htm`. The `src/` folder (one file per C file) was merged into it and removed at the user's request. Do not split it again.
+  - Since History 59 the page loads `Doom.min.js`, a minified copy of `Doom.js` that the user made and committed. `Doom.js` is still the source: every change goes there, and `Doom.min.js` must be made again after it (how the user makes it is not known; ask), or the page runs the old code. Do not change `Doom.min.js` by hand.
 - Asked for all of `Doom.js` inside one function, `;(function () { var globals = {...}; ... })();`, so that its names do not go to `window`, and for the page to start the game with `embedDoom(config)`: an element (`container`; `<div id="game">` in `Doom.htm`), the IWAD as an ArrayBuffer (`gameFile`, read with `FileReader.readAsArrayBuffer`), `soundVolume`, `musicVolume` and the keys. "add all the keys of the game!": every game key can be given (see "Keys given to `embedDoom`" under "Video"). `requestEmulatorFullscreenDoom()` shows that element on the whole screen; `Doom.htm` calls it on Ctrl+F (Cmd+F on a Mac), as the user asked. Later the user asked for `cbStarted` (History 34), for `downloadSavegameDoom`, `uploadSavegameDoom` and `toggleSoundDoom` on Ctrl+1, Ctrl+2 and Ctrl+3 (History 35), and for `soundEnabled` (History 54) and `screenSize` (History 55). The options go in this order everywhere (the comment of `embedDoom`, its checks, both calls of `Doom.htm`, the example and the table of the README), as the user asked (History 55): `container`, `gameFile`, `screenSize`, `soundEnabled`, `soundVolume`, `musicVolume`, then the keys and `cbStarted`. Option names that join two words are in camel case (`gameFile`, `strafeLeft`, `strafeRight`, `mapFollow`, `mapGrid`, `mapMark`, `mapClear`, `mapBig`, History 56; `quickSave`, `quickLoad`, `endGame`, History 57). These five are the only names given to the page, through `globals.window[...]` (see rule 8).
 - Asked for an origin check at the start of `Doom.js` (see "How the browser side works"). Since History 58 it is the same check as in another project of the user's: the first statement of the function of all the code, before `var globals`, comparing with `window.location.origin` as it is. Keep it so.
 - The port must remember nothing between visits. The user picks the IWAD file from the computer every time. Never use `localStorage`, `sessionStorage`, IndexedDB or cookies, not even for the config: it lives in memory while the page is open. `node tools/check.js` rejects these APIs ("STORAGE API").
@@ -72,6 +73,7 @@ Status: complete. Game, menus, saves, automap, intermission, finale, sound effec
 ```
 Doom.htm          the page and its CSS (<style>): its button picks the IWAD (or plays DEMO.wad with ?demo), calls embedDoom; Ctrl+F, Ctrl+1/2/3
 Doom.js           all the code, in one function: 72 sections, ~51,000 lines, one per C file / header
+Doom.min.js       Doom.js minified (one line, ~440 KB), made by the user; the script that Doom.htm loads since History 59
 DEMO.wad          the shareware 1.9 IWAD, committed by the user for Doom.htm?demo
 README.md         the user's short text for players: the red button, the web site, ?demo; how to use embedDoom
 PORTING.md        how C was translated: rules, numbers, structs, thinkers...
@@ -116,7 +118,7 @@ Every section starts with a line `//### name.js ####...` (79 characters, indente
    - `info.js` comes after the `p_*` sections because `states[]` references the `A_*` action functions.
    - Everything is one script now, so a mistake here gives `undefined` instead of an error. `node tools/check.js` checks the rule ("USED BEFORE ITS SECTION").
    - A new section needs its `//### name.js ###` line and an entry under CONTENTS at the top of `Doom.js`.
-   - The tools read the script list from `Doom.htm` (today only `Doom.js`).
+   - The tools read the script list from `Doom.htm`. Since History 59 that is `Doom.min.js`, which they can not read (see "Testing").
 3. **Global names must not clash with `window`.** In the page they no longer do: the function of all the code keeps them. But the tools run `Doom.js` without that function (`tools/doomsource.js`), and in the copy of the page that `browser.js` opens every global is a property of `window` again. Names like `name`, `status`, `top`, `parent`, `self`, `length`, `location`, `closed`, `opener`, `origin`, `event` or `on*` break there, but not in Node. Keep the rule. Two C `static`s with the same name get a module prefix (`wi_`, `am_`, `hu_`, `menu_`...). Earlier renames include `bw_top`/`bw_middle`/`bw_bottom` (C `top`/`middle`/`bottom`), `wadfiledata` (w_wad), `s_channels` (s_sound), `g_SAVESTRINGSIZE`, `hu_BG`/`hu_FG`, `stlib_BG`/`stlib_FG`, `wi_FB`, `am_FB`, `am_plr`, `hu_plr`, `cht_firsttime`, `wi_anims`, `p_anims`, `vldoor_close`/`vldoor_open` (C `close`/`open`, which replaced `window.close` and `window.open` until 2026-12-18). `node tools/browser.js` checks for clashes in real Chrome (in its copy of the page): a global whose name a new, empty window already has, or one the page can not set, or a name that the script of `Doom.htm` (`container`, `getUrlParameter`...) also declares.
 4. **C integer semantics.**
    - `|0` for int overflow; `>>> 0` for unsigned angles (`angle_t` in `[0, 0xffffffff]`).
@@ -322,6 +324,8 @@ These were agreed between the modules. Keep them consistent.
 
 The tools are in `tools/` (Node 18+, Chrome). `tools/README.md` describes them, and each script documents its options at the top. `tools/out/` gets the output. `node_modules/` (acorn), `out/` and `refdoom/build/` are in `tools/.gitignore`. The tools read `Doom.js` through `tools/doomsource.js`, which blanks the first and last line of the function of all the code: for them the names inside are globals, as before History 31. `doomsource.inline()` gives the code of the script of `Doom.htm`; `browser.js` uses it to tell the names of the page from those of the game.
 
+**Since History 59 most tools do not run.** They take the script to load from `Doom.htm` (`doomsource.scripts()`), which now loads `Doom.min.js`, and `doomsource.read` looks there for the two lines of the function of all the code: `browser.js` without `--wrapped` or `--url`, `headless.js` and so `demotest.js`, `cheats.js`, `savegame.js` and `render-stress.js` stop with "Doom.min.js: the lines ... of the function that holds the code were not found", and `check.js --load` reports that ("WRAPPER") and the `.then` of the minified `I_WhenDone` ("NOT ES5"). `browser.js --wrapped` runs (the game starts from `Doom.min.js`). A fix in the tools (testing `Doom.js` when the page loads `Doom.min.js`) was offered to the user; no answer yet. Until then, the results below are from before History 59.
+
 From History 38 to 42 the tools did not run (the code formatted with the user's Prettier): `doomsource.js` looked for the last line `})();`, which is now `})()`, and `check.js` wanted the `;` of `"use strict";` (without it, the `;` that starts `;(function` ends the directive) and the section lines at the start of the line (they are indented by 2 spaces now). History 42 fixed the three. Most results below are from before History 38; "ESLint style" lists what was run again in 42.
 
 After any change, run what applies:
@@ -485,6 +489,7 @@ Current results:
 - Option names in camel case (History 56; Chrome, DEMO.WAD, clean console): `Doom.htm` starts (`--wrapped`); `embed-keys.json` and `all-keys.json` give the same results as before (40 options checked, none wrong); the old names give "Error. Unknown option 'strafeleft'." (and `mapbig`), and a `gamefile` alone "Error. 'gameFile' must be an ArrayBuffer.", and start nothing. `cheats.js` with DEMO.WAD (57,453 cheats); `check.js --load` clean; the user's ESLint and Prettier find nothing new.
 - `quickSave`, `quickLoad` and `endGame` (History 57; Chrome, DEMO.WAD, clean console): `Doom.htm` starts (`--wrapped`); `all-keys.json` gives the same results as before (40 options checked, none wrong; `quickSave` on 0 downloads, `endGame` on M asks to end the game, `quickLoad` on Tab opens the chooser in `keydown`). `cheats.js` with DEMO.WAD (57,453 cheats); `check.js --load` clean; the user's ESLint and Prettier find nothing new.
 - Origin check (History 58; Chrome, DEMO.WAD): from `file://` (`--wrapped`) and from the same origin over HTTP (`--url`, a local web server on port 8001) the game starts, one canvas in `#game`, clean console; a copy of `Doom.htm` on port 8002 that loads `Doom.js` from port 8001 gets "Error. This port cannot be used from a different origin." (`Doom.js` line 80) and "embedDoom is not defined", and starts nothing. `check.js --load` clean (the page gets only the five functions); the user's ESLint and Prettier find nothing new. Firefox was not tried.
+- `Doom.min.js` (History 59; looked at before the commit): one line of 438,929 bytes, made from the `Doom.js` of History 58 (the origin check before `globals`, `screenSize`, `soundEnabled`, the camel case names); ES5 syntax (acorn). Chrome, DEMO.WAD (`--wrapped`): the page gets only the five functions, one canvas in `#game`, buttons and spinner hidden, clean console. The other tools stop (see "Testing").
 
 What the tools do not cover:
 
@@ -514,7 +519,7 @@ What the tools do not cover:
 - The reference build is 64 bits, optimized, without `-fwrapv`. Where C overflows an `int` it can differ from a 32-bit build, and so from the port. One case is known: the respawn fog of `G_CheckSpot` (a netgame demo that respawns at a player start of 180 to 315 degrees) gives a false desync in the checksum of the mobjs only. Do not change the port for it (see the end of "Testing" in PORTING.md).
 - `refdoom.patch` holds headless i_video/i_sound/i_net, the trace hook, demo version 109, 64-bit fixes, and two memory bugs found by AddressSanitizer. None of them change the game logic.
 
-## History (what was done, 2026-12-18; 49 to 58 on 2026-12-19)
+## History (what was done, 2026-12-18; 49 to 59 on 2026-12-19)
 
 1. **Shared base, written first.** Types and helpers (`doomtype.js`), tables generated from C, structs (`r_defs`, `d_player`, `doomdata`...), WAD loading, video, wipe and the platform layer.
 2. **Modules ported in parallel** by separate agents:
@@ -938,6 +943,13 @@ What the tools do not cover:
     - Docs: `PORTING.md` (the check, and Firefox from disk), this file (rule 8, the origin check).
     - Checked: see "Current results" (origin check).
 
+59. **`Doom.min.js`, made by the user.** The user added `Doom.min.js`, `Doom.js` minified, and made `Doom.htm` load it instead of `Doom.js` (the commit message given: "Add Doom.min.js and use it in Doom.htm").
+
+    - Looked at, not changed: see "Current results" (`Doom.min.js`).
+    - The tools stop: they read the script of the page (see "Testing"). The user was told, and asked whether the tools should test `Doom.js` when the page loads `Doom.min.js`; no answer yet.
+    - The user's Prettier reports `Doom.min.js` (`node tools/prettier fix` would format it out of its one line), and the user's ESLint finds 5,561 errors in it (5,823 in all, with the 262 of before). Not asked about yet.
+    - `Doom.min.js` must be made again after every change of `Doom.js` (see "The user").
+
 ## Open items / not verified
 
 - **ESLint:** the user's `node tools/eslint` still finds the 6 `no-undef` errors of `Doom.htm`, and reads `tools/node_modules` and `tools/out` (History 42). Both scripts of the user print a warning of Node since they are in `tools/` (History 43). `PORTING.md` and `tools/README.md` still describe the format before History 38 (`"use strict";`, 4 spaces, `})();`) and say nothing of the ESLint style of 42.
@@ -946,6 +958,7 @@ What the tools do not cover:
 - **Targets after a load:** a flying cube, a mancubus attacking or a flying BFG ball use a dummy thing at (0,0,0) after a load, as in Chocolate Doom; DOS reads address 0 and may do something else. Not compared with DOS.
 
 - **Music not heard by a human.** The numbers are right (levels, no clipping, real-time rate). If it sounds an octave off, change `MUSIC_NOTE0_FREQUENCY`. The OPL rhythm mode is not emulated, and the output is mono (pan is ignored).
+- **The tools and `Doom.min.js`** (History 59): most tools stop since the page loads `Doom.min.js` (see "Testing"); the user's Prettier and ESLint report it. Waiting for the user.
 - **Firefox from disk:** since History 58 the origin check stops `Doom.htm` opened from disk in Firefox (its origin is `"null"`). Not tried in Firefox.
 - **Only Chrome tested** (headless) by the tools. The user tried the LOAD GAME fix of History 44 in Safari: it works. Nothing else is known of Safari, and Firefox is untested.
 - **The page of History 33** was only tried in headless Chrome, from `file://` and from a local web server; not on the user's web site, not on a phone (the buttons are 20% of the width of the window), not in a frame (it shows nothing there, on purpose).
