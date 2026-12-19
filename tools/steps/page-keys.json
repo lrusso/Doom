@@ -1,6 +1,6 @@
 [
  {"wait": 1500},
- {"eval": "window.__sounds = []; var s0 = S_StartSound; S_StartSound = function (o, id) { window.__sounds.push(S_sfx[id].name); return s0(o, id); }; window.__downloads = 0; var d0 = I_DownloadFile; I_DownloadFile = function (n, b) { window.__downloads++; return d0(n, b); }; 'watching the sounds and the downloads'"},
+ {"eval": "window.__sounds = []; var s0 = S_StartSound; S_StartSound = function (o, id) { window.__sounds.push(S_sfx[id].name); return s0(o, id); }; window.__downloads = 0; var d0 = I_DownloadFile; I_DownloadFile = function (n, b) { window.__downloads++; return d0(n, b); }; window.__clicks = []; var c0 = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { if (this.type === 'file') __clicks.push(window.event ? window.event.type : 'loop'); return c0.call(this); }; 'watching the sounds, the downloads and where the file choosers open'"},
  {"down": "Control"}, {"press": "Control+1"}, {"up": "Control"}, {"wait": 500},
  {"eval": "'title screen, Ctrl+1 (the Ctrl opens the menu, as any key in the demos): downloads ' + __downloads + ', sounds ' + __sounds.join(' ') + ', menu open ' + menuactive"},
  {"press": "Escape"}, {"wait": 400},
@@ -17,7 +17,7 @@
  {"eval": "var p = players[consoleplayer]; window.__sounds = []; 'moved to ' + p.mo.x + ' ' + p.mo.y"},
  {"nextFile": "Doom.dsg"},
  {"down": "Control"}, {"press": "Control+2"}, {"up": "Control"}, {"wait": 1500},
- {"eval": "var p = players[consoleplayer]; 'after Ctrl+2: ' + (p.mo.x === __pos[0] && p.mo.y === __pos[1] && p.mo.angle === __pos[2] ? 'where it was saved' : 'NOT where it was saved: ' + p.mo.x + ' ' + p.mo.y) + ', sounds ' + __sounds.join(' ') + ', weapon ' + p.readyweapon + ', menu open ' + menuactive"},
+ {"eval": "var p = players[consoleplayer]; 'after Ctrl+2: ' + (p.mo.x === __pos[0] && p.mo.y === __pos[1] && p.mo.angle === __pos[2] ? 'where it was saved' : 'NOT where it was saved: ' + p.mo.x + ' ' + p.mo.y) + ', sounds ' + __sounds.join(' ') + ', weapon ' + p.readyweapon + ', menu open ' + menuactive + ', chooser opened in ' + __clicks.join(' ')"},
  {"eval": "window.__music = music_nexttime; 'sound on: muted ' + audio_muted + ', output gain ' + (audio_output && audio_output.gain.value)"},
  {"press": "Control+3"}, {"wait": 1000},
  {"eval": "'after Ctrl+3: muted ' + audio_muted + ', output gain ' + audio_output.gain.value + ', music volume ' + music_gainnode.gain.value.toFixed(3) + ', sfx volume ' + snd_SfxVolume + ', music scheduled on: ' + (music_nexttime > __music)"},
@@ -35,5 +35,5 @@
  {"eval": "window.__sounds = []; 'end game: usergame ' + usergame + ', gamestate ' + gamestate + ' (3 = title and demos)'"},
  {"nextFile": "Doom.dsg"},
  {"down": "Control"}, {"press": "Control+2"}, {"up": "Control"}, {"wait": 2000},
- {"eval": "var p = players[consoleplayer]; 'title screen, Ctrl+2: usergame ' + usergame + ', E' + gameepisode + 'M' + gamemap + ', ' + (p.mo && p.mo.x === __pos[0] && p.mo.y === __pos[1] ? 'where it was saved' : 'NOT where it was saved') + ', menu open ' + menuactive + ', sounds ' + __sounds.join(' ')"}
+ {"eval": "var p = players[consoleplayer]; 'title screen, Ctrl+2: usergame ' + usergame + ', E' + gameepisode + 'M' + gamemap + ', ' + (p.mo && p.mo.x === __pos[0] && p.mo.y === __pos[1] ? 'where it was saved' : 'NOT where it was saved') + ', menu open ' + menuactive + ', sounds ' + __sounds.join(' ') + ', choosers opened in ' + __clicks.join(' ')"}
 ]

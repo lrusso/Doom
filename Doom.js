@@ -5229,8 +5229,8 @@
   }
 
   //
-  // JS only: shows a message over the game screen. Used by I_Quit and
-  // I_Error, because a web page can not exit. The box is in the element of
+  // JS only: shows a message over the game screen. Used by I_Error, because
+  // a web page can not exit. The box is in the element of
   // the game (see embedDoom in i_main.js); without it (the tools of tools/)
   // nothing is shown.
   //
@@ -5294,9 +5294,10 @@
   //
   // I_Quit
   //
-  // JS: instead of exit(0), it stops the main loop, says goodbye, and throws
-  // a DoomQuit, so that the code that called it does not go on (in C
-  // nothing runs after exit). I_LoopFrame catches it.
+  // JS: instead of exit(0), it stops the main loop, loads the page again
+  // (the game starts over, as after the Restart button of I_ShowMessage),
+  // and throws a DoomQuit, so that the code that called it does not go on
+  // (in C nothing runs after exit). I_LoopFrame catches it.
   //
   var i_quitting = false
 
@@ -5320,7 +5321,11 @@
     I_ShutdownGraphics()
 
     I_StopLoop()
-    I_ShowMessage("DOOM", "Thanks for playing.", false)
+
+    // the tools of tools/ have no page
+    if (i_embedded) {
+      location.reload()
+    }
     throw new DoomQuit()
   }
 
@@ -5485,17 +5490,56 @@
   // gets its bytes (a Uint8Array), or null if the browser could not read
   // it. If the user closes the chooser without a file, nothing happens.
   //
-  // Browsers only open the chooser right after a key press or click of the
-  // user, so call it while the game handles one.
+  // Browsers only open the chooser while the page handles a key press or a
+  // click of the user. Chrome also lets the game loop open it a few ms
+  // later, when the menu handles the key; Safari does not. So the handlers
+  // of the keys and the mouse buttons (I_OnKeyDown and I_OnMouseDown,
+  // i_video.js), and uploadSavegameDoom (i_main.js), open it at once
+  // (I_ChooseFileNow) when the menu is going to ask for a file with that
+  // event (M_ChoosesFile, m_menu.js). When the game handles the event and
+  // calls I_ChooseFile, it takes that chooser instead of opening another.
   //
   var i_fileinput = null // the input of the chooser that is open
 
+  // The chooser opened by I_ChooseFileNow for an event the game has not
+  // handled yet: { posted, callback, chosen, bytes }. I_StartTic
+  // (i_video.js) sets "posted" when it gives the event to the game, and
+  // drops the chooser at the next tic if the game did not ask for it.
+  var i_chooser = null
+
   function I_ChooseFile(extension, callback) {
-    var input
+    var chooser = i_chooser
 
     if (typeof document === "undefined") {
       return
     }
+
+    if (chooser && chooser.posted) {
+      i_chooser = null
+      chooser.callback = callback
+
+      // the file came before the game handled the event (the game pauses
+      // while the chooser has the focus, see I_OnBlur in i_video.js)
+      if (chooser.chosen) {
+        callback(chooser.bytes)
+      }
+      return
+    }
+
+    I_OpenChooser(extension).callback = callback
+  }
+
+  // JS only: opens the chooser now, for the event that was just queued
+  // (see I_ChooseFile).
+  function I_ChooseFileNow(extension) {
+    i_chooser = I_OpenChooser(extension)
+  }
+
+  // JS only: adds a hidden file input to the page and clicks it. Returns
+  // the chooser: I_FileChosen gives the file to its callback.
+  function I_OpenChooser(extension) {
+    var chooser = { posted: false, callback: null, chosen: false, bytes: null }
+    var input
 
     // The input of the last call is still in the page if its chooser was
     // closed without a file.
@@ -5531,10 +5575,10 @@
 
         reader = new FileReader()
         reader.onload = function () {
-          I_FileChosen(callback, new Uint8Array(reader.result))
+          I_FileChosen(chooser, new Uint8Array(reader.result))
         }
         reader.onerror = function () {
-          I_FileChosen(callback, null)
+          I_FileChosen(chooser, null)
         }
         reader.readAsArrayBuffer(file)
       },
@@ -5542,13 +5586,21 @@
     )
 
     input.click()
+    return chooser
   }
 
-  // JS only: gives the chosen file to the game. It comes outside of the
-  // main loop, so errors are handled here like in I_LoopFrame.
-  function I_FileChosen(callback, bytes) {
+  // JS only: gives the chosen file to the game, or keeps it until the game
+  // asks for it (I_ChooseFile). It comes outside of the main loop, so
+  // errors are handled here like in I_LoopFrame.
+  function I_FileChosen(chooser, bytes) {
+    if (!chooser.callback) {
+      chooser.chosen = true
+      chooser.bytes = bytes
+      return
+    }
+
     try {
-      callback(bytes)
+      chooser.callback(bytes)
     } catch (e) {
       I_HandleException(e)
     }
@@ -5912,8 +5964,35 @@
     i_eventqueue.push(ev)
   }
 
+  //
+  // JS only: whether the menu will be as it is now when the game handles
+  // an event queued now: the loop runs (not waiting for the end of the quit
+  // sound), and nothing that may change the menu waits before it: no call
+  // of the page, no event posted and not handled yet, and no queued event
+  // but key releases. The handlers of the keys and the mouse buttons ask
+  // it before M_ChoosesFile (m_menu.js), to open the file chooser at once
+  // (see I_ChooseFile in i_system.js).
+  //
+  function I_MenuStaysAsIs() {
+    var i
+
+    if (!i_looprunning || i_waitthen || i_pagecalls.length) {
+      return false
+    }
+    if (eventtail !== eventhead) {
+      return false
+    }
+    for (i = 0; i < i_eventqueue.length; i++) {
+      if (i_eventqueue[i].type !== ev_keyup) {
+        return false
+      }
+    }
+    return true
+  }
+
   function I_OnKeyDown(e) {
     var key
+    var choose
 
     if (!i_graphicsready) {
       return
@@ -5937,7 +6016,14 @@
       i_codekeys[e.code] = key
     }
     i_keysdown[key] = true
+
+    // JS: the file chooser of LOAD GAME, F3 and F9 opens here, while the
+    // browser handles the key (see I_ChooseFile in i_system.js)
+    choose = I_MenuStaysAsIs() && M_ChoosesFile(ev_keydown, key)
     I_QueueEvent(ev_keydown, key, 0, 0)
+    if (choose) {
+      I_ChooseFileNow(SAVEGAMEEXT)
+    }
   }
 
   function I_OnKeyUp(e) {
@@ -6011,6 +6097,8 @@
   }
 
   function I_OnMouseDown(e) {
+    var choose
+
     if (!i_graphicsready) {
       return
     }
@@ -6028,7 +6116,14 @@
 
     e.preventDefault()
     i_mousebuttons |= I_MouseButtonBit(e.button)
+
+    // JS: a click on LOAD GAME opens the file chooser here, as its key does
+    // (see I_OnKeyDown)
+    choose = I_MenuStaysAsIs() && M_ChoosesFile(ev_mouse, i_mousebuttons)
     I_QueueEvent(ev_mouse, i_mousebuttons, 0, 0)
+    if (choose) {
+      I_ChooseFileNow(SAVEGAMEEXT)
+    }
   }
 
   function I_PointerLockRefused() {
@@ -6108,7 +6203,9 @@
 
   // JS only: what the page asked the game to do (downloadSavegameDoom and
   // uploadSavegameDoom, i_main.js). It runs in the game loop, with the keys
-  // (I_StartTic), like the code a key runs, and not in the page's own event.
+  // (I_StartTic), like the code a key runs, and not in the page's own event
+  // (only the file chooser of uploadSavegameDoom opens there, see
+  // I_ChooseFile in i_system.js).
   var i_pagecalls = []
 
   function I_QueuePageCall(func) {
@@ -6131,6 +6228,17 @@
   function I_StartTic() {
     if (!i_graphicsready) {
       return
+    }
+
+    // JS: the file chooser opened for an event that the game handled at
+    // the tic before without asking for a file is dropped: a file chosen
+    // there goes nowhere. The one opened for an event given to the game now
+    // waits for the game to ask for it (see I_ChooseFile in i_system.js).
+    if (i_chooser && i_chooser.posted) {
+      i_chooser = null
+    }
+    if (i_chooser) {
+      i_chooser.posted = true
     }
 
     I_GetEvent()
@@ -44404,6 +44512,10 @@ var MAXSLIDEDOORS = 5;
   var LOADBAD =
     "that file is not a save game\nof this version of doom.\n\n" + PRESSKEY
 
+  // JS: the files the file chooser of LOAD GAME shows (see SAVEGAMEFILE in
+  // g_game.js).
+  var SAVEGAMEEXT = ".dsg"
+
   //
   // M_SaveDescription
   // JS only: the description written in the save game (see G_DoSaveGame).
@@ -44459,10 +44571,10 @@ var MAXSLIDEDOORS = 5;
       return
     }
 
-    // JS: the file chooser, instead of the LoadDef menu. This runs while
-    // the game handles the key (Enter on LOAD GAME, F3 or F9): browsers
-    // only open the chooser right after a key press or click of the user.
-    I_ChooseFile(".dsg", M_LoadFile)
+    // JS: the file chooser, instead of the LoadDef menu. It opened when the
+    // user pressed the key (Enter on LOAD GAME, F3 or F9): browsers only
+    // open it then (see I_ChooseFile in i_system.js and M_ChoosesFile).
+    I_ChooseFile(SAVEGAMEEXT, M_LoadFile)
   }
 
   //
@@ -44514,7 +44626,7 @@ var MAXSLIDEDOORS = 5;
       return
     }
 
-    I_ChooseFile(".dsg", M_QuickLoadFile)
+    I_ChooseFile(SAVEGAMEEXT, M_QuickLoadFile)
   }
 
   //
@@ -45371,6 +45483,53 @@ var MAXSLIDEDOORS = 5;
     }
 
     return false
+  }
+
+  //
+  // M_ChoosesFile
+  // JS only: whether M_Responder, given this event, is going to ask for a
+  // file (M_LoadGame or M_QuickLoad, with I_ChooseFile): F3 or F9, or Enter
+  // (or a click) on LOAD GAME, with no message on the screen and no netgame,
+  // as M_Responder and D_ProcessEvents test them. It changes nothing. The
+  // handlers of the keys and the mouse buttons (i_video.js) call it, with
+  // the menu as it is going to be then, to open the file chooser at once
+  // (see I_ChooseFile in i_system.js).
+  //
+  function M_ChoosesFile(type, data1) {
+    var ch = -1
+    var item
+
+    if (type === ev_mouse && menu_mousewait < I_GetTime()) {
+      if (data1 & 1) {
+        ch = KEY_ENTER
+      }
+      if (data1 & 2) {
+        ch = KEY_BACKSPACE
+      }
+    } else if (type === ev_keydown) {
+      ch = data1
+    }
+
+    if (ch === -1 || messageToPrint || netgame) {
+      return false
+    }
+
+    // IF STORE DEMO, DO NOT ACCEPT INPUT (D_ProcessEvents)
+    if (gamemode === commercial && W_CheckNumForName("map01") < 0) {
+      return false
+    }
+
+    if (!menuactive) {
+      return ch === KEY_F3 || ch === KEY_F9
+    }
+
+    item = currentMenu.menuitems[itemOn]
+    return (
+      ch === KEY_ENTER &&
+      item.routine === M_LoadGame &&
+      item.status !== 0 &&
+      item.status !== 2
+    )
   }
 
   //
@@ -50511,8 +50670,11 @@ var MAXSLIDEDOORS = 5;
   // The second opens the file chooser, and loads the save game the user
   // picks. Unlike the keys, they also work while the menu is open: on the
   // title screen, the Ctrl of Ctrl+2 (Doom.htm) opens the menu first, as
-  // any key does during the demos. Like the keys, the file chooser only
-  // opens right after a key press or click of the user.
+  // any key does during the demos. Browsers only open the file chooser
+  // while the page handles a key press or a click of the user, so call
+  // uploadSavegameDoom there, as Doom.htm does: the chooser opens in that
+  // call, and M_QuickLoad takes it in the game loop (see I_ChooseFile in
+  // i_system.js).
   //
   function downloadSavegameDoom() {
     I_PageCall(M_QuickSave)
@@ -50521,20 +50683,28 @@ var MAXSLIDEDOORS = 5;
   globals.window["downloadSavegameDoom"] = downloadSavegameDoom
 
   function uploadSavegameDoom() {
-    I_PageCall(M_QuickLoad)
+    // M_QuickLoad runs before the events queued with it are handled (see
+    // I_StartTic), so only another call of the page could change what it
+    // does, or netgame (QLOADNET).
+    var choose = !netgame && !i_pagecalls.length && !i_waitthen
+
+    if (I_PageCall(M_QuickLoad) && choose) {
+      I_ChooseFileNow(SAVEGAMEEXT)
+    }
   }
 
   globals.window["uploadSavegameDoom"] = uploadSavegameDoom
 
   // JS only: runs func in the game loop (I_QueuePageCall, i_video.js), at
   // its next tic, while the game runs: not before embedDoom, nor after an
-  // error or the end of the game.
+  // error or the end of the game. Returns true if it will run.
   function I_PageCall(func) {
     if (!i_embedded || !i_graphicsready || !i_looprunning) {
-      return
+      return false
     }
 
     I_QueuePageCall(func)
+    return true
   }
 
   //
