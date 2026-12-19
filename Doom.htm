@@ -328,16 +328,19 @@
 
             if (KEY_CTRL && KEY_1) {
               event.preventDefault()
+              event.stopPropagation()
               downloadSavegameDoom()
             }
 
             if (KEY_CTRL && KEY_2) {
               event.preventDefault()
+              event.stopPropagation()
               uploadSavegameDoom()
             }
 
             if (KEY_CTRL && KEY_3) {
               event.preventDefault()
+              event.stopPropagation()
               toggleSoundDoom()
             }
 
