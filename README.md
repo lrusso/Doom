@@ -115,6 +115,15 @@ embedDoom({
 | spy          |   string    |    no    |      F12      | View of the other players (demos).             |
 | cbStarted    |  function   |    no    |       –       | Called on game start.                          |
 
+## Special keys:
+
+| Action          | macOS Shortcut | Windows Shortcut | Safari Shortcut |
+| :-------------- | :------------: | :--------------: | :-------------: |
+| Save state      |  Command + 1   |     Ctrl + 1     |    Ctrl + 1     |
+| Load state      |  Command + 2   |     Ctrl + 2     |    Ctrl + 2     |
+| Toggle sound    |  Command + 3   |     Ctrl + 3     |    Ctrl + 3     |
+| Fullscreen mode |  Command + F   |     Ctrl + F     |    Ctrl + F     |
+
 ## This is a modified version of Doom:
 
 https://github.com/id-software/doom
