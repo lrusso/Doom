@@ -70,6 +70,17 @@
 // the file. The tools of tools/ blank this line and that one to reach the
 // names inside (see tools/doomsource.js): keep both as they are.
 ;(function () {
+  // The port may only be used by its own page: stop here if this file was
+  // loaded by a page of another origin (another web site).
+  if (
+    typeof document !== "undefined" &&
+    document.currentScript &&
+    document.currentScript.src.split("/").slice(0, 3).join("/") !==
+      window.location.origin
+  ) {
+    throw new Error("Error. This port cannot be used from a different origin.")
+  }
+
   // What the code runs in: a browser page (window), or Node (the tools).
   var globals = {
     browser: typeof window !== "undefined",
@@ -87,20 +98,6 @@
           ? global
           : {},
     document: typeof document !== "undefined" ? document : {},
-  }
-
-  // The port may only be used by its own page: stop here if this file was
-  // loaded by a page of another origin (another web site).
-  // (Some browsers, like Firefox, give a page opened from disk the origin
-  // "null", while the address of its scripts starts with "file://"; so a
-  // file:// page is always compared as "file://".)
-  if (
-    typeof document !== "undefined" &&
-    document.currentScript &&
-    document.currentScript.src.split("/").slice(0, 3).join("/") !==
-      (window.location.protocol === "file:" ? "file://" : window.location.origin)
-  ) {
-    throw new Error("Error. This port cannot be used from a different origin.")
   }
 
   //#############################################################################
