@@ -12982,7 +12982,9 @@
     NetUpdate()
 
     // The head node is the last node output.
-    R_RenderBSPNode(numnodes - 1)
+    // JS: the nodes that the port builds for the renderer, not those of the
+    // WAD (see P_BuildRenderNodes in p_setup.js).
+    R_RenderBSPNode(numrendernodes - 1)
 
     // Check for new console commands.
     NetUpdate()
@@ -13473,16 +13475,17 @@
   //
   function R_Subsector(num) {
     var count
-    var line // JS: index into segs[]
+    var line // JS: index into rendersegs[]
     var sub
 
     // RANGECHECK
-    if (num >= numsubsectors) {
-      I_Error("R_Subsector: ss %i with numss = %i", num, numsubsectors)
+    // JS: the subsectors and segs of the renderer (see R_RenderPlayerView)
+    if (num >= numrendersubsectors) {
+      I_Error("R_Subsector: ss %i with numss = %i", num, numrendersubsectors)
     }
 
     sscount = sscount + 1
-    sub = subsectors[num]
+    sub = rendersubsectors[num]
     frontsector = sub.sector
     count = sub.numlines
     line = sub.firstline
@@ -13511,7 +13514,7 @@
 
     while (count) {
       count = count - 1
-      R_AddLine(segs[line])
+      R_AddLine(rendersegs[line])
       line = line + 1
     }
   }
@@ -13536,7 +13539,8 @@
       return
     }
 
-    bsp = nodes[bspnum]
+    // JS: the nodes of the renderer (see R_RenderPlayerView)
+    bsp = rendernodes[bspnum]
 
     // Decide which side the view point is on.
     side = R_PointOnSide(viewx, viewy, bsp)
@@ -19540,6 +19544,15 @@
   var numnodes = 0
   var nodes = null
 
+  // JS only: the nodes, subsectors and segs that the renderer uses, built
+  // by the port when the level is loaded (see P_BuildRenderNodes). The ones
+  // above, of the WAD, are those of the game.
+  var numrendernodes = 0
+  var rendernodes = null
+  var numrendersubsectors = 0
+  var rendersubsectors = null
+  var rendersegs = null
+
   var numlines = 0
   var lines = null
 
@@ -20082,6 +20095,472 @@
   }
 
   //
+  // P_BuildRenderNodes
+  // JS only: the nodes, subsectors and segs that the renderer uses
+  // (rendernodes, rendersubsectors and rendersegs: R_RenderPlayerView,
+  // R_RenderBSPNode, R_Subsector), built from the linedefs when the level
+  // is loaded. The game keeps those of the WAD (nodes, subsectors, segs:
+  // R_PointInSubsector, P_CheckSight), so the game logic and the demos do
+  // not change.
+  //
+  // The nodes of the IWADs have errors, and the original renderer shows
+  // them: the partition lines and the vertexes where a linedef was split
+  // are rounded to whole map units, and a few segs lie up to a few units
+  // across a partition instead of being split by it. A partition taken
+  // from a short piece of a linedef points a little away from the linedef,
+  // and far from that piece it is several units off. The BSP then gives the
+  // renderer a subsector before another one that is in front of it, and
+  // the far one hides the near one in a column or two of the screen,
+  // depending on where the player looks from: in E1M1 a column of the floor
+  // of the nukage shows through the walkway, in E1M6 a door jamb hides a
+  // column of the wall above the doorway. The rounded vertexes also give
+  // slime trails. Other source ports also build nodes of their own for the
+  // renderer and keep those of the WAD for the game. This builder, written
+  // for the port:
+  //  - every partition is the line of a linedef, with its exact direction
+  //    (R_PointOnSide reads whole map units of dx and dy);
+  //  - a seg that crosses a partition is split there, at a point kept with
+  //    the precision of fixed_t, not rounded to a map unit;
+  //  - a set of segs becomes a subsector when each seg is in front of the
+  //    line of every other one (or on it): the convex area that the
+  //    renderer can draw in any order.
+  // Its helpers start with RN_ (render nodes).
+  //
+
+  // The cost of a partition: each seg it splits, and each seg more on one
+  // side than on the other. A partition that is neither horizontal nor
+  // vertical costs a little more.
+  var RN_SPLITCOST = 8
+  var RN_DIAGONALCOST = 16
+
+  // At most this many partitions are tried for a set of segs.
+  var RN_MAXTRIES = 32
+
+  // A point closer than this to a line (in map units) is on the line.
+  var RN_EPSILON = 1 / 1024
+
+  // The linedefs already tried as a partition (RN_ChoosePartition).
+  var rn_tried = null
+  var rn_trycount = 0
+
+  //
+  // rnseg_t: a seg while the nodes are built. v1 and v2 are its vertex_t,
+  // x1, y1, x2 and y2 the same points in map units (with a fraction).
+  //
+  function rnseg_t(v1, v2, ldef, side, line) {
+    this.v1 = v1
+    this.v2 = v2
+    this.x1 = v1.x / FRACUNIT
+    this.y1 = v1.y / FRACUNIT
+    this.x2 = v2.x / FRACUNIT
+    this.y2 = v2.y / FRACUNIT
+    this.linedef = ldef
+    this.side = side
+    this.line = line // its rnline_t
+  }
+
+  //
+  // rnline_t: the line of the segs of one side of a linedef: a point of the
+  // linedef and the direction of the segs, in map units (whole numbers).
+  //
+  function rnline_t(ldef, side) {
+    this.x = ldef.v1.x / FRACUNIT
+    this.y = ldef.v1.y / FRACUNIT
+    this.dx = (ldef.v2.x - ldef.v1.x) / FRACUNIT
+    this.dy = (ldef.v2.y - ldef.v1.y) / FRACUNIT
+    if (side) {
+      this.dx = -this.dx
+      this.dy = -this.dy
+    }
+    // RN_EPSILON in the units of RN_PointSide
+    this.epsilon = RN_EPSILON * Math.sqrt(this.dx * this.dx + this.dy * this.dy)
+  }
+
+  //
+  // RN_PointSide
+  // 1 if the point is in front of the line (on its right, side 0 of
+  // R_PointOnSide), -1 if it is behind it, 0 if it is on it.
+  //
+  function RN_PointSide(line, x, y) {
+    var cross = line.dy * (x - line.x) - line.dx * (y - line.y)
+
+    if (cross > line.epsilon) {
+      return 1
+    }
+    if (cross < -line.epsilon) {
+      return -1
+    }
+    return 0
+  }
+
+  //
+  // RN_SegSide
+  // 0 if the seg is in front of the line, 1 if it is behind it, 2 if it
+  // crosses it. A seg on the line is in front if it goes the same way.
+  //
+  function RN_SegSide(line, seg) {
+    var a = RN_PointSide(line, seg.x1, seg.y1)
+    var b = RN_PointSide(line, seg.x2, seg.y2)
+
+    if (a === 0 && b === 0) {
+      if (line.dx * (seg.x2 - seg.x1) + line.dy * (seg.y2 - seg.y1) > 0) {
+        return 0
+      }
+      return 1
+    }
+    if (a >= 0 && b >= 0) {
+      return 0
+    }
+    if (a <= 0 && b <= 0) {
+      return 1
+    }
+    return 2
+  }
+
+  //
+  // RN_PartitionCost
+  // What it costs to split the segs with a line, or -1 if all of them are in
+  // front of it (RN_SegSide, written out here: the builder spends most of
+  // its time in this loop). Stops and gives "best" when the cost reaches it.
+  //
+  function RN_PartitionCost(line, list, best) {
+    var x = line.x
+    var y = line.y
+    var dx = line.dx
+    var dy = line.dy
+    var epsilon = line.epsilon
+    var i
+    var seg
+    var a
+    var b
+    var front = 0
+    var back = 0
+    var splits = 0
+    var cost
+
+    for (i = 0; i < list.length; i++) {
+      seg = list[i]
+      a = dy * (seg.x1 - x) - dx * (seg.y1 - y)
+      b = dy * (seg.x2 - x) - dx * (seg.y2 - y)
+      if (a > epsilon) {
+        if (b < -epsilon) {
+          splits = splits + 1
+        } else {
+          front = front + 1
+        }
+      } else if (a < -epsilon) {
+        if (b > epsilon) {
+          splits = splits + 1
+        } else {
+          back = back + 1
+        }
+      } else if (b > epsilon) {
+        front = front + 1
+      } else if (b < -epsilon) {
+        back = back + 1
+      } else if (dx * (seg.x2 - seg.x1) + dy * (seg.y2 - seg.y1) > 0) {
+        front = front + 1
+      } else {
+        back = back + 1
+      }
+      if (best >= 0 && splits * RN_SPLITCOST >= best) {
+        return best
+      }
+    }
+    // (the seg of the line is in front of it)
+    if (back + splits === 0) {
+      return -1
+    }
+
+    cost = splits * RN_SPLITCOST + Math.abs(front - back)
+    if (dx && dy) {
+      cost = cost + RN_DIAGONALCOST
+    }
+    return cost
+  }
+
+  //
+  // RN_ChoosePartition
+  // The seg whose line splits the segs best, or null if none splits them:
+  // then each seg is in front of the line of every other one, and they make
+  // a subsector (a convex area, which the renderer can draw in any order).
+  // With many segs only RN_MAXTRIES of them, spread over the list, are
+  // tried, and all of them only if none of those splits the segs.
+  //
+  function RN_ChoosePartition(list) {
+    var step
+    var k
+    var seg
+    var cost
+    var best = null
+    var bestcost = -1
+
+    step = list.length > RN_MAXTRIES ? list.length / RN_MAXTRIES : 1
+    for (;;) {
+      // both sides of a linedef have the same line: try it once
+      rn_trycount = rn_trycount + 1
+      for (k = 0; k < list.length; k = k + step) {
+        seg = list[Math.floor(k)]
+        if (rn_tried[seg.linedef.index] !== rn_trycount) {
+          rn_tried[seg.linedef.index] = rn_trycount
+          cost = RN_PartitionCost(seg.line, list, bestcost)
+          if (cost >= 0 && (bestcost < 0 || cost < bestcost)) {
+            best = seg
+            bestcost = cost
+          }
+        }
+      }
+      if (best || step === 1) {
+        return best
+      }
+      step = 1
+    }
+  }
+
+  //
+  // RN_SplitSeg
+  // Splits a seg that crosses a line, and puts each part on its side. The
+  // new vertex keeps the precision of fixed_t.
+  //
+  function RN_SplitSeg(line, seg, front, back) {
+    var a = line.dy * (seg.x1 - line.x) - line.dx * (seg.y1 - line.y)
+    var b = line.dy * (seg.x2 - line.x) - line.dx * (seg.y2 - line.y)
+    var frac = a / (a - b)
+    var v = new vertex_t()
+    var first
+    var second
+
+    v.x = Math.round(seg.v1.x + frac * (seg.v2.x - seg.v1.x))
+    v.y = Math.round(seg.v1.y + frac * (seg.v2.y - seg.v1.y))
+    v.index = -1 // not in vertexes[]
+
+    first = new rnseg_t(seg.v1, v, seg.linedef, seg.side, seg.line)
+    second = new rnseg_t(v, seg.v2, seg.linedef, seg.side, seg.line)
+    if (a > 0) {
+      front.push(first)
+      back.push(second)
+    } else {
+      back.push(first)
+      front.push(second)
+    }
+  }
+
+  //
+  // RN_Angle
+  // The angle_t of a direction, with the 16 bits of the SEGS lump, cut as
+  // the node builders cut it (so a wall that is not split is drawn as with
+  // the nodes of the WAD).
+  //
+  function RN_Angle(dx, dy) {
+    var angle = (Math.atan2(dy, dx) * 32768) / Math.PI
+
+    angle = angle < 0 ? Math.ceil(angle) : Math.floor(angle)
+    return (angle << 16) >>> 0
+  }
+
+  //
+  // RN_MakeSeg
+  // The seg_t of a seg, as P_LoadSegs makes it from the WAD, but with the
+  // exact offset and angle.
+  //
+  function RN_MakeSeg(seg) {
+    var li = new seg_t()
+    var ldef = seg.linedef
+    var start = seg.side ? ldef.v2 : ldef.v1
+    var dx = seg.v1.x - start.x
+    var dy = seg.v1.y - start.y
+
+    li.index = rendersegs.length
+    li.v1 = seg.v1
+    li.v2 = seg.v2
+    li.offset = Math.round(Math.sqrt(dx * dx + dy * dy))
+    li.angle = RN_Angle(seg.line.dx, seg.line.dy)
+    li.linedef = ldef
+    li.sidedef = sides[ldef.sidenum[seg.side]]
+    li.frontsector = li.sidedef.sector
+    if (ldef.flags & ML_TWOSIDED && ldef.sidenum[seg.side ^ 1] !== -1) {
+      li.backsector = sides[ldef.sidenum[seg.side ^ 1]].sector
+    } else {
+      li.backsector = null
+    }
+    return li
+  }
+
+  //
+  // RN_MakeSubsector
+  // Makes a subsector of the segs, and gives the number of node_t.children
+  // for it. Its bounding box goes to bbox.
+  //
+  function RN_MakeSubsector(list, bbox) {
+    var ss = new subsector_t()
+    var i
+    var li
+
+    ss.index = rendersubsectors.length
+    ss.firstline = rendersegs.length
+    ss.numlines = list.length
+    bbox[BOXTOP] = bbox[BOXRIGHT] = MININT
+    bbox[BOXBOTTOM] = bbox[BOXLEFT] = MAXINT
+    for (i = 0; i < list.length; i++) {
+      li = RN_MakeSeg(list[i])
+      rendersegs.push(li)
+      RN_AddToBox(bbox, li.v1)
+      RN_AddToBox(bbox, li.v2)
+    }
+    // the sector of the first seg, as P_GroupLines does
+    ss.sector = rendersegs[ss.firstline].sidedef.sector
+    rendersubsectors.push(ss)
+
+    return ss.index | NF_SUBSECTOR
+  }
+
+  //
+  // RN_AddToBox
+  // (M_AddToBox does not always widen the right and the top of the box)
+  //
+  function RN_AddToBox(bbox, v) {
+    if (v.x < bbox[BOXLEFT]) {
+      bbox[BOXLEFT] = v.x
+    }
+    if (v.x > bbox[BOXRIGHT]) {
+      bbox[BOXRIGHT] = v.x
+    }
+    if (v.y < bbox[BOXBOTTOM]) {
+      bbox[BOXBOTTOM] = v.y
+    }
+    if (v.y > bbox[BOXTOP]) {
+      bbox[BOXTOP] = v.y
+    }
+  }
+
+  //
+  // RN_Gcd
+  // The greatest common divisor of two whole numbers (not both 0).
+  //
+  function RN_Gcd(a, b) {
+    var t
+
+    a = Math.abs(a)
+    b = Math.abs(b)
+    while (b) {
+      t = a % b
+      a = b
+      b = t
+    }
+    return a
+  }
+
+  //
+  // RN_BuildNode
+  // Builds the subtree of a set of segs (never empty), and gives the number
+  // of node_t.children for it. Its bounding box goes to bbox. The children
+  // are built first, so the root is the last node, as in the WAD.
+  //
+  function RN_BuildNode(list, bbox) {
+    var partition
+    var line
+    var front = []
+    var back = []
+    var i
+    var side
+    var node
+    var dx
+    var dy
+    var gcd
+
+    partition = RN_ChoosePartition(list)
+    if (!partition) {
+      return RN_MakeSubsector(list, bbox)
+    }
+
+    line = partition.line
+    for (i = 0; i < list.length; i++) {
+      side = RN_SegSide(line, list[i])
+      if (side === 0) {
+        front.push(list[i])
+      } else if (side === 1) {
+        back.push(list[i])
+      } else {
+        RN_SplitSeg(line, list[i], front, back)
+      }
+    }
+
+    node = new node_t()
+    node.children[0] = RN_BuildNode(front, node.bbox[0])
+    node.children[1] = RN_BuildNode(back, node.bbox[1])
+
+    // The line through the start of the partition seg. R_PointOnSide reads
+    // whole map units of dx and dy: the direction of the linedef, made as
+    // short as it can be without changing it.
+    dx = line.dx
+    dy = line.dy
+    gcd = RN_Gcd(dx, dy)
+    dx = dx / gcd
+    dy = dy / gcd
+    while (Math.abs(dx) > 32767 || Math.abs(dy) > 32767) {
+      dx = Math.round(dx / 2)
+      dy = Math.round(dy / 2)
+    }
+    node.x = partition.v1.x
+    node.y = partition.v1.y
+    node.dx = dx << FRACBITS
+    node.dy = dy << FRACBITS
+
+    node.index = rendernodes.length
+    rendernodes.push(node)
+
+    bbox[BOXTOP] = Math.max(node.bbox[0][BOXTOP], node.bbox[1][BOXTOP])
+    bbox[BOXBOTTOM] = Math.min(node.bbox[0][BOXBOTTOM], node.bbox[1][BOXBOTTOM])
+    bbox[BOXLEFT] = Math.min(node.bbox[0][BOXLEFT], node.bbox[1][BOXLEFT])
+    bbox[BOXRIGHT] = Math.max(node.bbox[0][BOXRIGHT], node.bbox[1][BOXRIGHT])
+
+    return node.index
+  }
+
+  //
+  // P_BuildRenderNodes
+  // JS only (see above): called by P_SetupLevel after P_GroupLines.
+  //
+  function P_BuildRenderNodes() {
+    var list = []
+    var i
+    var ldef
+    var bbox = [0, 0, 0, 0]
+
+    // a seg for each sidedef of a linedef that has a length
+    for (i = 0; i < numlines; i++) {
+      ldef = lines[i]
+      if (ldef.v1.x !== ldef.v2.x || ldef.v1.y !== ldef.v2.y) {
+        if (ldef.sidenum[0] !== -1) {
+          list.push(new rnseg_t(ldef.v1, ldef.v2, ldef, 0, new rnline_t(ldef, 0)))
+        }
+        if (ldef.sidenum[1] !== -1) {
+          list.push(new rnseg_t(ldef.v2, ldef.v1, ldef, 1, new rnline_t(ldef, 1)))
+        }
+      }
+    }
+
+    rendersegs = []
+    rendersubsectors = []
+    rendernodes = []
+    rn_tried = new Int32Array(numlines)
+    rn_trycount = 0
+    if (list.length) {
+      RN_BuildNode(list, bbox)
+    }
+
+    // The renderer can only number 32768 subsectors (NF_SUBSECTOR). With
+    // more, or no seg at all, it uses the nodes of the WAD.
+    if (!rendersegs.length || rendersubsectors.length > NF_SUBSECTOR) {
+      rendersegs = segs
+      rendersubsectors = subsectors
+      rendernodes = nodes
+    }
+    numrendersubsectors = rendersubsectors.length
+    numrendernodes = rendernodes.length
+  }
+
+  //
   // P_SetupLevel
   //
   // eslint-disable-next-line no-unused-vars
@@ -20145,6 +20624,9 @@
 
     rejectmatrix = W_CacheLumpNum(lumpnum + ML_REJECT, PU_LEVEL)
     P_GroupLines()
+
+    // JS: the nodes of the renderer (see P_BuildRenderNodes)
+    P_BuildRenderNodes()
 
     bodyqueslot = 0
     deathmatch_p = 0 // deathmatchstarts
