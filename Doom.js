@@ -45200,7 +45200,8 @@ var MAXSLIDEDOORS = 5;
   // JS: the save games are files of the user's computer, not slots kept by
   // the game (the port keeps nothing, see m_misc.js):
   //  * SAVE GAME saves the game at once, and the browser downloads it as
-  //    the file SAVEGAMEFILE, "Doom.dsg" (see G_DoSaveGame in g_game.js);
+  //    the file Doom1.dsg (DOOM), Doom2.dsg (DOOM II) or Doom.dsg (see
+  //    G_SaveGameFile and G_DoSaveGame in g_game.js);
   //  * LOAD GAME opens the browser's file chooser, and loads the save game
   //    the user picks (M_LoadFile).
   // So the C menus with six slots (LoadDef, SaveDef), the reading of their
@@ -45214,8 +45215,8 @@ var MAXSLIDEDOORS = 5;
   var LOADBAD =
     "that file is not a save game\nof this version of doom.\n\n" + PRESSKEY
 
-  // JS: the files the file chooser of LOAD GAME shows (see SAVEGAMEFILE in
-  // g_game.js).
+  // JS: the files the file chooser of LOAD GAME shows (see G_SaveGameFile
+  // in g_game.js).
   var SAVEGAMEEXT = ".dsg"
 
   //
@@ -45255,8 +45256,8 @@ var MAXSLIDEDOORS = 5;
     }
 
     // the game reads it as a file (see G_DoLoadGame and M_ReadFile)
-    M_WriteFile(SAVEGAMEFILE, data, data.length)
-    G_LoadGame(SAVEGAMEFILE)
+    M_WriteFile(G_SaveGameFile(), data, data.length)
+    G_LoadGame(G_SaveGameFile())
     M_ClearMenus()
     return true
   }
@@ -49446,10 +49447,25 @@ var MAXSLIDEDOORS = 5;
 
   var savename = "" // JS: char[256] in C
 
-  // JS: the name of the save game files: the one the browser downloads (see
-  // G_DoSaveGame), and the one a chosen file is read as (see M_LoadFile in
-  // m_menu.js).
-  var SAVEGAMEFILE = "Doom.dsg"
+  //
+  // G_SaveGameFile
+  // JS only: the name of the save game files: the one the browser downloads
+  // (see G_DoSaveGame), and the one a chosen file is read as (see
+  // M_LoadFile in m_menu.js). It tells the game: Doom2.dsg for DOOM II
+  // (commercial; the port can not tell Final DOOM and Freedoom 2 from it),
+  // Doom1.dsg for DOOM (shareware, registered and The Ultimate DOOM;
+  // Freedoom 1 is retail too), and Doom.dsg when the game is not known
+  // (no IWAD, see IdentifyVersion in d_main.js).
+  //
+  function G_SaveGameFile() {
+    if (gamemode === commercial) {
+      return "Doom2.dsg"
+    }
+    if (gamemode === shareware || gamemode === registered || gamemode === retail) {
+      return "Doom1.dsg"
+    }
+    return "Doom.dsg"
+  }
 
   function G_LoadGame(name) {
     savename = name
@@ -49617,7 +49633,7 @@ var MAXSLIDEDOORS = 5;
     var i
 
     // JS: no file name with the slot number (savegameslot): the save game
-    // is downloaded as SAVEGAMEFILE (see below).
+    // is downloaded as G_SaveGameFile() (see below).
     description = savedescription
 
     // JS: the C code uses screens[1]+0x4000 as save buffer. A buffer of
@@ -49671,10 +49687,11 @@ var MAXSLIDEDOORS = 5;
     // end of its buffer. Some large levels need more (levels of Freedoom
     // among them), so the buffer grows instead, like the other fixed
     // limits of this port. The file is still one the C code can load.
-    // JS: the browser downloads it as the file SAVEGAMEFILE, instead of
-    // M_WriteFile (name, savebuffer, length): the user keeps it, the port
-    // keeps nothing. LOAD GAME loads it back (see M_LoadGame in m_menu.js).
-    I_DownloadFile(SAVEGAMEFILE, savebuffer.subarray(0, length))
+    // JS: the browser downloads it as the file G_SaveGameFile() (Doom1.dsg,
+    // Doom2.dsg or Doom.dsg), instead of M_WriteFile (name, savebuffer,
+    // length): the user keeps it, the port keeps nothing. LOAD GAME loads
+    // it back (see M_LoadGame in m_menu.js).
+    I_DownloadFile(G_SaveGameFile(), savebuffer.subarray(0, length))
     gameaction = ga_nothing
     savedescription = ""
 
@@ -51731,8 +51748,9 @@ var MAXSLIDEDOORS = 5;
   // downloadSavegameDoom, uploadSavegameDoom
   // JS only: what the quicksave and quickload keys of the game do (F6 and
   // F9: M_QuickSave and M_QuickLoad, m_menu.js), for the page. The first
-  // saves the game in progress, and the browser downloads it (Doom.dsg),
-  // with the sound of the quicksave, and the menu goes away if it is open
+  // saves the game in progress, and the browser downloads it (Doom1.dsg,
+  // Doom2.dsg or Doom.dsg: G_SaveGameFile, g_game.js), with the sound of
+  // the quicksave, and the menu goes away if it is open
   // (M_PageSaveGame); with no game to save, it does nothing.
   // The second opens the file chooser, and loads the save game the user
   // picks. Unlike the keys, they also work while the menu is open: on the

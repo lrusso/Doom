@@ -49,10 +49,10 @@
 //   { "files": true }  choose the IWAD at this point (by default it is
 //                      chosen before the first step; { "files": false }
 //                      anywhere: it is never chosen)
-//   { "downloaded": "Doom.dsg" }  wait (up to 5 s) for the page to download
+//   { "downloaded": "Doom1.dsg" } wait (up to 5 s) for the page to download
 //                      that file, and print its size. Downloads go to the
 //                      folder "downloads" of --out, emptied at the start.
-//   { "nextFile": "Doom.dsg" }  the next file chooser the page opens gets
+//   { "nextFile": "Doom1.dsg" }  the next file chooser the page opens gets
 //                      this file (a name in the downloads folder, or a
 //                      path). File choosers never show: one that opens
 //                      without a nextFile is closed without a file. Each
