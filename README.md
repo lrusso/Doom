@@ -9,7 +9,7 @@ A Doom port designed for running in pure JavaScript pre-ECMAScript 2015 (no WebA
 
 ## How to use it:
 
-Examples of loading local and online files can be found [here](https://github.com/lrusso/Doom/blob/main/Doom.htm#L260-L325) and [here](https://github.com/lrusso/Doom/blob/main/Doom.htm#L152-L223).
+Examples of loading local and online files can be found [here](https://github.com/lrusso/Doom/blob/main/Doom.htm#L294-L360) and [here](https://github.com/lrusso/Doom/blob/main/Doom.htm#L185-L257).
 
 ```js
 embedDoom({
