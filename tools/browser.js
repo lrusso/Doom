@@ -5,6 +5,11 @@
 // screenshots, JavaScript). At the end it prints the console output of the
 // page and any error.
 //
+// Chrome is muted (--mute-audio): headless Chrome plays the sound through
+// the speakers. The page still makes its sound and music (Web Audio runs,
+// the music blocks are scheduled), so the tests see them; they are only
+// not heard.
+//
 // Doom.js keeps its code inside one function, so a page only sees its
 // five functions (embedDoom, requestEmulatorFullscreenDoom...). For the
 // "eval" steps to reach the names of the game (gametic, players...), the
@@ -204,6 +209,7 @@ var chromeArgs = [
   "--user-data-dir=" + profile,
   "--no-first-run",
   "--no-default-browser-check",
+  "--mute-audio",
   "--window-size=1100,800",
 ]
 if (opts.autoplay) {

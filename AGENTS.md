@@ -36,6 +36,7 @@ Status: complete. Game, menus, saves, automap, intermission, finale, sound effec
 - Wants the speed not to depend on the monitor: 35 tics per second and at most 35 drawn frames per second at 60, 120, 144, 240 Hz... (see "Main loop" and "Testing").
 - Wants the game paused while the window does not have the focus (`window` "blur") and resumed when it comes back ("focus").
 - Plays on a Mac, where F11 never reaches the browser (alone it lowers the volume, Fn+F11 is the Show Desktop shortcut of macOS), so the gamma key of the game does nothing there unless the page gives `gamma` another key (History 62).
+- Wants every Chrome that an agent starts to be muted (`--mute-audio` on its command line), also a headless one: headless Chrome plays the sound of the game through the speakers of the Mac (2026-12-23). The page still makes its sound and music (Web Audio runs, `I_UpdateMusic` schedules its blocks), it is only not heard. `tools/browser.js` passes it since that day, at the user's request; a script of an agent that starts Chrome must pass it too.
 - Plays in Safari too (on a Mac) and tests there by hand; the tools only run Chrome. A file chooser opened from the game loop did nothing in Safari (History 44): what needs a gesture of the user must happen inside the handler of the user's event, as the user's page for another emulator does.
 - Wants QUIT GAME, once confirmed, to load the page again after the quit sound (History 44), not to show a box with "Thanks for playing." and a Restart button.
 - Wants `Doom.js` to do what the C code of `../DOOM/linuxdoom-1.10` does, with the fixes made in the port and the user's customizations taken as intended (no server, network or multiplayer). Asked six times for a full check against the C source, the last five with 5 agents in parallel (a seventh, on 2026-12-19, was stopped by the user before any result). Such a check is read only: report the differences, ask, and change nothing until the user says so ("fix everything and correct the documentation").
@@ -549,7 +550,7 @@ What the tools do not cover:
 - `refdoom.patch` holds headless i_video/i_sound/i_net, the trace hook, demo version 109, 64-bit fixes, and two memory bugs found by AddressSanitizer. None of them change the game logic.
 - Render nodes (History 63): tried on the maps of `DEMO.wad` and Freedoom 1 and 2 only, not on the IWADs of DOOM II, The Ultimate DOOM or Final DOOM, nor on PWADs whose effects depend on how their nodes divide the subsectors (self-referencing sectors, for deep water or invisible bridges), which the port may now draw otherwise than DOS. The time to build was measured in Node, not in Safari or Firefox. `nodes.js` checks how the nodes are made, not what they draw: the comparison of the pixels drawn with both nodes and the demo traces were scratch scripts.
 
-## History (what was done, 2026-12-18; 49 to 62 on 2026-12-19; 63 on 2026-12-20; 64 on 2026-12-22; 65 and 66 on 2026-12-23)
+## History (what was done, 2026-12-18; 49 to 62 on 2026-12-19; 63 on 2026-12-20; 64 on 2026-12-22; 65 to 67 on 2026-12-23)
 
 1. **Shared base, written first.** Types and helpers (`doomtype.js`), tables generated from C, structs (`r_defs`, `d_player`, `doomdata`...), WAD loading, video, wipe and the platform layer.
 2. **Modules ported in parallel** by separate agents:
@@ -1044,6 +1045,12 @@ What the tools do not cover:
     - `Doom.min.js`: made by it from the `Doom.js` of History 65 (442,520 bytes; 442,683 before). `Doom.js` did not change.
     - Docs: `PORTING.md` ("Files and globals"), this file, `tools/README.md`.
     - Checked: see "Current results" (`tools/minify.js`).
+
+67. **Chrome muted, asked by the user** (while agents measured the memory of the game in headless Chrome, its sound came out of the speakers of the Mac: "note it in AGENTS.md and tell the agents to start Chrome muted"; then "yes", to adding it to `tools/browser.js`).
+
+    - `tools/browser.js` starts Chrome with `--mute-audio`, with a comment at its top. The page still makes its sound and music (Web Audio runs, the music blocks are scheduled, an analyser still measures them); nothing is heard.
+    - Docs: `tools/README.md` (`browser.js`), this file ("The user": every Chrome an agent starts is muted).
+    - Checked (a scratch copy of the project whose `Doom.htm` loads `Doom.js`, `DEMO.wad`, clean console): `music.json` gives 6.2 blocks/s on the title screen and 5.9 in a new game, 0 restarts, at least 101 ms scheduled ahead, RMS 0.102 and 0.097 (the analyser still sees the music); `page-keys.json` as before (Ctrl+1, Ctrl+2 and Ctrl+3, `Doom1.dsg`, every chooser in `keydown`). The user's Prettier reports only `Doom.min.js`; the user's ESLint finds nothing in `tools/browser.js`.
 
 ## Open items / not verified
 
