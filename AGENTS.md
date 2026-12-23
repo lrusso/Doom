@@ -27,7 +27,7 @@ Status: complete. Game, menus, saves, automap, intermission, finale, sound effec
 - Wants the canvas to always fill the whole window (100% width and 100% height), even if that stretches the picture. Do not bring back the 4:3 box or black bars. The CSS of `Doom.htm` makes `#game` the whole window, and `embedDoom` stretches the canvas over its element.
 - Does not want a crosshair mouse pointer on the canvas ("it's horrible"): the normal pointer is shown, and pointer lock hides it while playing.
 - Wants all the code in one file, `Doom.js`, next to `Doom.htm`. The `src/` folder (one file per C file) was merged into it and removed at the user's request. Do not split it again.
-  - Since History 59 the page loads `Doom.min.js`, a minified copy of `Doom.js` that the user made and committed. `Doom.js` is still the source: every change goes there, and `Doom.min.js` must be made again after it (how the user makes it is not known; ask), or the page runs the old code. Do not change `Doom.min.js` by hand.
+  - Since History 59 the page loads `Doom.min.js`, a minified copy of `Doom.js`. The user made it until History 65; since History 66 `node tools/minify.js` makes it (Terser, at the user's request). `Doom.js` is still the source: every change goes there, and `node tools/minify.js` must be run after it, or the page runs the old code. Do not change `Doom.min.js` by hand.
 - Asked for all of `Doom.js` inside one function, `;(function () { var globals = {...}; ... })();`, so that its names do not go to `window`, and for the page to start the game with `embedDoom(config)`: an element (`container`; `<div id="game">` in `Doom.htm`), the IWAD as an ArrayBuffer (`gameFile`, read with `FileReader.readAsArrayBuffer`), `soundVolume`, `musicVolume` and the keys. "add all the keys of the game!": every game key can be given (see "Keys given to `embedDoom`" under "Video"). `requestEmulatorFullscreenDoom()` shows that element on the whole screen; `Doom.htm` calls it on Ctrl+F (Cmd+F on a Mac), as the user asked. Later the user asked for `cbStarted` (History 34), for `downloadSavegameDoom`, `uploadSavegameDoom` and `toggleSoundDoom` on Ctrl+1, Ctrl+2 and Ctrl+3 (History 35), for `soundEnabled` (History 54) and `screenSize` (History 55), and for a gamma setting (`gammaLevel`, History 62). The options go in this order everywhere (the comment of `embedDoom`, its checks, both calls of `Doom.htm`, the example and the table of the README), as the user asked (History 55): `container`, `gameFile`, `screenSize`, `soundEnabled`, `soundVolume`, `musicVolume`, then the keys and `cbStarted`; `gammaLevel` goes after `screenSize` (History 62, a choice of the port, told to the user). Option names that join two words are in camel case (`gameFile`, `strafeLeft`, `strafeRight`, `mapFollow`, `mapGrid`, `mapMark`, `mapClear`, `mapBig`, History 56; `quickSave`, `quickLoad`, `endGame`, History 57; `gammaLevel`, History 62). These five are the only names given to the page, through `globals.window[...]` (see rule 8).
 - Asked for an origin check at the start of `Doom.js` (see "How the browser side works"). Since History 58 it is the same check as in another project of the user's: the first statement of the function of all the code, before `var globals`, comparing with `window.location.origin` as it is. Keep it so.
 - The port must remember nothing between visits. The user picks the IWAD file from the computer every time. Never use `localStorage`, `sessionStorage`, IndexedDB or cookies, not even for the config: it lives in memory while the page is open. `node tools/check.js` rejects these APIs ("STORAGE API").
@@ -80,13 +80,13 @@ Status: complete. Game, menus, saves, automap, intermission, finale, sound effec
 ```
 Doom.htm          the page and its CSS (<style>): its button picks the IWAD (or plays DEMO.wad with ?demo), calls embedDoom; Ctrl+F, Ctrl+1/2/3
 Doom.js           all the code, in one function: 72 sections, ~52,000 lines, one per C file / header
-Doom.min.js       Doom.js minified (one line, ~440 KB), made by the user; the script that Doom.htm loads since History 59
+Doom.min.js       Doom.js minified (one line, ~440 KB), made by tools/minify.js (History 66); the script that Doom.htm loads since History 59
 DEMO.wad          the shareware 1.9 IWAD, committed by the user for Doom.htm?demo
 README.md         the user's short text for players: the red button, the web site, ?demo; how to use embedDoom
 PORTING.md        how C was translated: rules, numbers, structs, thinkers...
 AGENTS.md         this file
 LICENSE.TXT       GPL v2
-tools/            test tools (Node + Chrome), and the user's Prettier and ESLint scripts; not needed to play
+tools/            test tools (Node + Chrome), the minifier, and the user's Prettier and ESLint scripts; not needed to play
 ```
 
 Every section starts with a line `//### name.js ####...` (79 characters, indented by 2 spaces inside the function of all the code since History 38), and the groups with a `//####` box. The header of `Doom.js` lists them all under CONTENTS. A search for `### p_mobj.js` finds a section. The sections group by prefix, as in C:
@@ -345,6 +345,7 @@ After any change, run what applies:
 ```
 node tools/prettier                         # the user's Prettier: every file in its format (node tools/prettier fix writes it)
 node tools/eslint                           # the user's ESLint: nothing in Doom.js and tools/*.js (what it finds elsewhere: see History 42)
+node tools/minify.js                        # Doom.min.js from Doom.js, after every change of Doom.js (the page loads Doom.min.js)
 node tools/check.js --load                  # ES5 syntax and library (also the script of Doom.htm), duplicate/undeclared globals, load order, storage APIs (by section), the function of all the code and what it gives the page
 sh tools/refdoom/build.sh ../DOOM/linuxdoom-1.10   # once: builds the C reference
 node tools/demotest.js --wad ~/Downloads/DEMO.WAD  # C vs JS trace, every tic, every demo
@@ -517,6 +518,7 @@ Current results:
   - `check.js --load` (on the copy): no problems in 72 sections, the page gets only the five functions. `browser.js` (on the copy, as is and with `--es5`): 70 tics in 2 s, audio running, no global clashes, clean console. The user's ESLint finds nothing in `Doom.js` (5,569 errors in all: 6 in `Doom.htm`, 5,563 in `Doom.min.js`); the user's Prettier reports only `Doom.min.js`.
   - Then the `Doom.min.js` that the user made again (442,595 bytes, with the builder), in `Doom.htm` itself (`browser.js --wrapped`, `E1M6.dsg` and `E1M1.dsg` loaded with F3): the page gets only its five functions, both views clean (the white column of `E1M6.png` is gone), clean console. The user's ESLint finds nothing in `Doom.js` and `tools/nodes.js` (5,691 errors in all: 6 in `Doom.htm`, 5,685 in `Doom.min.js`); the user's Prettier reports only `Doom.min.js`.
 - Save game names (History 64; the user's `doom1.wad`, `doom.wad` and `doomu.wad`, each given as `gamefile.wad`, as `embedDoom` names the IWAD): in Node (ES5 library only) shareware, registered and retail each download `Doom1.dsg` on E1M1 (25,718, 25,718 and 26,006 bytes), and `M_LoadFile` of those bytes puts the player back where it was saved, with the file in `m_files` as `Doom1.dsg`; `G_SaveGameFile` gives `Doom2.dsg` for commercial and `Doom.dsg` for `indetermined` (no DOOM II IWAD was at hand, so only the function was tried for it). Chrome (a scratch copy of the project whose `Doom.htm` loads `Doom.js`, clean console): `save-load-quit.json` with `DEMO.wad` and with `doomu.wad`, and `page-keys.json` with `DEMO.wad`, as before but with `Doom1.dsg` (every chooser in `keydown`). `check.js --load` (on the copy): no problems in 72 sections. The user's ESLint finds nothing in `Doom.js` and the tools (5,691 errors in all, as after History 63); the user's Prettier reports only `Doom.min.js`.
+- `tools/minify.js` (History 66; Chrome with the GPU of the Mac, `Doom.htm` as it is with each script, the `DEMO.wad` of the project given to its file input, a scratch script: New Game, E1M1, walking, a sample every 2 s for 60 s, two runs of each script, alternated; clean console): the tab (the memory of the page's process, without a forced collection) 46.8 MB with the `Doom.min.js` of before, 45.4 with the new one, 47.4 with `Doom.js`; the GPU process about 105 MB with each; garbage 0.6, 0.46 and 0.48 MB a second; every `requestAnimationFrame` callback under 2 ms. Terser 5.36.0 with its default options gives the old file but for the mangled names (85 function expressions at the place of the call; 2 in the new one). The user's ESLint: 5,625 errors in the new `Doom.min.js` (5,684 in the old one), none in `tools/minify.js`; the user's Prettier reports `Doom.min.js` alone, as before. Then `browser.js --wrapped` with `DEMO.wad` (the project's `Doom.htm` and the new `Doom.min.js`): the page gets only the five functions, one canvas in `#game`, buttons and spinner hidden, E1M1 played, clean console.
 
 What the tools do not cover:
 
@@ -547,7 +549,7 @@ What the tools do not cover:
 - `refdoom.patch` holds headless i_video/i_sound/i_net, the trace hook, demo version 109, 64-bit fixes, and two memory bugs found by AddressSanitizer. None of them change the game logic.
 - Render nodes (History 63): tried on the maps of `DEMO.wad` and Freedoom 1 and 2 only, not on the IWADs of DOOM II, The Ultimate DOOM or Final DOOM, nor on PWADs whose effects depend on how their nodes divide the subsectors (self-referencing sectors, for deep water or invisible bridges), which the port may now draw otherwise than DOS. The time to build was measured in Node, not in Safari or Firefox. `nodes.js` checks how the nodes are made, not what they draw: the comparison of the pixels drawn with both nodes and the demo traces were scratch scripts.
 
-## History (what was done, 2026-12-18; 49 to 62 on 2026-12-19; 63 on 2026-12-20; 64 on 2026-12-22; 65 on 2026-12-23)
+## History (what was done, 2026-12-18; 49 to 62 on 2026-12-19; 63 on 2026-12-20; 64 on 2026-12-22; 65 and 66 on 2026-12-23)
 
 1. **Shared base, written first.** Types and helpers (`doomtype.js`), tables generated from C, structs (`r_defs`, `d_player`, `doomdata`...), WAD loading, video, wipe and the platform layer.
 2. **Modules ported in parallel** by separate agents:
@@ -1031,6 +1033,18 @@ What the tools do not cover:
     - Docs: `PORTING.md` (the page), this file.
     - Checked: the user's Prettier and ESLint find nothing new; `check.js` only the two lines above. Headless Chrome with `DEMO.wad` given to the file input: no lock before the game, a `screen` lock once `cbStarted` ran, a new lock after the first was released, clean console.
 
+66. **`Doom.min.js` made by `tools/minify.js`, asked by the user** ("make the new doom.min.js (from doom.js)"; then "implement it, yes, and update AGENTS.md and PORTING.md"). Before it, the user asked how much memory the tab uses in the game with each script: the same, within 1 MB (see "Current results").
+
+    - `tools/minify.js` (new): runs Terser 5.36.0 (the version in `devDependencies` of `tools/package.json`) through `npx`, which keeps it in its own cache (`~/.npm/_npx`), so it adds nothing to `tools/node_modules`, which the user's Prettier and ESLint read. Its options: `--compress reduce_funcs=false --mangle --format ascii_only=true,wrap_func_args=false`.
+      - `reduce_funcs=false`: Terser's compressor no longer puts a function called from one place, as a function expression, at the place of the call, which makes a new closure at each call (85 such places in the file of before, 2 in the new one).
+      - `ascii_only`: a character above U+00FF in the script makes Chrome keep all its text as two bytes a character (the file of before had none).
+      - `wrap_func_args=false`: as the file of before.
+      - It stops with an error when Terser fails or the output has a character that is not ASCII.
+    - `tools/package.json`: `devDependencies` with `terser` 5.36.0. `tools/README.md`: the script, and `npm install --omit=dev`, which installs acorn alone.
+    - `Doom.min.js`: made by it from the `Doom.js` of History 65 (442,520 bytes; 442,683 before). `Doom.js` did not change.
+    - Docs: `PORTING.md` ("Files and globals"), this file, `tools/README.md`.
+    - Checked: see "Current results" (`tools/minify.js`).
+
 ## Open items / not verified
 
 - **ESLint:** the user's `node tools/eslint` still finds the 6 `no-undef` errors of `Doom.htm`, and reads `tools/node_modules` and `tools/out` (History 42). Both scripts of the user print a warning of Node since they are in `tools/` (History 43). `PORTING.md` and `tools/README.md` still describe the format before History 38 (`"use strict";`, 4 spaces, `})();`) and say nothing of the ESLint style of 42.
@@ -1039,7 +1053,7 @@ What the tools do not cover:
 - **Targets after a load:** a flying cube, a mancubus attacking or a flying BFG ball use a dummy thing at (0,0,0) after a load, as in Chocolate Doom; DOS reads address 0 and may do something else. Not compared with DOS.
 
 - **Music not heard by a human.** The numbers are right (levels, no clipping, real-time rate). If it sounds an octave off, change `MUSIC_NOTE0_FREQUENCY`. The OPL rhythm mode is not emulated, and the output is mono (pan is ignored).
-- **The tools and `Doom.min.js`** (History 59): most tools stop since the page loads `Doom.min.js` (see "Testing"); the user's Prettier and ESLint report it. Waiting for the user. The user made `Doom.min.js` again after History 61, 62 and 63, not yet after History 64. `tools/node_modules` and `tools/refdoom/build` are gone (History 60).
+- **The tools and `Doom.min.js`** (History 59): most tools stop since the page loads `Doom.min.js` (see "Testing"); the user's Prettier and ESLint report it. Waiting for the user. The user made `Doom.min.js` again after History 61 to 64; since History 66 `node tools/minify.js` makes it. `tools/node_modules` and `tools/refdoom/build` are gone (History 60).
 - **Render nodes** (History 63): only `DEMO.wad` and Freedoom were tried (see "What the tools do not cover"); maps whose effects depend on how their nodes divide the subsectors may be drawn otherwise than DOS.
 - **F11 on a Mac** (History 62): it does not reach the browser, so the gamma key does nothing there. The user was asked whether `Doom.htm` should give `gamma` another key; no answer yet.
 - **Firefox from disk:** since History 58 the origin check stops `Doom.htm` opened from disk in Firefox (its origin is `"null"`). Not tried in Firefox.
