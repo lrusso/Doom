@@ -35,6 +35,11 @@ var TERSER_OPTIONS = [
   "ascii_only=true,wrap_func_args=false",
 ]
 
+// The license asks for it: Terser takes out all the comments.
+var NOTICE =
+  "/* Doom: linuxdoom-1.10 (https://github.com/id-software/doom) in JavaScript. " +
+  "Copyright (C) 1993-1996 by id Software, Inc. GPL 2.0: see LICENSE.TXT. */\n"
+
 function megabytes(bytes) {
   return (bytes / 1048576).toFixed(2) + " MB"
 }
@@ -62,7 +67,8 @@ function main() {
     process.exit(result.status || 1)
   }
 
-  text = fs.readFileSync(OUTPUT, "utf8")
+  text = NOTICE + fs.readFileSync(OUTPUT, "utf8")
+  fs.writeFileSync(OUTPUT, text)
   for (i = 0; i < text.length; i++) {
     if (text.charCodeAt(i) > 127) {
       throw new Error("Doom.min.js has a character that is not ASCII")

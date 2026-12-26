@@ -81,7 +81,7 @@ Status: complete. Game, menus, saves, automap, intermission, finale, sound effec
 ```
 Doom.htm          the page and its CSS (<style>): its button picks the IWAD (or plays DEMO.wad with ?demo), calls embedDoom; Ctrl+F, Ctrl+1/2/3
 Doom.js           all the code, in one function: 72 sections, ~52,000 lines, one per C file / header
-Doom.min.js       Doom.js minified (one line, ~440 KB), made by tools/minify.js (History 66); the script that Doom.htm loads since History 59
+Doom.min.js       Doom.js minified (the license notice and one line, ~440 KB), made by tools/minify.js (History 66); the script that Doom.htm loads since History 59
 DEMO.wad          the shareware 1.9 IWAD, committed by the user for Doom.htm?demo
 README.md         the user's short text for players: the red button, the web site, ?demo; how to use embedDoom
 PORTING.md        how C was translated: rules, numbers, structs, thinkers...
@@ -1051,6 +1051,8 @@ What the tools do not cover:
     - `tools/browser.js` starts Chrome with `--mute-audio`, with a comment at its top. The page still makes its sound and music (Web Audio runs, the music blocks are scheduled, an analyser still measures them); nothing is heard.
     - Docs: `tools/README.md` (`browser.js`), this file ("The user": every Chrome an agent starts is muted).
     - Checked (a scratch copy of the project whose `Doom.htm` loads `Doom.js`, `DEMO.wad`, clean console): `music.json` gives 6.2 blocks/s on the title screen and 5.9 in a new game, 0 restarts, at least 101 ms scheduled ahead, RMS 0.102 and 0.097 (the analyser still sees the music); `page-keys.json` as before (Ctrl+1, Ctrl+2 and Ctrl+3, `Doom1.dsg`, every chooser in `keydown`). The user's Prettier reports only `Doom.min.js`; the user's ESLint finds nothing in `tools/browser.js`.
+
+68. **The license notice in `Doom.min.js`, asked by the user** (2026-12-25). `tools/minify.js` puts one comment (`NOTICE`: what the file is, the copyright of id Software, GPL 2.0, `LICENSE.TXT`) before the code, since Terser takes out the comments. The rest of `Doom.min.js` is the same, byte for byte.
 
 ## Open items / not verified
 
